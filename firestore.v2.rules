@@ -47,10 +47,11 @@ service cloud.firestore {
 
     // ─── Códigos de invitación ───────────────────────────────────────────────────
     // Código corto (6 caracteres) que el admin comparte; quien lo escribe se une al hogar.
-    // Solo se puede leer un código concreto (get), nunca listarlos.
-    match /codigos/{codigo} {
+    // Colección «invitaciones» (la misma que usaba la v1, para que la v2 funcione ya con las reglas v1).
+    // Cualquiera puede leer un código concreto (get); listar solo los de un hogar del que se es admin.
+    match /invitaciones/{codigo} {
       allow get: if autenticado();
-      allow list: if false;
+      allow list: if autenticado() && admin(resource.data.hogarId);
       allow create: if codigo.matches('^[A-Z0-9]{6}$')
                     && admin(request.resource.data.hogarId)
                     && soloCampos(['hogarId', 'creadoPor', 'caduca'])
@@ -72,7 +73,7 @@ service cloud.firestore {
       allow delete: if autenticado() && resource.data.ownerId == uid();
 
       function codigoValido(codigo) {
-        let c = get(/databases/$(database)/documents/codigos/$(codigo));
+        let c = get(/databases/$(database)/documents/invitaciones/$(codigo));
         return c.data.hogarId == hogarId && c.data.caduca > request.time;
       }
 

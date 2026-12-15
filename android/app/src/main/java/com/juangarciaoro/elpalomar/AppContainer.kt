@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import com.juangarciaoro.elpalomar.data.DatosHogar
+import com.juangarciaoro.elpalomar.data.HogarRepository
 import com.juangarciaoro.elpalomar.data.PerfilRepository
 import com.juangarciaoro.elpalomar.data.SesionRepository
 
@@ -17,6 +18,7 @@ class AppContainer {
 
     val sesion = SesionRepository(auth)
     val perfiles = PerfilRepository(db)
+    val hogares = HogarRepository(db)
 
     private var datos: DatosHogar? = null
 

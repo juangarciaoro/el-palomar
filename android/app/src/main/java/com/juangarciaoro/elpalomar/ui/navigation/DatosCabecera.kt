@@ -23,10 +23,10 @@ data class DatosCabecera(
         val ES: Locale = Locale.forLanguageTag("es-ES")
         private val FORMATO_DIA = DateTimeFormatter.ofPattern("EEEE d", ES)
 
-        fun de(estado: EstadoApp.ConSesion, hoy: LocalDate = LocalDate.now()) = DatosCabecera(
-            hogar = estado.perfil?.hogarNombre ?: "Sin hogar",
+        fun de(estado: EstadoApp.ConHogar, hoy: LocalDate = LocalDate.now()) = DatosCabecera(
+            hogar = estado.perfil.hogarNombre ?: "Hogar",
             fechaHoy = hoy.format(FORMATO_DIA),
-            nombreUsuario = estado.perfil?.nombre ?: estado.usuario.nombre ?: "",
+            nombreUsuario = estado.perfil.nombre ?: estado.usuario.nombre ?: "",
         )
     }
 }

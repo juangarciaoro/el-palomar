@@ -1,6 +1,5 @@
 package com.juangarciaoro.elpalomar.ui.navigation
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +12,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.juangarciaoro.elpalomar.ui.AppViewModel
 import com.juangarciaoro.elpalomar.ui.EstadoApp
 import com.juangarciaoro.elpalomar.ui.ajustes.AjustesScreen
 import com.juangarciaoro.elpalomar.ui.compra.CompraScreen
 import com.juangarciaoro.elpalomar.ui.components.BarraPestanas
 import com.juangarciaoro.elpalomar.ui.components.Pestana
+import com.juangarciaoro.elpalomar.ui.hogar.SinHogarScreen
 import com.juangarciaoro.elpalomar.ui.inicio.InicioScreen
 import com.juangarciaoro.elpalomar.ui.menu.MenuScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetasScreen
@@ -29,6 +30,7 @@ object Rutas {
     const val MENU = "menu"
     const val RECETAS = "recetas"
     const val AJUSTES = "ajustes"
+    const val OTRO_HOGAR = "otro-hogar"
 }
 
 private val PESTANAS = listOf(
@@ -38,9 +40,9 @@ private val PESTANAS = listOf(
     Pestana(Rutas.RECETAS, "Recetas"),
 )
 
-/** App con sesión iniciada: contenido de la pestaña actual + barra inferior. */
+/** App con hogar activo: contenido de la pestaña actual + barra inferior. */
 @Composable
-fun AppPrincipal(estado: EstadoApp.ConSesion, onSalir: (Context) -> Unit) {
+fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
@@ -53,7 +55,27 @@ fun AppPrincipal(estado: EstadoApp.ConSesion, onSalir: (Context) -> Unit) {
                 composable(Rutas.COMPRA) { CompraScreen(cab) }
                 composable(Rutas.MENU) { MenuScreen(cab) }
                 composable(Rutas.RECETAS) { RecetasScreen(cab) }
-                composable(Rutas.AJUSTES) { AjustesScreen(estado, onVolver = { nav.popBackStack() }, onSalir = onSalir) }
+                composable(Rutas.AJUSTES) {
+                    AjustesScreen(
+                        estado = estado,
+                        onVolver = { nav.popBackStack() },
+                        onOtroHogar = { nav.navigate(Rutas.OTRO_HOGAR) },
+                        onActivarHogar = { id -> vm.activarHogar(id); nav.popBackStack(Rutas.INICIO, inclusive = false) },
+                        onCambiarMiNombre = vm::cambiarMiNombre,
+                        onSalirDelHogar = vm::salirDelHogar,
+                        onCerrarSesion = vm::salir,
+                    )
+                }
+                composable(Rutas.OTRO_HOGAR) {
+                    SinHogarScreen(
+                        nombreUsuario = cab.nombreUsuario,
+                        otrosHogares = emptyList(),
+                        onCrear = vm::crearHogar,
+                        onUnirse = vm::unirse,
+                        onActivar = vm::activarHogar,
+                        onVolver = { nav.popBackStack(Rutas.INICIO, inclusive = false) },
+                    )
+                }
             }
         }
         if (PESTANAS.any { it.ruta == rutaActual }) {

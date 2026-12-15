@@ -43,7 +43,7 @@ Referencia: Andalucía — cal, albero, azulejo, carteles de precio del mercado 
 
 ```
 users/{uid}                 displayName, email, photoURL, activeHogarId, hogarIds[]
-codigos/{CODIGO}            hogarId, creadoPor, caduca          ← invitación con código corto (6 car.)
+invitaciones/{CODIGO}       hogarId, creadoPor, caduca          ← invitación con código corto (6 car.), válida 48 h
 hogares/{hogarId}           nombre, ownerId, createdAt
   members/{uid}             role: admin|member, joinedAt, codigo?
   secciones/{id}            nombre, icono, orden                ← antes «categorias»; sin emoji, icono propio
@@ -83,7 +83,7 @@ Notas:
 - Backup completo antes de migrar.
 
 ### Fase 3 · Pantallas (en este orden)
-1. Hogar: crear, unirse con **código corto**, miembros.
+1. ✅ Hogar: crear, unirse con **código corto**, miembros (probado en emulador con usuarios de prueba: crear código → unirse → quitar miembro → anular).
 2. **Compra** (offline, catálogo con autocompletado, categorías).
 3. **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra).
 4. **Recetas** (lista, detalle, alta/edición, foto, compartir enlace desde otras apps, categoría [Almuerzo, cena, ambos]).

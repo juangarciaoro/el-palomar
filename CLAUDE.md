@@ -34,6 +34,14 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # JDK 21 de And
 - Firma: `android/keystore.properties` (fuera de git) apunta al `.jks` fuera del repo.
 - La huella SHA-1 de la clave debug ya está registrada en Firebase: el login con Google funciona en builds debug.
 
+## Probar en el emulador
+
+- AVD `Palomar_Pixel`. Lanzarlo **siempre con ventana** (el usuario quiere ver las pruebas):
+  `emulator -avd Palomar_Pixel -no-audio -no-boot-anim -memory 4096` (con 2 GB Android mata la app).
+  La pantalla del portátil es 1536×864 y la ventana suele abrirse fuera: moverla con `SetWindowPos` (user32) del proceso `qemu-system*` a x=30, y=10, 380×820.
+- **Entrada sin Google (solo debug)**: `node scripts/pruebas/entrar.js` abre la app como «Pruebas» (admin de El Palomar); `… pruebas2` como «Pruebas 2» (sin hogar, para probar códigos); `… --quitar` borra ambos usuarios. Usa custom tokens de Firebase firmados con la service account; el código que los acepta está en `src/debug/.../AccesoPruebas.kt` (en release hay una versión vacía).
+- Interacción: `adb shell input tap X Y` / `input text` / `exec-out screencap -p` (pantalla 1080×2400).
+
 ## Arquitectura (`android/app/src/main/java/com/juangarciaoro/elpalomar/`)
 
 ```

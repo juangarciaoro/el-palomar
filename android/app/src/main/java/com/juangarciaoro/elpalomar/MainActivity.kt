@@ -1,5 +1,6 @@
 package com.juangarciaoro.elpalomar
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -34,5 +35,11 @@ class MainActivity : ComponentActivity() {
                 PalomarRoot(appViewModel)
             }
         }
+        AccesoPruebas.procesar(intent, this) // solo hace algo en debug
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        AccesoPruebas.procesar(intent, this)
     }
 }

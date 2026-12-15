@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.juangarciaoro.elpalomar.ui.ResultadoLogin
+import com.juangarciaoro.elpalomar.ui.Resultado
 import com.juangarciaoro.elpalomar.ui.components.BotonPrincipal
 import com.juangarciaoro.elpalomar.ui.components.FranjaAzulejo
 import com.juangarciaoro.elpalomar.ui.theme.Barlow
@@ -35,7 +35,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(onEntrar: suspend (Context) -> ResultadoLogin) {
+fun LoginScreen(onEntrar: suspend (Context) -> Resultado) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var ocupado by remember { mutableStateOf(false) }
@@ -75,7 +75,7 @@ fun LoginScreen(onEntrar: suspend (Context) -> ResultadoLogin) {
                 error = null
                 scope.launch {
                     when (val r = onEntrar(context)) {
-                        is ResultadoLogin.Error -> error = "No se pudo entrar: ${r.mensaje}"
+                        is Resultado.Error -> error = r.mensaje
                         else -> Unit
                     }
                     ocupado = false
@@ -88,5 +88,5 @@ fun LoginScreen(onEntrar: suspend (Context) -> ResultadoLogin) {
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
 private fun LoginPreview() {
-    PalomarTheme { LoginScreen(onEntrar = { ResultadoLogin.Ok }) }
+    PalomarTheme { LoginScreen(onEntrar = { Resultado.Ok }) }
 }

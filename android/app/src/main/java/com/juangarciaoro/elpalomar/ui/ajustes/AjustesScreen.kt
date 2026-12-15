@@ -1,9 +1,13 @@
 package com.juangarciaoro.elpalomar.ui.ajustes
 
 import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,61 +17,204 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.juangarciaoro.elpalomar.data.Invitacion
+import com.juangarciaoro.elpalomar.data.Miembro
 import com.juangarciaoro.elpalomar.ui.EstadoApp
+import com.juangarciaoro.elpalomar.ui.components.BotonPrincipal
 import com.juangarciaoro.elpalomar.ui.components.BotonSecundario
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
+import com.juangarciaoro.elpalomar.ui.components.DialogoConfirmar
+import com.juangarciaoro.elpalomar.ui.components.DialogoTexto
 import com.juangarciaoro.elpalomar.ui.components.Iconos
 import com.juangarciaoro.elpalomar.ui.components.Separador
+import com.juangarciaoro.elpalomar.ui.components.TituloSeccion
+import com.juangarciaoro.elpalomar.ui.hogar.HogarViewModel
+import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private val FORMATO_CADUCA = DateTimeFormatter.ofPattern("EEEE d 'a las' HH:mm", DatosCabecera.ES)
 
 @Composable
-fun AjustesScreen(estado: EstadoApp.ConSesion, onVolver: () -> Unit, onSalir: (Context) -> Unit) {
+fun AjustesScreen(
+    estado: EstadoApp.ConHogar,
+    onVolver: () -> Unit,
+    onOtroHogar: () -> Unit,
+    onActivarHogar: (String) -> Unit,
+    onCambiarMiNombre: (String) -> Unit,
+    onSalirDelHogar: () -> Unit,
+    onCerrarSesion: (Context) -> Unit,
+) {
+    val perfil = estado.perfil
+    val vm: HogarViewModel = viewModel(
+        key = "hogar-${estado.hogarId}",
+        factory = HogarViewModel.factory(estado.hogarId, estado.usuario.uid, perfil.hogarDuenoId, perfil.hogarIds),
+    )
+    val miembros by vm.miembros.collectAsStateWithLifecycle()
+    val invitaciones by vm.invitaciones.collectAsStateWithLifecycle()
+    val misHogares by vm.misHogares.collectAsStateWithLifecycle()
+    val generando by vm.generando.collectAsStateWithLifecycle()
+    val error by vm.error.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
+
+    var editandoMiNombre by remember { mutableStateOf(false) }
+    var editandoHogar by remember { mutableStateOf(false) }
+    var quitando by remember { mutableStateOf<Miembro?>(null) }
+    var confirmarSalir by remember { mutableStateOf(false) }
+
+    val esDueno = perfil.hogarDuenoId == estado.usuario.uid
+    val hogarNombre = perfil.hogarNombre ?: "Hogar"
+
+    Column(Modifier.fillMaxSize().background(PalomarColors.Cal).windowInsetsPadding(WindowInsets.navigationBars)) {
         Cabecera(
             titulo = "Ajustes",
-            subtitulo = estado.perfil?.hogarNombre ?: "El Palomar",
+            subtitulo = hogarNombre,
             navegacion = {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics { contentDescription = "Volver" }
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver" }
                         .clickable(role = Role.Button, onClick = onVolver),
                 ) { Iconos.Volver(PalomarColors.Cal) }
             },
         )
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Fila("Nombre", estado.perfil?.nombre ?: estado.usuario.nombre ?: "—")
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+
+            TituloSeccion("Tú")
+            Fila("Nombre", perfil.nombre ?: "—", accion = "Cambiar") { editandoMiNombre = true }
             Fila("Correo", estado.usuario.email ?: "—")
-            Fila("Hogar", estado.perfil?.hogarNombre ?: "Sin hogar")
+
+            TituloSeccion("Hogar")
+            Fila("Nombre", hogarNombre, accion = if (perfil.esAdmin) "Cambiar" else null) { editandoHogar = true }
+            Text("MIEMBROS", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.padding(top = 14.dp))
+            miembros.forEach { m ->
+                val puedeQuitar = perfil.esAdmin && !m.esDueno && m.uid != estado.usuario.uid
+                Fila(
+                    etiqueta = when { m.esDueno -> "Dueño"; m.esAdmin -> "Admin"; else -> "Miembro" },
+                    valor = if (m.uid == estado.usuario.uid) "${m.nombre} (tú)" else m.nombre,
+                    accion = if (puedeQuitar) "Quitar" else null,
+                    colorAccion = PalomarColors.Almagra,
+                ) { quitando = m }
+            }
+
+            if (perfil.esAdmin) {
+                TituloSeccion("Invitar")
+                Text(
+                    "Crea un código y pásaselo a quien quieras añadir. Lo escribe al entrar en la app. Vale 48 horas y sirve para varias personas.",
+                    style = PalomarType.Nota, color = PalomarColors.Secundario,
+                )
+                invitaciones.sortedByDescending { it.caduca }.forEach { inv ->
+                    CodigoInvitacion(inv, onCompartir = { compartir(context, hogarNombre, inv) }, onAnular = { vm.revocar(inv.codigo) })
+                }
+                Spacer(Modifier.height(12.dp))
+                BotonPrincipal(
+                    if (generando) "Creando…" else "Crear código",
+                    onClick = vm::invitar, enabled = !generando, modifier = Modifier.fillMaxWidth(),
+                )
+                error?.let { Text(it, style = PalomarType.Nota, color = PalomarColors.Almagra, modifier = Modifier.padding(top = 8.dp)) }
+            }
+
+            TituloSeccion("Otros hogares")
+            misHogares.filter { it.id != estado.hogarId }.forEach { h ->
+                Fila("Hogar", h.nombre, accion = "Usar este") { onActivarHogar(h.id) }
+            }
+            Fila("", "Crear o unirme a otro hogar", accion = "Ir") { onOtroHogar() }
+
+            Spacer(Modifier.height(28.dp))
+            if (!esDueno) {
+                BotonSecundario("Salir de este hogar", onClick = { confirmarSalir = true }, color = PalomarColors.Almagra, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(12.dp))
+            }
+            BotonSecundario("Cerrar sesión", onClick = { onCerrarSesion(context) }, color = PalomarColors.Secundario, modifier = Modifier.fillMaxWidth())
         }
-        Spacer(Modifier.weight(1f))
-        BotonSecundario(
-            texto = "Cerrar sesión",
-            color = PalomarColors.Almagra,
-            onClick = { onSalir(context) },
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+    }
+
+    if (editandoMiNombre) {
+        DialogoTexto("Tu nombre", perfil.nombre.orEmpty(), "Cómo te verán en el hogar", onCambiarMiNombre) { editandoMiNombre = false }
+    }
+    if (editandoHogar) {
+        DialogoTexto("Nombre del hogar", hogarNombre, "Nombre", vm::renombrar) { editandoHogar = false }
+    }
+    quitando?.let { m ->
+        DialogoConfirmar(
+            "Quitar del hogar", "${m.nombre} dejará de ver la compra, el menú y las recetas de «$hogarNombre».", "Quitar",
+            onConfirmar = { vm.expulsar(m) }, onCancelar = { quitando = null },
+        )
+    }
+    if (confirmarSalir) {
+        DialogoConfirmar(
+            "Salir del hogar", "Dejarás de ver los datos de «$hogarNombre». Para volver necesitarás un código nuevo.", "Salir",
+            onConfirmar = onSalirDelHogar, onCancelar = { confirmarSalir = false },
         )
     }
 }
 
+/** Fila de dato con acción opcional a la derecha. Toda la fila es pulsable si hay acción. */
 @Composable
-private fun Fila(etiqueta: String, valor: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(etiqueta.uppercase(), style = PalomarType.Etiqueta, color = PalomarColors.Cobalto)
-        Text(valor, style = PalomarType.Cuerpo, color = PalomarColors.Tinta)
+private fun Fila(
+    etiqueta: String,
+    valor: String,
+    accion: String? = null,
+    colorAccion: androidx.compose.ui.graphics.Color = PalomarColors.Cobalto,
+    onAccion: () -> Unit = {},
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+            .then(if (accion != null) Modifier.clickable(role = Role.Button, onClick = onAccion) else Modifier)
+            .padding(vertical = 12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (etiqueta.isNotEmpty()) Text(etiqueta.uppercase(), style = PalomarType.Etiqueta, color = PalomarColors.Secundario)
+            Text(valor, style = PalomarType.Cuerpo, color = PalomarColors.Tinta)
+        }
+        if (accion != null) Text(accion.uppercase(), style = PalomarType.Etiqueta, color = colorAccion)
     }
     Separador()
+}
+
+/** Código de invitación grande, como etiqueta de precio, con compartir y anular. */
+@Composable
+private fun CodigoInvitacion(inv: Invitacion, onCompartir: () -> Unit, onAnular: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.rotate(-2f).background(PalomarColors.Albero).padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Text(inv.codigo, style = PalomarType.Numero.copy(fontSize = 30.sp, lineHeight = 32.sp, letterSpacing = 4.sp), color = PalomarColors.Tinta)
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text("Caduca el ${inv.caduca.atZone(ZoneId.systemDefault()).format(FORMATO_CADUCA)}", style = PalomarType.Nota, color = PalomarColors.Secundario)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("COMPARTIR", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto,
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onCompartir).padding(vertical = 12.dp, horizontal = 0.dp))
+                Spacer(Modifier.size(16.dp))
+                Text("ANULAR", style = PalomarType.Etiqueta, color = PalomarColors.Almagra,
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onAnular).padding(vertical = 12.dp))
+            }
+        }
+    }
+}
+
+private fun compartir(context: Context, hogar: String, inv: Invitacion) {
+    val texto = "Te invito a «$hogar» en la app El Palomar. Entra con tu cuenta de Google y escribe este código: ${inv.codigo} (vale 48 horas)."
+    val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto)
+    context.startActivity(Intent.createChooser(intent, "Compartir código"))
 }
