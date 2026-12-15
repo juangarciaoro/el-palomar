@@ -1,0 +1,98 @@
+# El Palomar v2 — Plan
+
+Reescritura de la app como **Android nativa** (Kotlin + Jetpack Compose), a partir de varios meses de uso real de la v1 (Capacitor + JS) y del feedback de los usuarios de prueba.
+
+Estado: plan acordado el 15/12/2026. Rama de trabajo: `v2` (se fusiona en `main` tras publicar).
+
+---
+
+## 1. Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Plataforma | Solo Android, nativo. iOS descartado (sin cuenta de Apple Developer). Sin versión web. |
+| Distribución | Beta cerrada en Google Play, de forma permanente. |
+| Publicación | Mismo `applicationId` (`com.juangarciaoro.elpalomar`) y misma clave de firma → llega como actualización de la v1. `versionName` 2.0, `versionCode` ≥ 8. |
+| Backend | Firebase (mismo proyecto `el-palomar-abed2`): Auth con Google + Firestore. **Plan Spark (gratuito)**: nada que requiera Blaze. |
+| Fotos de recetas | Se quedan en Firestore, **cada foto en su propio documento** (no en el de la receta). |
+| Se elimina | Calendario + integración con Google Calendar · Tareas · Integración con Alexa · Versión web · Paletas de color por usuario. |
+| Se mantiene | Inicio · Compra · Menú semanal · Recetas · Catálogo de productos y categorías · Productos de temporada · Hogares, miembros e invitaciones. |
+| Diseño | Dirección **C · Azulejo y mercado** ([canvas](https://claude.ai/artifact/QEDT4botMbwMgrscZVADux)). Se afinará sobre pantallas reales. |
+| Mantenimiento | El código Kotlin lo mantiene Claude. Prioridad: arquitectura simple y documentada en `CLAUDE.md`. |
+
+## 2. Dirección visual (C · Azulejo y mercado)
+
+Referencia: Andalucía — cal, albero, azulejo, carteles de precio del mercado de abastos.
+
+- **Color**: blanco cal `#FFFFFF` de fondo · azul cobalto `#1F3FAE` (marca, cabeceras, acciones) · amarillo albero `#F2B630` (destacado: hoy, unidades, pestaña activa) · rojo almagra `#A8361F` (marcado, "fuera de casa") · tinta `#14204A` · secundario `#5D6788` · líneas `#E6EAF6`.
+- **Tipografía**: Barlow Condensed (títulos, etiquetas, números — estilo cartel) + Archivo (texto).
+- **Forma**: esquinas rectas, sin sombras ni tarjetas; jerarquía con tipo y espacio. Franja de azulejo bajo la cabecera.
+- **Sin emojis** como iconos. Iconos de trazo propios.
+- **Reglas de uso**: zonas táctiles ≥ 48 dp; la caja de añadir abajo (zona del pulgar); lo cogido se marca pero no desaparece; las unidades como etiqueta de precio amarilla.
+
+## 3. Arquitectura de la app
+
+- Una sola Activity, **Navigation Compose**, 4 pestañas (Inicio · Compra · Menú · Recetas) + Ajustes.
+- Capas: `ui/<pantalla>` (Composables + ViewModel con `StateFlow`) → `data/` (repositorios sobre Firestore) → modelos.
+- Inyección de dependencias manual (un `AppContainer`), sin Hilt, para mantenerlo simple.
+- **Offline**: caché persistente de Firestore (activa por defecto en Android). La compra debe funcionar sin cobertura.
+- Login: Credential Manager + Firebase Auth (Google). Sin scopes extra.
+- Extras nativos previstos: compartir enlace desde otras apps (TikTok, Instagram…) → nueva receta; widget de la compra (posterior).
+
+## 4. Modelo de datos v2
+
+```
+users/{uid}                 displayName, email, photoURL, activeHogarId, hogarIds[]
+hogares/{hogarId}           nombre, ownerId, createdAt, inviteCode?
+  members/{uid}             role: admin|member, joinedAt
+  invitaciones/{code}       code corto (6 caracteres), createdBy, expiresAt, used
+  categorias/{catId}        nombre, orden                       ← sin emoji, icono propio
+  productos/{prodId}        nombre, nombreNorm, catId           ← catálogo limpio, sin duplicados
+  compra/{itemId}           prodId?, nombre, catId, unidades, cogido, addedBy(uid), createdAt
+  recetas/{recetaId}        nombre, enlace, momento: almuerzo|cena|ambos, ingredientes[{prodId?, nombre, cantidad}], thumb (base64 ~10 KB), tieneFoto, createdAt
+  recetaFotos/{recetaId}    data (base64 JPEG ~800 px, < 1 MB)  ← se carga solo en el detalle
+  menu/{YYYY-MM-DD}         comida, cena: { tipo: receta|texto|fuera|sobras, recetaId?, texto?, notas? }
+productos-temporada/{id}    global, solo lectura (sin cambios)
+```
+
+Notas:
+- La semana del menú va **de martes a martes** (8 días: el primero solo cena, el último solo comida). Se mantiene.
+- `thumb` pequeño dentro de la receta para que las listas carguen rápido; la foto grande en `recetaFotos`, bajo demanda.
+- Las referencias son por **id**, no por texto (categorías, recetas en el menú, autor por uid).
+
+## 5. Fases
+
+### Fase 1 · Base — ✅ hecha (15/12/2026)
+- Proyecto Android nativo nuevo (sustituye al generado por Capacitor), mismo `applicationId`, firma y `google-services.json`.
+- Tema Compose de la dirección C, navegación, login con Google, `CLAUDE.md` con las convenciones.
+- Verificado: compila sin avisos, la firma de release valida, y el login con Google y las pantallas con sesión funcionan en el emulador (probado por Juan).
+
+### Fase 2 · Datos
+- Modelos y repositorios v2.
+- **Nuevas `firestore.rules`** para el modelo v2 (incluye cerrar que cualquier usuario autenticado pueda unirse a un hogar sin invitación).
+- Script de migración v1 → v2 (Admin SDK), con limpieza:
+  - fusionar productos duplicados (Brocoli/Brócoli…), quitar cantidades y emojis de los nombres, corregir categorías;
+  - deduplicar categorías;
+  - `comidas` → `menu` con tipos (detectar sobras repetidas y comidas fuera cuando sea posible);
+  - fotos de `recetas.photoData` → `thumb` + `recetaFotos`.
+- Backup completo antes de migrar.
+
+### Fase 3 · Pantallas (en este orden)
+1. Hogar: crear, unirse con **código corto**, miembros.
+2. **Compra** (offline, catálogo con autocompletado, categorías).
+3. **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra).
+4. **Recetas** (lista, detalle, alta/edición, foto, compartir enlace desde otras apps, categoría [Almuerzo, cena, ambos]).
+5. Catálogo, categorías y productos de temporada.
+6. Inicio (menú de hoy y mañana).
+7. Ajustes (perfil, hogar, cerrar sesión).
+
+### Fase 4 · Publicación y limpieza
+- Canal de pruebas internas → beta cerrada.
+- Ejecutar la migración justo al publicar (la v1 fuerza la actualización desde Play).
+- Retirar Alexa: desactivar la clave de la service account, borrar la Lambda y la skill.
+- Limpiar el repo: `www/`, Capacitor, `alexa-skill/`, `index.js` raíz, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`. Mantener solo `privacy.html` en GitHub Pages (Play la exige).
+
+## 6. Pendiente / más adelante
+- Integración por voz o domótica, según el ecosistema que haya en casa.
+- Widget de la compra en la pantalla de inicio.
+- Notificaciones (p. ej. "Laura ha añadido 5 cosas").

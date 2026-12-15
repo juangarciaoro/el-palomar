@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cobalto">#1F3FAE</color>
+
+    <!-- Tema base de la ventana. Todo lo visual lo pinta Compose (ui/theme). -->
+    <style name="Theme.ElPalomar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+
+    <!-- Pantalla de arranque (core-splashscreen): fondo cobalto con el icono. -->
+    <style name="Theme.ElPalomar.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cobalto</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ElPalomar</item>
+    </style>
+</resources>

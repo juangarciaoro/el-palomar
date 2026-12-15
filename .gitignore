@@ -1,6 +1,22 @@
 node_modules/
-android/
 package-lock.json
+
+# App Android nativa (v2): se versiona el código, no los artefactos ni secretos
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+*.aab
+*.apk
+
+# Copia de la app Capacitor (v1) — solo local, por si hace falta recuperar algo
+android-v1-backup/
 
 # Alexa Skill — credenciales sensibles (NUNCA subir a Git)
 *service-account*.json

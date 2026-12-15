@@ -1,0 +1,73 @@
+# El Palomar — guía para Claude
+
+App Android para gestionar un hogar compartido: **compra, menú semanal y recetas**. La usan Juan y Laura (y algunos usuarios de prueba) en beta cerrada de Google Play. Todo en español.
+
+- Plan y decisiones de la v2: [docs/PLAN-v2.md](docs/PLAN-v2.md). Léelo antes de proponer cambios de alcance.
+- Diseño de referencia (dirección C · Azulejo y mercado): https://claude.ai/artifact/QEDT4botMbwMgrscZVADux
+- El código Kotlin lo mantiene Claude; el usuario no programa en Kotlin. Prioriza código simple, explícito y comentado en español donde no sea obvio.
+
+## Estado del repo (rama `v2`)
+
+| Carpeta | Qué es |
+|---|---|
+| `android/` | **App v2** nativa (Kotlin + Jetpack Compose). Es lo que se desarrolla. |
+| `www/`, `capacitor.config.json`, `package.json` | App v1 (Capacitor + JS). Se elimina al publicar la v2. No tocar salvo `www/privacy.html`. |
+| `alexa-skill/`, `index.js`, `lambda-deploy.zip` | Integración Alexa v1. Se elimina en la Fase 4. |
+| `firestore.rules` | Reglas de Firestore (se reescriben en la Fase 2). |
+| `scripts/` | Scripts Node con Admin SDK (backup, migraciones). Usan la service account local, fuera de git. |
+| `android-v1-backup/` | Copia local del proyecto Android de Capacitor (ignorada por git). |
+
+## Compilar
+
+```bash
+cd android
+export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # JDK 21 de Android Studio
+./gradlew assembleDebug        # APK de pruebas
+./gradlew bundleRelease        # AAB firmado para Play (necesita android/keystore.properties)
+```
+
+- Versiones en `android/gradle/libs.versions.toml` (AGP 8.13, Kotlin 2.2, Compose BOM, Firebase BoM 34).
+- `versionCode` en `android/app/build.gradle.kts`: **subirlo en cada publicación** (la v1 llegó a 7; la v2 empieza en 8).
+- `applicationId` = `com.juangarciaoro.elpalomar` y la firma deben ser los de la v1 para que Play lo trate como actualización. No cambiarlos.
+- Firma: `android/keystore.properties` (fuera de git) apunta al `.jks` fuera del repo.
+- La huella SHA-1 de la clave debug ya está registrada en Firebase: el login con Google funciona en builds debug.
+
+## Arquitectura (`android/app/src/main/java/com/juangarciaoro/elpalomar/`)
+
+```
+PalomarApp.kt        Application: crea el AppContainer
+AppContainer.kt      DI manual: instancias de Firebase y repositorios
+MainActivity.kt      Única Activity: splash, edge-to-edge, setContent
+data/                Repositorios sobre Firebase (exponen Flow / suspend)
+ui/AppViewModel.kt   Estado global: sesión + perfil (Cargando / SinSesion / ConSesion)
+ui/PalomarRoot.kt    Elige login o app según el estado
+ui/navigation/       NavHost, rutas, barra de pestañas, datos de cabecera
+ui/<pantalla>/       Una carpeta por pantalla: XxxScreen.kt (+ XxxViewModel.kt cuando tenga estado)
+ui/components/       Piezas reutilizables con la identidad visual (Cabecera, Botones, BarraPestanas…)
+ui/theme/            PalomarColors, PalomarType, PalomarTheme
+```
+
+Convenciones:
+- **Flujo de datos**: Firestore → repositorio (`Flow` con snapshot listeners, `suspend` para escrituras) → ViewModel (`StateFlow`, `stateIn`) → Composable (`collectAsStateWithLifecycle`). Los Composables no llaman a Firebase.
+- **ViewModels** con `Factory` en su `companion object` que toma los repositorios de `PalomarApp.container` (ver `AppViewModel`). Sin Hilt.
+- **Offline**: la caché persistente de Firestore está activa por defecto. Las escrituras no deben esperar a red para actualizar la UI (los listeners reflejan la escritura local al instante).
+- **Nombres** de dominio en español (Receta, Compra, Menú…); código técnico estándar en inglés donde es convención (ViewModel, Repository, Screen).
+- **Fechas** con `java.time` (desugaring activo, minSdk 24). Locale `DatosCabecera.ES`.
+- **Sin dependencias nuevas** sin motivo claro; preguntar antes de añadir librerías grandes.
+- **Plan Spark de Firebase** (gratis): nada que requiera Blaze (Storage, Functions…). Las fotos van en Firestore como base64 en documentos propios.
+
+## Diseño (dirección C · Azulejo y mercado)
+
+- Colores solo desde `PalomarColors`; tipografía solo desde `PalomarType` (Barlow Condensed para títulos/etiquetas/números, en mayúsculas con `.uppercase()`; Archivo para texto).
+- Esquinas rectas, sin sombras ni tarjetas: jerarquía con tipo, espacio y separadores finos.
+- Cada pantalla empieza con `Cabecera(...)` (cobalto + franja de azulejo). La barra inferior es `BarraPestanas`.
+- **Sin emojis ni Material Icons**: iconos de trazo propios en `ui/components/Iconos.kt`.
+- Zonas táctiles ≥ 48 dp. Acciones frecuentes abajo (zona del pulgar).
+- Solo tema claro por ahora.
+
+## Dominio — reglas que no son obvias
+
+- **Semana del menú de martes a martes** (8 días): el primer martes solo tiene cena y el último solo comida.
+- Un hueco del menú puede ser receta, texto libre, "fuera de casa" o "sobras" (el puchero se repite muchas cenas seguidas).
+- Lo cogido en la compra se marca y se tacha, no desaparece hasta limpiar.
+- Multi-hogar: cada usuario tiene `activeHogarId`; los datos cuelgan de `hogares/{hogarId}/...`.
