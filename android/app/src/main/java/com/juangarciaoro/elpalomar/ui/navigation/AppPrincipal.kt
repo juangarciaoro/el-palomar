@@ -57,7 +57,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
                 composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
                 composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId) }
-                composable(Rutas.MENU) { MenuScreen(cab) }
+                composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
                 composable(Rutas.RECETAS) { RecetasScreen(cab) }
                 composable(Rutas.AJUSTES) {
                     AjustesScreen(

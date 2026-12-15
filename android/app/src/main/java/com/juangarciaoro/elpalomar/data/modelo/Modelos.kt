@@ -69,6 +69,9 @@ data class Receta(
     val tieneFoto: Boolean,
     val creadoPor: String?,
     val creado: Instant?,
+    /** Veces que se ha puesto en el menú como comida / cena (para sugerir primero lo habitual). */
+    val usosComida: Int = 0,
+    val usosCena: Int = 0,
 )
 
 /** Qué hay en un hueco del menú (comida o cena de un día). */

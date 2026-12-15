@@ -89,5 +89,13 @@ class RecetasRepository(
         tieneFoto = d.getBoolean("tieneFoto") ?: false,
         creadoPor = d.getString("creadoPor"),
         creado = d.getTimestamp("creado").aInstant(),
+        usosComida = d.getLong("usosComida")?.toInt() ?: 0,
+        usosCena = d.getLong("usosCena")?.toInt() ?: 0,
     )
+
+    /** Suma un uso de la receta en el menú (comida o cena). */
+    fun contarUso(recetaId: String, franja: com.juangarciaoro.elpalomar.data.modelo.Franja) {
+        val campo = if (franja == com.juangarciaoro.elpalomar.data.modelo.Franja.COMIDA) "usosComida" else "usosCena"
+        recetario.document(recetaId).update(campo, FieldValue.increment(1)).sinEsperar("uso $recetaId")
+    }
 }
