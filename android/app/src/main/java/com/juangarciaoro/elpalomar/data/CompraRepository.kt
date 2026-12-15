@@ -1,0 +1,131 @@
+package com.juangarciaoro.elpalomar.data
+
+import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
+import com.juangarciaoro.elpalomar.data.firestore.aInstant
+import com.juangarciaoro.elpalomar.data.firestore.entero
+import com.juangarciaoro.elpalomar.data.firestore.observar
+import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
+import com.juangarciaoro.elpalomar.data.firestore.texto
+import com.juangarciaoro.elpalomar.data.modelo.ItemLista
+import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
+import com.juangarciaoro.elpalomar.data.modelo.Producto
+import com.juangarciaoro.elpalomar.data.modelo.Seccion
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Lista de la compra, catálogo de productos y secciones de un hogar.
+ * Colecciones: hogares/{h}/lista, /catalogo, /secciones.
+ */
+class CompraRepository(
+    private val secciones: CollectionReference,
+    private val catalogo: CollectionReference,
+    private val lista: CollectionReference,
+    private val uidActual: () -> String?,
+) {
+    // ─── lectura ───
+
+    fun observarSecciones(): Flow<List<Seccion>> =
+        secciones.orderBy("orden").observar { d ->
+            Seccion(d.id, d.texto("nombre"), d.getString("icono") ?: "varios", d.entero("orden", 999))
+        }
+
+    fun observarCatalogo(): Flow<List<Producto>> =
+        catalogo.orderBy("nombreNorm").observar { d ->
+            Producto(d.id, d.texto("nombre"), d.texto("nombreNorm"), d.texto("seccionId"))
+        }
+
+    fun observarLista(): Flow<List<ItemLista>> =
+        lista.orderBy("creado", Query.Direction.ASCENDING).observar(::aItem)
+
+    // ─── escritura (sin esperar al servidor: ver sinEsperar) ───
+
+    /**
+     * Añade a la lista. Si ya hay un elemento pendiente con el mismo producto o nombre, suma unidades.
+     * También da de alta el producto en el catálogo si no existía.
+     */
+    fun anadir(nombre: String, unidades: Int, seccionId: String, pendientes: List<ItemLista>, catalogoActual: List<Producto>) {
+        val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
+        if (limpio.isEmpty()) return
+        val clave = Normalizacion.clave(limpio)
+        val producto = catalogoActual.firstOrNull { Normalizacion.clave(it.nombre) == clave }
+            ?: crearProducto(limpio, seccionId)
+
+        val existente = pendientes.firstOrNull { !it.cogido && (it.productoId == producto.id || Normalizacion.clave(it.nombre) == clave) }
+        if (existente != null) {
+            cambiarUnidades(existente.id, existente.unidades + unidades)
+            return
+        }
+        lista.document().set(
+            mapOf(
+                "nombre" to producto.nombre,
+                "productoId" to producto.id,
+                "seccionId" to producto.seccionId,
+                "unidades" to unidades.coerceIn(1, 99),
+                "cogido" to false,
+                "anadidoPor" to uidActual(),
+                "creado" to FieldValue.serverTimestamp(),
+            ),
+        ).sinEsperar("añadir $limpio")
+    }
+
+    fun marcarCogido(id: String, cogido: Boolean) =
+        lista.document(id).update("cogido", cogido).sinEsperar("marcar $id")
+
+    fun cambiarUnidades(id: String, unidades: Int) =
+        lista.document(id).update("unidades", unidades.coerceIn(1, 99)).sinEsperar("unidades $id")
+
+    fun quitar(id: String) = lista.document(id).delete().sinEsperar("quitar $id")
+
+    /** Borra de la lista todo lo ya cogido (al volver del súper). */
+    fun limpiarCogidos(items: List<ItemLista>) {
+        val cogidos = items.filter { it.cogido }
+        if (cogidos.isEmpty()) return
+        val batch = lista.firestore.batch()
+        cogidos.forEach { batch.delete(lista.document(it.id)) }
+        batch.commit().sinEsperar("limpiar ${cogidos.size} cogidos")
+    }
+
+    /** Cambia la sección de un producto del catálogo y de sus elementos pendientes en la lista. */
+    fun moverProducto(producto: Producto, seccionId: String, items: List<ItemLista>) {
+        val batch = lista.firestore.batch()
+        batch.update(catalogo.document(producto.id), "seccionId", seccionId)
+        items.filter { it.productoId == producto.id }.forEach { batch.update(lista.document(it.id), "seccionId", seccionId) }
+        batch.commit().sinEsperar("mover ${producto.id}")
+    }
+
+    fun renombrarProducto(producto: Producto, nombre: String) {
+        val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
+        if (limpio.isEmpty()) return
+        catalogo.document(producto.id)
+            .update(mapOf("nombre" to limpio, "nombreNorm" to Normalizacion.normalizar(limpio)))
+            .sinEsperar("renombrar ${producto.id}")
+    }
+
+    fun borrarProducto(id: String) = catalogo.document(id).delete().sinEsperar("borrar producto $id")
+
+    // ─── privado ───
+
+    private fun crearProducto(nombre: String, seccionId: String): Producto {
+        val p = Producto(Normalizacion.slug(nombre), nombre, Normalizacion.normalizar(nombre), seccionId)
+        catalogo.document(p.id).set(
+            mapOf("nombre" to p.nombre, "nombreNorm" to p.nombreNorm, "seccionId" to p.seccionId, "creado" to FieldValue.serverTimestamp()),
+            SetOptions.merge(),
+        ).sinEsperar("crear producto ${p.id}")
+        return p
+    }
+
+    private fun aItem(d: DocumentSnapshot) = ItemLista(
+        id = d.id,
+        nombre = d.texto("nombre"),
+        productoId = d.getString("productoId"),
+        seccionId = d.getString("seccionId") ?: "varios",
+        unidades = d.entero("unidades", 1),
+        cogido = d.getBoolean("cogido") ?: false,
+        anadidoPor = d.getString("anadidoPor"),
+        creado = d.getTimestamp("creado").aInstant(),
+    )
+}

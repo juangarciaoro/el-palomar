@@ -13,8 +13,10 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 | `android/` | **App v2** nativa (Kotlin + Jetpack Compose). Es lo que se desarrolla. |
 | `www/`, `capacitor.config.json`, `package.json` | App v1 (Capacitor + JS). Se elimina al publicar la v2. No tocar salvo `www/privacy.html`. |
 | `alexa-skill/`, `index.js`, `lambda-deploy.zip` | Integración Alexa v1. Se elimina en la Fase 4. |
-| `firestore.rules` | Reglas de Firestore (se reescriben en la Fase 2). |
-| `scripts/` | Scripts Node con Admin SDK (backup, migraciones). Usan la service account local, fuera de git. |
+| `firestore.rules` | Reglas actuales (v1, desplegadas). Su regla comodín permite también las colecciones v2. |
+| `firestore.v2.rules` | Reglas de la v2: se despliegan al publicar (Fase 4), tras probarlas con el emulador. |
+| `scripts/migracion-v2/` | Migración v1 → v2 (`migrar.js`; simula por defecto, `--escribir` para escribir), limpieza en `normalizacion.js` (+ test) y ajustes manuales en `correcciones.json`. |
+| `scripts/` | Otros scripts Node con Admin SDK. Usan la service account local, fuera de git. |
 | `android-v1-backup/` | Copia local del proyecto Android de Capacitor (ignorada por git). |
 
 ## Compilar
@@ -48,7 +50,11 @@ ui/theme/            PalomarColors, PalomarType, PalomarTheme
 ```
 
 Convenciones:
-- **Flujo de datos**: Firestore → repositorio (`Flow` con snapshot listeners, `suspend` para escrituras) → ViewModel (`StateFlow`, `stateIn`) → Composable (`collectAsStateWithLifecycle`). Los Composables no llaman a Firebase.
+- **Flujo de datos**: Firestore → repositorio (`Flow` con snapshot listeners) → ViewModel (`StateFlow`, `stateIn`) → Composable (`collectAsStateWithLifecycle`). Los Composables no llaman a Firebase.
+- **Escrituras sin esperar** al servidor: usar `.sinEsperar("qué")` (data/firestore/Firestore.kt), nunca `await()` en escrituras de la UI; offline se bloquearía.
+- **Datos del hogar**: `container.datosDe(hogarId)` → `DatosHogar` con `compra`, `recetas`, `menu`. Colecciones v2: `secciones`, `catalogo`, `lista`, `recetario`, `fotos`, `menu` (nombres distintos de la v1 a propósito: conviven hasta publicar).
+- **Normalización** de nombres en `data/modelo/Normalizacion.kt`: debe dar lo mismo que `scripts/migracion-v2/normalizacion.js` (los tests de ambos lados tienen los mismos casos).
+- **Pruebas**: `./gradlew testDebugUnitTest` (JUnit, lógica pura en `data/modelo`) y `node scripts/migracion-v2/normalizacion.test.js`.
 - **ViewModels** con `Factory` en su `companion object` que toma los repositorios de `PalomarApp.container` (ver `AppViewModel`). Sin Hilt.
 - **Offline**: la caché persistente de Firestore está activa por defecto. Las escrituras no deben esperar a red para actualizar la UI (los listeners reflejan la escritura local al instante).
 - **Nombres** de dominio en español (Receta, Compra, Menú…); código técnico estándar en inglés donde es convención (ViewModel, Repository, Screen).

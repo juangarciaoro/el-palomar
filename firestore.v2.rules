@@ -1,0 +1,153 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Reglas de Firestore para la v2 (app nativa).
+//
+// SE DESPLIEGAN AL PUBLICAR LA v2 (Fase 4), sustituyendo a firestore.rules. Hasta entonces la v1
+// sigue usando firestore.rules, cuya regla comodín ya permite a los miembros usar las colecciones v2.
+//
+// Cambios frente a la v1:
+//  - Unirse a un hogar exige un código de invitación válido (antes cualquiera podía añadirse).
+//  - Solo existen las colecciones v2; las de la v1 dejan de ser accesibles desde las apps.
+//  - Validación básica de forma y tamaño de cada documento.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    function miembro(hogarId) {
+      return autenticado() && exists(/databases/$(database)/documents/hogares/$(hogarId)/members/$(uid()));
+    }
+    function admin(hogarId) {
+      return autenticado()
+        && get(/databases/$(database)/documents/hogares/$(hogarId)/members/$(uid())).data.role == 'admin';
+    }
+
+    function textoEntre(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function textoOpcional(v, max) { return v == null || (v is string && v.size() <= max); }
+    function soloCampos(campos) { return request.resource.data.keys().hasOnly(campos); }
+
+    // ─── Perfiles ────────────────────────────────────────────────────────────────
+    // Lectura abierta a usuarios autenticados para mostrar nombres de los miembros.
+    // TODO: restringir a quienes compartan hogar copiando el nombre en members/{uid}.
+    match /users/{userId} {
+      allow read: if autenticado();
+      allow create, update: if autenticado() && uid() == userId;
+      allow delete: if false;
+    }
+
+    // ─── Catálogo global de temporada (solo lectura; se escribe con scripts) ─────
+    match /productos-temporada/{id} {
+      allow read: if autenticado();
+      allow write: if false;
+    }
+
+    // ─── Códigos de invitación ───────────────────────────────────────────────────
+    // Código corto (6 caracteres) que el admin comparte; quien lo escribe se une al hogar.
+    // Solo se puede leer un código concreto (get), nunca listarlos.
+    match /codigos/{codigo} {
+      allow get: if autenticado();
+      allow list: if false;
+      allow create: if codigo.matches('^[A-Z0-9]{6}$')
+                    && admin(request.resource.data.hogarId)
+                    && soloCampos(['hogarId', 'creadoPor', 'caduca'])
+                    && request.resource.data.creadoPor == uid()
+                    && request.resource.data.caduca is timestamp
+                    && request.resource.data.caduca > request.time;
+      allow delete: if admin(resource.data.hogarId);
+      allow update: if false;
+    }
+
+    // ─── Hogares ─────────────────────────────────────────────────────────────────
+    match /hogares/{hogarId} {
+      allow read: if miembro(hogarId);
+      allow create: if autenticado() && request.resource.data.ownerId == uid()
+                    && textoEntre(request.resource.data.nombre, 1, 40);
+      allow update: if admin(hogarId)
+                    && request.resource.data.ownerId == resource.data.ownerId
+                    && textoEntre(request.resource.data.nombre, 1, 40);
+      allow delete: if autenticado() && resource.data.ownerId == uid();
+
+      function codigoValido(codigo) {
+        let c = get(/databases/$(database)/documents/codigos/$(codigo));
+        return c.data.hogarId == hogarId && c.data.caduca > request.time;
+      }
+
+      match /members/{memberId} {
+        allow read: if miembro(hogarId) || (autenticado() && uid() == memberId);
+        allow create: if admin(hogarId)
+          // Unirse con un código de invitación válido para ESTE hogar.
+          || (autenticado() && uid() == memberId
+              && request.resource.data.role == 'member'
+              && request.resource.data.codigo is string
+              && codigoValido(request.resource.data.codigo))
+          // El dueño se añade como admin al crear el hogar.
+          || (autenticado() && uid() == memberId
+              && request.resource.data.role == 'admin'
+              && get(/databases/$(database)/documents/hogares/$(hogarId)).data.ownerId == uid());
+        allow update: if admin(hogarId) && request.resource.data.role in ['admin', 'member'];
+        allow delete: if admin(hogarId) || (autenticado() && uid() == memberId);
+      }
+
+      // ─── Datos del hogar (v2) ────────────────────────────────────────────────
+      match /secciones/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && textoEntre(request.resource.data.nombre, 1, 40)
+          && request.resource.data.orden is int
+          && textoEntre(request.resource.data.icono, 1, 20);
+      }
+
+      match /catalogo/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && textoEntre(request.resource.data.nombre, 1, 80)
+          && request.resource.data.nombreNorm is string
+          && request.resource.data.seccionId is string;
+      }
+
+      match /lista/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && textoEntre(request.resource.data.nombre, 1, 80)
+          && request.resource.data.unidades is int
+          && request.resource.data.unidades >= 1 && request.resource.data.unidades <= 99
+          && request.resource.data.cogido is bool
+          && request.resource.data.seccionId is string;
+      }
+
+      match /recetario/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && textoEntre(request.resource.data.nombre, 1, 100)
+          && request.resource.data.momento in ['almuerzo', 'cena', 'ambos']
+          && request.resource.data.ingredientes is list
+          && request.resource.data.ingredientes.size() <= 60
+          && textoOpcional(request.resource.data.get('miniatura', null), 60000);
+      }
+
+      // Foto grande de cada receta (id = id de la receta). < 1 MB por el límite de documento.
+      match /fotos/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() < 1000000;
+      }
+
+      function huecoValido(h) {
+        return h == null || (h is map && h.tipo in ['receta', 'texto', 'fuera', 'sobras']);
+      }
+
+      match /menu/{fecha} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && huecoValido(request.resource.data.get('comida', null))
+          && huecoValido(request.resource.data.get('cena', null));
+      }
+    }
+  }
+}

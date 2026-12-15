@@ -43,17 +43,20 @@ Referencia: Andalucía — cal, albero, azulejo, carteles de precio del mercado 
 
 ```
 users/{uid}                 displayName, email, photoURL, activeHogarId, hogarIds[]
-hogares/{hogarId}           nombre, ownerId, createdAt, inviteCode?
-  members/{uid}             role: admin|member, joinedAt
-  invitaciones/{code}       code corto (6 caracteres), createdBy, expiresAt, used
-  categorias/{catId}        nombre, orden                       ← sin emoji, icono propio
-  productos/{prodId}        nombre, nombreNorm, catId           ← catálogo limpio, sin duplicados
-  compra/{itemId}           prodId?, nombre, catId, unidades, cogido, addedBy(uid), createdAt
-  recetas/{recetaId}        nombre, enlace, momento: almuerzo|cena|ambos, ingredientes[{prodId?, nombre, cantidad}], thumb (base64 ~10 KB), tieneFoto, createdAt
-  recetaFotos/{recetaId}    data (base64 JPEG ~800 px, < 1 MB)  ← se carga solo en el detalle
-  menu/{YYYY-MM-DD}         comida, cena: { tipo: receta|texto|fuera|sobras, recetaId?, texto?, notas? }
+codigos/{CODIGO}            hogarId, creadoPor, caduca          ← invitación con código corto (6 car.)
+hogares/{hogarId}           nombre, ownerId, createdAt
+  members/{uid}             role: admin|member, joinedAt, codigo?
+  secciones/{id}            nombre, icono, orden                ← antes «categorias»; sin emoji, icono propio
+  catalogo/{id}             nombre, nombreNorm, seccionId       ← antes «productos»; limpio y sin duplicados
+  lista/{id}                nombre, productoId?, seccionId, unidades, cogido, anadidoPor(uid), creado
+  recetario/{id}            nombre, enlace, momento: almuerzo|cena|ambos, ingredientes[{nombre, cantidad, productoId?}],
+                            miniatura (base64 ~10 KB), tieneFoto, creadoPor, creado
+  fotos/{recetaId}          datos (base64 JPEG < 1 MB), mime   ← se carga solo en el detalle
+  menu/{YYYY-MM-DD}         comida, cena: { tipo: receta|texto|fuera|sobras, recetaId?, texto, notas } | null
 productos-temporada/{id}    global, solo lectura (sin cambios)
 ```
+
+**Convivencia con la v1**: las colecciones v2 tienen nombres distintos de las v1 (`categorias`, `productos`, `compra`, `recetas`, `comidas`), así que ambas versiones funcionan a la vez sin pisarse. La migración (`scripts/migracion-v2/migrar.js`) lee la v1 y reescribe la v2; es repetible y se vuelve a ejecutar justo antes de publicar para traer los datos más recientes.
 
 Notas:
 - La semana del menú va **de martes a martes** (8 días: el primero solo cena, el último solo comida). Se mantiene.
@@ -67,9 +70,11 @@ Notas:
 - Tema Compose de la dirección C, navegación, login con Google, `CLAUDE.md` con las convenciones.
 - Verificado: compila sin avisos, la firma de release valida, y el login con Google y las pantallas con sesión funcionan en el emulador (probado por Juan).
 
-### Fase 2 · Datos
-- Modelos y repositorios v2.
-- **Nuevas `firestore.rules`** para el modelo v2 (incluye cerrar que cualquier usuario autenticado pueda unirse a un hogar sin invitación).
+### Fase 2 · Datos — ✅ hecha (15/12/2026)
+- ✅ Modelos y repositorios v2 en Kotlin (`data/`), con pruebas unitarias de la semana del menú y de la normalización.
+- ✅ Reglas nuevas en `firestore.v2.rules` (incluye cerrar que cualquier usuario autenticado pueda unirse a un hogar sin invitación). **Sin probar todavía**: probarlas con el emulador de Firestore antes de desplegarlas en la Fase 4.
+- ✅ Script de migración con simulación e informe; correcciones manuales en `scripts/migracion-v2/correcciones.json`.
+- ✅ Migración ejecutada con `--escribir` (15/12/2026) en los 4 hogares. El Palomar: 10 secciones (nueva «Medicamentos», eliminada «Alvaro»), 244 productos (Papas = Patatas), 82 recetas, 64 fotos, 247 días de menú (21 huecos «fuera de casa»). La v1 sigue intacta.
 - Script de migración v1 → v2 (Admin SDK), con limpieza:
   - fusionar productos duplicados (Brocoli/Brócoli…), quitar cantidades y emojis de los nombres, corregir categorías;
   - deduplicar categorías;
@@ -88,7 +93,9 @@ Notas:
 
 ### Fase 4 · Publicación y limpieza
 - Canal de pruebas internas → beta cerrada.
+- Probar `firestore.v2.rules` con el emulador de Firestore y desplegarlas como `firestore.rules`.
 - Ejecutar la migración justo al publicar (la v1 fuerza la actualización desde Play).
+- Borrar las colecciones v1 (de cada hogar y las copias antiguas que quedan en la raíz: `compra`, `recetas`, `productos`…).
 - Retirar Alexa: desactivar la clave de la service account, borrar la Lambda y la skill.
 - Limpiar el repo: `www/`, Capacitor, `alexa-skill/`, `index.js` raíz, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`. Mantener solo `privacy.html` en GitHub Pages (Play la exige).
 

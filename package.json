@@ -29,6 +29,7 @@
     "@capawesome/capacitor-app-update": "^8.0.3"
   },
   "devDependencies": {
-    "firebase-admin": "^13.8.0"
+    "firebase-admin": "^13.8.0",
+    "jimp": "^1.6.0"
   }
 }

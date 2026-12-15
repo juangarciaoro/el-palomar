@@ -1,0 +1,46 @@
+package com.juangarciaoro.elpalomar.data.firestore
+
+import android.util.Log
+import com.google.android.gms.tasks.Task
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.QuerySnapshot
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import java.time.Instant
+
+/*
+ * Utilidades comunes para trabajar con Firestore desde los repositorios.
+ */
+
+/** Escucha un documento como Flow. */
+fun DocumentReference.snapshots(): Flow<DocumentSnapshot?> = callbackFlow {
+    val reg = addSnapshotListener { snap, error -> if (error != null) close(error) else trySend(snap) }
+    awaitClose { reg.remove() }
+}
+
+/** Escucha una consulta como Flow, ya convertida a objetos con `mapear` (los que devuelvan null se descartan). */
+fun <T : Any> Query.observar(mapear: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
+    val reg = addSnapshotListener { snap: QuerySnapshot?, error ->
+        if (error != null) close(error) else trySend(snap?.documents?.mapNotNull(mapear).orEmpty())
+    }
+    awaitClose { reg.remove() }
+}
+
+/**
+ * Lanza una escritura SIN esperar a que el servidor la confirme.
+ * Firestore la aplica al instante en la caché local (los listeners la ven ya) y la sube cuando haya red.
+ * Esperar con await() bloquearía la UI sin conexión, p. ej. en el súper.
+ */
+fun Task<*>.sinEsperar(que: String) {
+    addOnFailureListener { Log.w("Firestore", "Falló la escritura: $que", it) }
+}
+
+fun Timestamp?.aInstant(): Instant? = this?.let { Instant.ofEpochSecond(it.seconds, it.nanoseconds.toLong()) }
+
+fun DocumentSnapshot.texto(campo: String): String = getString(campo).orEmpty()
+
+fun DocumentSnapshot.entero(campo: String, defecto: Int = 0): Int = getLong(campo)?.toInt() ?: defecto

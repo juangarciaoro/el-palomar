@@ -1,12 +1,9 @@
 package com.juangarciaoro.elpalomar.data
 
-import com.google.firebase.firestore.DocumentReference
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.juangarciaoro.elpalomar.data.firestore.snapshots
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -38,12 +35,4 @@ class PerfilRepository(private val db: FirebaseFirestore) {
                 }
             }
             .catch { emit(null) }
-}
-
-/** Snapshot listener de un documento como Flow. */
-internal fun DocumentReference.snapshots(): Flow<DocumentSnapshot?> = callbackFlow {
-    val reg = addSnapshotListener { snap, error ->
-        if (error != null) close(error) else trySend(snap)
-    }
-    awaitClose { reg.remove() }
 }
