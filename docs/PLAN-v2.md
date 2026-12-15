@@ -84,7 +84,7 @@ Notas:
 
 ### Fase 3 · Pantallas (en este orden)
 1. ✅ Hogar: crear, unirse con **código corto**, miembros (probado en emulador con usuarios de prueba: crear código → unirse → quitar miembro → anular).
-2. **Compra** (offline, catálogo con autocompletado, categorías).
+2. ✅ **Compra** (offline, catálogo con autocompletado, secciones con icono propio; probado en emulador también sin conexión). Pendiente para el punto 5: acceso a «De temporada» desde la cabecera y marca de temporada en el autocompletado.
 3. **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra).
 4. **Recetas** (lista, detalle, alta/edición, foto, compartir enlace desde otras apps, categoría [Almuerzo, cena, ambos]).
 5. Catálogo, categorías y productos de temporada.

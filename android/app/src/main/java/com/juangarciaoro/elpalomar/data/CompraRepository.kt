@@ -97,6 +97,16 @@ class CompraRepository(
         batch.commit().sinEsperar("mover ${producto.id}")
     }
 
+    /**
+     * Cambia la sección de un elemento de la lista. Si viene del catálogo, el producto también
+     * se mueve (la próxima vez que se añada ya irá a la sección nueva).
+     */
+    fun cambiarSeccion(item: ItemLista, seccionId: String, catalogoActual: List<Producto>, items: List<ItemLista>) {
+        val producto = catalogoActual.firstOrNull { it.id == item.productoId }
+        if (producto != null) moverProducto(producto, seccionId, items)
+        else lista.document(item.id).update("seccionId", seccionId).sinEsperar("sección ${item.id}")
+    }
+
     fun renombrarProducto(producto: Producto, nombre: String) {
         val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
         if (limpio.isEmpty()) return

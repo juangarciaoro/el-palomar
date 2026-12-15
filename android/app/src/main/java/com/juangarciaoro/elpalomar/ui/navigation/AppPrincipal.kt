@@ -3,6 +3,9 @@ package com.juangarciaoro.elpalomar.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +44,7 @@ private val PESTANAS = listOf(
 )
 
 /** App con hogar activo: contenido de la pestaña actual + barra inferior. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
     val nav = rememberNavController()
@@ -52,7 +56,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
                 composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
-                composable(Rutas.COMPRA) { CompraScreen(cab) }
+                composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId) }
                 composable(Rutas.MENU) { MenuScreen(cab) }
                 composable(Rutas.RECETAS) { RecetasScreen(cab) }
                 composable(Rutas.AJUSTES) {
@@ -78,7 +82,8 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 }
             }
         }
-        if (PESTANAS.any { it.ruta == rutaActual }) {
+        // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
+        if (PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible) {
             BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p ->
                 nav.navigate(p.ruta) {
                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
