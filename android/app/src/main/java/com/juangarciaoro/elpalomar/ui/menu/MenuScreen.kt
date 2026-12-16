@@ -193,11 +193,11 @@ private fun TarjetaDia(
 }
 
 /** La misma receta que el día anterior en la misma franja: "repite" (p. ej. el puchero varias noches). */
-private fun repite(h: Hueco?, anterior: Hueco?) =
+internal fun repite(h: Hueco?, anterior: Hueco?) =
     h?.tipo == TipoHueco.RECETA && h.recetaId != null && anterior?.tipo == TipoHueco.RECETA && anterior.recetaId == h.recetaId
 
 @Composable
-private fun TarjetaHueco(
+internal fun TarjetaHueco(
     franja: Franja,
     hueco: Hueco?,
     receta: Receta?,
@@ -205,12 +205,14 @@ private fun TarjetaHueco(
     repite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // Qué hace al pulsar (para TalkBack); en el Menú, editar el hueco.
+    accion: String = "Editar ${franja.etiqueta.lowercase()}",
 ) {
     // Mientras llega la foto grande se enseña la miniatura.
     val miniatura = remember(receta?.miniatura) { decodificarBase64(receta?.miniatura) }
     val imagen = foto ?: miniatura
 
-    Column(modifier.clickable(role = Role.Button, onClickLabel = "Editar ${franja.etiqueta.lowercase()}", onClick = onClick)) {
+    Column(modifier.clickable(role = Role.Button, onClickLabel = accion, onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.2f)) {
             when {
                 // Vacío: blanco con borde y "+", para distinguirlo de un plato sin foto.

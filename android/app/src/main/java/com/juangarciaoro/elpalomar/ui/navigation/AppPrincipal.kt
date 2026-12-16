@@ -65,11 +65,27 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
     val entrada by nav.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
     val cab = DatosCabecera.de(estado)
+    // Cambiar de pestaña como lo hace la barra (sin apilar pantallas y recordando dónde se estaba).
+    val irAPestana = { ruta: String ->
+        nav.navigate(ruta) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal)) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
-                composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
+                composable(Rutas.INICIO) {
+                    InicioScreen(
+                        cab, estado.hogarId,
+                        onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) },
+                        onAbrirReceta = { id -> nav.navigate("${Rutas.RECETA}/$id") },
+                        onIrAlMenu = { irAPestana(Rutas.MENU) },
+                        onIrALaCompra = { irAPestana(Rutas.COMPRA) },
+                    )
+                }
                 composable(Rutas.COMPRA) {
                     CompraScreen(
                         cab, estado.hogarId,
@@ -141,13 +157,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         }
         // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
         if (PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible) {
-            BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p ->
-                nav.navigate(p.ruta) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            })
+            BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p -> irAPestana(p.ruta) })
         }
     }
 
