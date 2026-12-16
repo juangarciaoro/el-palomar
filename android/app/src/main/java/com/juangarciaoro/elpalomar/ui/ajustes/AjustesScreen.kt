@@ -71,6 +71,7 @@ fun AjustesScreen(
     onCambiarMiNombre: (String) -> Unit,
     onSalirDelHogar: () -> Unit,
     onCerrarSesion: (Context) -> Unit,
+    onBorrarCuenta: (Context) -> Unit,
 ) {
     val perfil = estado.perfil
     val vm: HogarViewModel = viewModel(
@@ -89,6 +90,7 @@ fun AjustesScreen(
     var quitando by remember { mutableStateOf<Miembro?>(null) }
     var confirmarSalir by remember { mutableStateOf(false) }
     var confirmarCerrarSesion by remember { mutableStateOf(false) }
+    var confirmarBorrarCuenta by remember { mutableStateOf(false) }
 
     val esDueno = perfil.hogarDuenoId == estado.usuario.uid
     val hogarNombre = perfil.hogarNombre ?: "Hogar"
@@ -164,6 +166,15 @@ fun AjustesScreen(
                 Spacer(Modifier.height(12.dp))
             }
             BotonSecundario("Cerrar sesión", onClick = { confirmarCerrarSesion = true }, color = PalomarColors.Secundario, modifier = Modifier.fillMaxWidth())
+
+            // Borrar la cuenta (lo exige Google Play). Discreto: no es algo que se use a menudo.
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "BORRAR MI CUENTA", style = PalomarType.Etiqueta, color = PalomarColors.Almagra,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+                    .clickable(role = Role.Button) { confirmarBorrarCuenta = true }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            )
         }
     }
 
@@ -183,6 +194,18 @@ fun AjustesScreen(
         DialogoConfirmar(
             "Salir del hogar", "Dejarás de ver los datos de «$hogarNombre». Para volver necesitarás un código nuevo.", "Salir",
             onConfirmar = onSalirDelHogar, onCancelar = { confirmarSalir = false },
+        )
+    }
+    if (confirmarBorrarCuenta) {
+        DialogoConfirmar(
+            "Borrar mi cuenta",
+            "Se borrarán tu cuenta y tu perfil, y saldrás de tus hogares. Si en alguno eres la única persona, " +
+                "se borrará con todo lo que tiene (compra, menú y recetas). Si eres el dueño de un hogar con más gente, " +
+                "pasará a otra persona. Te pediremos tu cuenta de Google para confirmar. No se puede deshacer.",
+            "Borrar",
+            // El progreso y los errores los muestra PalomarRoot (encima de cualquier pantalla).
+            onConfirmar = { onBorrarCuenta(context) },
+            onCancelar = { confirmarBorrarCuenta = false },
         )
     }
     if (confirmarCerrarSesion) {

@@ -3,6 +3,7 @@ package com.juangarciaoro.elpalomar
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
+import com.juangarciaoro.elpalomar.data.CuentaRepository
 import com.juangarciaoro.elpalomar.data.DatosHogar
 import com.juangarciaoro.elpalomar.data.HogarRepository
 import com.juangarciaoro.elpalomar.data.PerfilRepository
@@ -21,6 +22,7 @@ class AppContainer {
     val perfiles = PerfilRepository(db)
     val hogares = HogarRepository(db)
     val temporada = TemporadaRepository(db) // global, no depende del hogar
+    val cuenta = CuentaRepository(auth, db, sesion)
 
     private var datos: DatosHogar? = null
 

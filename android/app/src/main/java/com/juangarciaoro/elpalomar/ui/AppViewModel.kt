@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.juangarciaoro.elpalomar.PalomarApp
+import com.juangarciaoro.elpalomar.data.CuentaRepository
 import com.juangarciaoro.elpalomar.data.ErrorInvitacion
 import com.juangarciaoro.elpalomar.data.HogarRepository
 import com.juangarciaoro.elpalomar.data.Perfil
@@ -40,6 +41,13 @@ sealed interface EstadoApp {
     }
 }
 
+/** Progreso de «Borrar mi cuenta». Vive en el AppViewModel porque las pantallas cambian mientras se borra. */
+sealed interface EstadoBorrado {
+    data object Nada : EstadoBorrado
+    data object Borrando : EstadoBorrado
+    data class Fallo(val mensaje: String) : EstadoBorrado
+}
+
 /** Resultado de una acción que puede fallar con un mensaje para el usuario. */
 sealed interface Resultado {
     data object Ok : Resultado
@@ -52,6 +60,7 @@ class AppViewModel(
     private val sesion: SesionRepository,
     private val perfiles: PerfilRepository,
     private val hogares: HogarRepository,
+    private val cuenta: CuentaRepository,
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,6 +112,44 @@ class AppViewModel(
         viewModelScope.launch { sesion.salir(context) }
     }
 
+    private val _borrado = MutableStateFlow<EstadoBorrado>(EstadoBorrado.Nada)
+    val borrado: StateFlow<EstadoBorrado> = _borrado
+
+    /**
+     * Borra la cuenta y todo lo suyo (ver CuentaRepository). Necesita conexión.
+     * Se ejecuta en el scope del ViewModel: al salir del hogar la pantalla de Ajustes desaparece,
+     * y si el borrado dependiera de ella se cortaría a medias.
+     */
+    fun borrarCuenta(context: Context) {
+        if (_borrado.value == EstadoBorrado.Borrando) return
+        _borrado.value = EstadoBorrado.Borrando
+        viewModelScope.launch {
+            _borrado.value = when (val r = ejecutarBorrado(context)) {
+                is Resultado.Error -> EstadoBorrado.Fallo(r.mensaje)
+                else -> EstadoBorrado.Nada // hecho (la sesión se cierra sola) o cancelado por el usuario
+            }
+        }
+    }
+
+    fun avisoBorradoVisto() { _borrado.value = EstadoBorrado.Nada }
+
+    private suspend fun ejecutarBorrado(context: Context): Resultado {
+        val perfil = when (val e = estado.value) {
+            is EstadoApp.ConHogar -> e.perfil
+            is EstadoApp.SinHogar -> e.perfil
+            else -> null
+        }
+        val hogarIds = perfil?.hogarIds.orEmpty() + listOfNotNull(perfil?.hogarId)
+        return try {
+            cuenta.borrarCuenta(context, hogarIds)
+            Resultado.Ok
+        } catch (ex: GetCredentialCancellationException) {
+            Resultado.Cancelado
+        } catch (ex: Exception) {
+            Resultado.Error("No se pudo borrar la cuenta. Comprueba la conexión y vuelve a intentarlo.")
+        }
+    }
+
     // ─── hogar ───
 
     suspend fun crearHogar(nombre: String): Resultado {
@@ -145,7 +192,7 @@ class AppViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val c = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container
-                AppViewModel(c.sesion, c.perfiles, c.hogares)
+                AppViewModel(c.sesion, c.perfiles, c.hogares, c.cuenta)
             }
         }
     }

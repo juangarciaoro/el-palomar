@@ -141,6 +141,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                         onCambiarMiNombre = vm::cambiarMiNombre,
                         onSalirDelHogar = vm::salirDelHogar,
                         onCerrarSesion = vm::salir,
+                        onBorrarCuenta = vm::borrarCuenta,
                     )
                 }
                 composable(Rutas.OTRO_HOGAR) {

@@ -100,7 +100,8 @@ Notas:
 - `firestore.v2.rules`: 55 pruebas en el emulador de Firestore (`scripts/pruebas/reglas.test.js`), todas bien. Los datos v2 actuales cumplen las validaciones (miniatura máx. 15 KB, foto máx. 143 KB).
 - Migración en simulación: 10 secciones, 244 productos, 82 recetas, 247 días de menú.
 - AAB firmado (`./gradlew bundleRelease`, versionCode 8) compila.
-- `www/privacy.html` actualizada (sin Calendario ni Tareas; fotos de recetas).
+- `www/privacy.html` actualizada (sin Calendario ni Tareas; fotos de recetas; cómo borrar la cuenta, en `privacy.html#borrar-cuenta`: es la URL para «Eliminación de cuentas» en Play Console).
+- **Borrar mi cuenta** en Ajustes (`CuentaRepository`): pide de nuevo la cuenta de Google, borra los hogares donde es el único miembro, traspasa los que tenga como dueño y borra perfil y cuenta. Probado de punta a punta en el emulador (también un segundo intento tras uno cortado a medias). Las reglas v2 permiten borrar el propio perfil y que el dueño traspase el hogar (66 pruebas). El traspaso de dueño solo está probado en las reglas, no en la app. **No probarlo con una cuenta real: la borra de verdad.**
 
 **Orden de publicación** (cada paso depende del anterior)
 1. Subir la rama `v2` a GitHub (copia de seguridad; hasta ahora solo existe en local).
@@ -109,6 +110,7 @@ Notas:
    - `node scripts/migracion-v2/migrar.js --escribir` (trae los datos más recientes de la v1; reescribe las colecciones v2).
    - Desplegar `firestore.v2.rules` como `firestore.rules` (desde ese momento la v1 deja de funcionar).
 4. Con todos en la v2: `node scripts/pruebas/entrar.js --quitar`, borrar las colecciones v1, retirar Alexa (clave de la service account, Lambda, skill).
+   - Borrar también el hogar **Kabehouse** (`k3lXT4TRLq761wiBe9Wc`, decisión de Juan): un solo miembro («Kb»), creado el 17 abr 2026, último acceso el 6 may 2026 y sin datos propios (solo las 8 categorías por defecto). Borrar el hogar con sus subcolecciones; su cuenta no se toca (si vuelve, verá «Tu hogar» y podrá crear uno).
 5. Limpiar el repo (`www/` salvo `privacy.html`, que GitHub Pages publica desde `www/` al subir a `main`; Capacitor, `alexa-skill/`, `index.js`, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`) y fusionar `v2` en `main`.
 
 ### Fase 4 · Publicación y limpieza (lista original)

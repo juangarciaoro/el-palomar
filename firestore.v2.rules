@@ -36,7 +36,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if autenticado();
       allow create, update: if autenticado() && uid() == userId;
-      allow delete: if false;
+      // Borrar mi cuenta (Ajustes): cada uno solo puede borrar su propio perfil.
+      allow delete: if autenticado() && uid() == userId;
     }
 
     // ─── Catálogo global de temporada (solo lectura; se escribe con scripts) ─────
@@ -67,9 +68,13 @@ service cloud.firestore {
       allow read: if miembro(hogarId);
       allow create: if autenticado() && request.resource.data.ownerId == uid()
                     && textoEntre(request.resource.data.nombre, 1, 40);
+      // El dueño no cambia, salvo que el propio dueño traspase el hogar a otro miembro
+      // (lo hace la app al borrar su cuenta si en el hogar queda más gente).
       allow update: if admin(hogarId)
-                    && request.resource.data.ownerId == resource.data.ownerId
-                    && textoEntre(request.resource.data.nombre, 1, 40);
+                    && textoEntre(request.resource.data.nombre, 1, 40)
+                    && (request.resource.data.ownerId == resource.data.ownerId
+                        || (resource.data.ownerId == uid()
+                            && exists(/databases/$(database)/documents/hogares/$(hogarId)/members/$(request.resource.data.ownerId))));
       allow delete: if autenticado() && resource.data.ownerId == uid();
 
       function codigoValido(codigo) {

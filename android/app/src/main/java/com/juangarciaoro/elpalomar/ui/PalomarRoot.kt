@@ -3,6 +3,12 @@ package com.juangarciaoro.elpalomar.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.dp
+import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -36,5 +42,29 @@ fun PalomarRoot(vm: AppViewModel) {
             )
         }
         is EstadoApp.ConHogar -> AppPrincipal(estado = e, vm = vm)
+    }
+
+    // «Borrar mi cuenta»: mientras se borra las pantallas cambian (sale del hogar, luego de la sesión),
+    // así que el aviso va aquí, por encima de todas.
+    val borrado by vm.borrado.collectAsStateWithLifecycle()
+    when (val b = borrado) {
+        EstadoBorrado.Nada -> Unit
+        EstadoBorrado.Borrando -> AlertDialog(
+            onDismissRequest = {}, // no se puede cerrar a medias
+            shape = RoundedCornerShape(0.dp),
+            containerColor = PalomarColors.Cal,
+            confirmButton = {},
+            text = { Text("Borrando tu cuenta…", style = PalomarType.Cuerpo, color = PalomarColors.Tinta) },
+        )
+        is EstadoBorrado.Fallo -> AlertDialog(
+            onDismissRequest = vm::avisoBorradoVisto,
+            shape = RoundedCornerShape(0.dp),
+            containerColor = PalomarColors.Cal,
+            title = { Text("NO SE PUDO BORRAR", style = PalomarType.Seccion, color = PalomarColors.Tinta) },
+            text = { Text(b.mensaje, style = PalomarType.Cuerpo, color = PalomarColors.Secundario) },
+            confirmButton = {
+                TextButton(onClick = vm::avisoBorradoVisto) { Text("ENTENDIDO", style = PalomarType.Boton, color = PalomarColors.Cobalto) }
+            },
+        )
     }
 }

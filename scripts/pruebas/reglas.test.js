@@ -121,6 +121,20 @@ async function caso(nombre, debe, promesa) {
   await caso('salir del hogar: quitarlo de mi perfil', true, mario.doc('users/mario').set({ hogarIds: firebase.firestore.FieldValue.arrayRemove(H), activeHogarId: null }, { merge: true }));
   await caso('fuera ya no lee la compra', false, mario.collection(`hogares/${H}/lista`).get());
 
+  console.log('Borrar cuenta (como CuentaRepository.borrarCuenta)');
+  await caso('borrar el perfil de otro', false, mario.doc('users/juan').delete());
+  await caso('borrar mi perfil', true, mario.doc('users/mario').delete());
+  await caso('admin que no es dueño no traspasa el hogar', false, laura.doc(`hogares/${H}`).update({ ownerId: 'laura' }));
+  await caso('dueño no traspasa a alguien de fuera', false, juan.doc(`hogares/${H}`).update({ ownerId: 'extrano' }));
+  await caso('dueño traspasa el hogar a laura', true, juan.doc(`hogares/${H}`).update({ ownerId: 'laura' }));
+  await caso('el antiguo dueño sale', true, juan.doc(`hogares/${H}/members/juan`).delete());
+  await caso('laura (nueva dueña) gestiona el hogar', true, laura.doc(`hogares/${H}`).update({ nombre: 'El Palomar' }));
+  // Único miembro: borra los datos mientras es miembro, luego su membresía y el hogar.
+  await caso('único miembro borra sus secciones', true, (() => { const bb = nuevo.batch(); ['frescos', 'varios'].forEach(id => bb.delete(nuevo.doc(`hogares/nuevoH/secciones/${id}`))); return bb.commit(); })());
+  await caso('único miembro sale', true, nuevo.doc('hogares/nuevoH/members/nuevo').delete());
+  await caso('el dueño borra el hogar ya vacío', true, nuevo.doc('hogares/nuevoH').delete());
+  await caso('nadie borra un hogar ajeno', false, mario.doc(`hogares/${H}`).delete());
+
   await env.cleanup();
   console.log(`\n${ok} correctos, ${mal} fallos`);
   process.exit(mal ? 1 : 0);
