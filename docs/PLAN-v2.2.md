@@ -39,11 +39,30 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 - Sin interruptor en Ajustes de momento; si gasta demasiada batería o molesta, se añade.
 - Técnica: `keepScreenOn` de la vista en un `DisposableEffect` de `CompraScreen` (sin permisos ni librerías).
 
+### 3. Widgets: lista de la compra y menú de hoy
+**Pendiente: visto bueno de Juan a la librería Glance** (`androidx.glance:glance-appwidget`, oficial de Google; trae WorkManager). Sin ella habría que usar RemoteViews a mano.
+
+**Widget de la compra**
+- Lo que queda por coger, agrupado por sección, con el contador arriba; más o menos productos según el tamaño del widget.
+- Tocar un producto lo marca como cogido sin abrir la app (offline: se guarda y se envía después).
+- Botón «+» que abre la app en «¿Qué falta?» (o en el micrófono si se hace el punto 4).
+
+**Widget del menú de hoy**
+- Comida y cena de hoy, con su miniatura si la receta tiene foto.
+- Desde las **22:00** muestra el menú de mañana.
+- Tocar un plato abre la receta (o el Menú si no es receta).
+
+**Común**
+- Hogar activo del usuario; sin sesión: «Abre El Palomar para empezar».
+- Actualización: al instante con lo que haces tú en la app; lo que hace otro miembro se ve al refrescar (al abrir la app, cada ~15–30 min con WorkManager, o tocando el widget). No hay avisos al momento: necesitarían servidor (plan Blaze).
+- Estilo: colores, esquinas rectas y separadores de la app; la tipografía será la del sistema (los widgets no admiten nuestras fuentes).
+- Los datos se leen de Firestore desde el widget (caché local primero), sin pasar por la UI.
+
 ---
 
 ## Propuesto, pendiente de que Juan confirme
 
-### 3. Añadir a la compra por voz
+### 4. Añadir a la compra por voz
 - Botón de micrófono junto a «¿Qué falta?»: «arroz, leche y dos de tomate» → tres productos con su cantidad y sección. Reconocimiento de voz del propio Android (sin librerías ni servidor).
 - Acceso directo «Añadir por voz» al mantener pulsado el icono de la app (se puede arrastrar a la pantalla de inicio).
 - «Ok Google, añade arroz» de verdad no es posible aún: Gemini solo abre AppFunctions a apps de terceros en vista previa privada (y exige Android 16). Revisar cuando se abra.
@@ -58,7 +77,6 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 - «La última vez: hace X» también en la ficha de la receta (sale gratis con el historial del punto 1).
 
 **Uso rápido**
-- Widget de la compra (necesita la librería Glance: preguntar antes).
 - Recordatorios locales («mañana empieza la semana y quedan 4 huecos»), sin servidor. Avisos de lo que hace otro miembro no: necesitan servidor (plan Blaze).
 
 **Mantenimiento**
