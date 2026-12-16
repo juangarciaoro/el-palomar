@@ -13,8 +13,7 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 | `android/` | **App v2** nativa (Kotlin + Jetpack Compose). Es lo que se desarrolla. |
 | `www/`, `capacitor.config.json`, `package.json` | App v1 (Capacitor + JS). Se elimina al publicar la v2. No tocar salvo `www/privacy.html`. |
 | `alexa-skill/`, `index.js`, `lambda-deploy.zip` | Integración Alexa v1. Se elimina en la Fase 4. |
-| `firestore.rules` | Reglas actuales (v1, desplegadas). Su regla comodín permite también las colecciones v2. |
-| `firestore.v2.rules` | Reglas de la v2: se despliegan al publicar (Fase 4), tras probarlas con el emulador. |
+| `firestore.rules` | Reglas de la v2, desplegadas (16 dic 2026). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
 | `scripts/migracion-v2/` | Migración v1 → v2 (`migrar.js`; simula por defecto, `--escribir` para escribir), limpieza en `normalizacion.js` (+ test) y ajustes manuales en `correcciones.json`. |
 | `scripts/` | Otros scripts Node con Admin SDK. Usan la service account local, fuera de git. |
 | `android-v1-backup/` | Copia local del proyecto Android de Capacitor (ignorada por git). |

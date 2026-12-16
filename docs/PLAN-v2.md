@@ -106,9 +106,11 @@ Notas:
 **Orden de publicación** (cada paso depende del anterior)
 1. Subir la rama `v2` a GitHub (copia de seguridad; hasta ahora solo existe en local).
 2. Juan sube el AAB al canal de **pruebas internas** de Play y actualiza la ficha «Seguridad de los datos» (quitar Calendario; añadir fotos). Lo instala en su móvil y prueba con su cuenta real.
+✅ **Pasos 1–3 hechos el 16 dic 2026**: v2 en pruebas internas y en beta cerrada («Prueba cerrada - Alpha», aprobada por Google); ficha de Seguridad de los datos y URL de borrado actualizadas (`privacy.html` llevada a `main` y publicada); migración escrita; reglas v2 desplegadas (con `firebase login` de Juan: la service account de Firebase no tiene permiso sobre las reglas) y comprobadas en la app (lee y escribe). Apareció un hogar «Mi Hogar» de una cuenta «Vern» (verncrow…, alta el 16 dic a las 14:06, 40 min después de publicar en pruebas internas): probablemente una cuenta de pruebas de Google; vacío, se deja.
+
 3. Promocionar a **beta cerrada**. En cuanto esté disponible (la v1 pedirá actualizar):
    - `node scripts/migracion-v2/migrar.js --escribir` (trae los datos más recientes de la v1; reescribe las colecciones v2).
-   - Desplegar `firestore.v2.rules` como `firestore.rules` (desde ese momento la v1 deja de funcionar).
+   - Desplegar las reglas v2 (antes `firestore.v2.rules`, ahora `firestore.rules`) (desde ese momento la v1 deja de funcionar).
 4. Con todos en la v2: `node scripts/pruebas/entrar.js --quitar`, borrar las colecciones v1, retirar Alexa (clave de la service account, Lambda, skill).
    - Borrar también el hogar **Kabehouse** (`k3lXT4TRLq761wiBe9Wc`, decisión de Juan): un solo miembro («Kb»), creado el 17 abr 2026, último acceso el 6 may 2026 y sin datos propios (solo las 8 categorías por defecto). Borrar el hogar con sus subcolecciones; su cuenta no se toca (si vuelve, verá «Tu hogar» y podrá crear uno).
 5. Limpiar el repo (`www/` salvo `privacy.html`, que GitHub Pages publica desde `www/` al subir a `main`; Capacitor, `alexa-skill/`, `index.js`, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`) y fusionar `v2` en `main`.

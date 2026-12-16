@@ -1,4 +1,4 @@
-// Pruebas de firestore.v2.rules contra el emulador de Firestore (reproducen las escrituras de la app v2).
+// Pruebas de firestore.rules contra el emulador de Firestore (reproducen las escrituras de la app v2).
 //
 // No usa dependencias del proyecto. Para ejecutarlas, en una carpeta temporal:
 //   npm i firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
