@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -134,5 +137,13 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 }
             })
         }
+    }
+
+    // Enlace compartido desde otra app → formulario de receta nueva con el enlace ya puesto.
+    val enlace by vm.enlaceCompartido.collectAsStateWithLifecycle()
+    LaunchedEffect(enlace) {
+        val e = enlace ?: return@LaunchedEffect
+        nav.navigate("${Rutas.EDITAR_RECETA}/${Rutas.NUEVA}?enlace=${Uri.encode(e)}")
+        vm.enlaceAtendido()
     }
 }

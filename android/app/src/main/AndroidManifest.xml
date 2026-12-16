@@ -21,6 +21,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- «Compartir» desde TikTok, Instagram, el navegador…: el enlace se convierte en receta nueva. -->
+            <intent-filter android:label="Nueva receta">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- Permite que la app de cámara guarde la foto de una receta en nuestra caché. -->

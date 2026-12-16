@@ -16,6 +16,7 @@ import com.juangarciaoro.elpalomar.data.PerfilRepository
 import com.juangarciaoro.elpalomar.data.SesionRepository
 import com.juangarciaoro.elpalomar.data.Usuario
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -62,6 +63,16 @@ class AppViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, EstadoApp.Cargando)
+
+    /**
+     * Enlace compartido desde otra app (TikTok, Instagram…) pendiente de convertirse en receta.
+     * Espera aquí hasta que haya sesión y hogar; entonces AppPrincipal abre «Nueva receta» y lo consume.
+     */
+    private val _enlaceCompartido = MutableStateFlow<String?>(null)
+    val enlaceCompartido: StateFlow<String?> = _enlaceCompartido
+
+    fun recibirEnlace(enlace: String) { _enlaceCompartido.value = enlace }
+    fun enlaceAtendido() { _enlaceCompartido.value = null }
 
     init {
         // Quien entra por primera vez (sin pasar por la v1) necesita su documento users/{uid}.

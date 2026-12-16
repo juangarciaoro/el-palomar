@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.juangarciaoro.elpalomar.data.modelo.EnlaceCompartido
 import com.juangarciaoro.elpalomar.ui.AppViewModel
 import com.juangarciaoro.elpalomar.ui.EstadoApp
 import com.juangarciaoro.elpalomar.ui.PalomarRoot
@@ -36,10 +37,19 @@ class MainActivity : ComponentActivity() {
             }
         }
         AccesoPruebas.procesar(intent, this) // solo hace algo en debug
+        // Solo la primera vez: al recrearse la Activity (girar pantalla…) el intent sería el mismo.
+        if (savedInstanceState == null) recibirCompartido(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         AccesoPruebas.procesar(intent, this)
+        recibirCompartido(intent)
+    }
+
+    /** «Compartir → El Palomar» desde otra app: si el texto trae un enlace, se abre una receta nueva con él. */
+    private fun recibirCompartido(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return
+        EnlaceCompartido.extraer(intent.getStringExtra(Intent.EXTRA_TEXT))?.let(appViewModel::recibirEnlace)
     }
 }
