@@ -65,7 +65,7 @@ fun InicioScreen(
             titulo = "Hola, ${cab.nombreUsuario.split(' ').firstOrNull().orEmpty()}".trimEnd(',', ' '),
             subtitulo = cab.subtitulo,
             accion = {
-                // Baldosa con las iniciales: abre Ajustes.
+                // Baldosa con el engranaje: abre Ajustes.
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -75,7 +75,7 @@ fun InicioScreen(
                         .semantics { contentDescription = "Ajustes" }
                         .clickable(onClick = onAbrirAjustes),
                 ) {
-                    Text(cab.iniciales, style = PalomarType.Numero.copy(fontSize = 24.sp), color = PalomarColors.Tinta)
+                    Iconos.Engranaje(PalomarColors.Tinta, tam = 30.dp)
                 }
             },
         )

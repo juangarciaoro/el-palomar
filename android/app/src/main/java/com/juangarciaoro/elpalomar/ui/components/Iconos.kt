@@ -33,6 +33,10 @@ object Iconos {
     @Composable
     fun Check(color: Color, modifier: Modifier = Modifier, tam: Dp = 16.dp) = Trazo(CHECK, color, modifier.size(tam), grosor = 3.5f)
 
+    /** Engranaje (Ajustes): rueda de 8 dientes con el eje en el centro. */
+    @Composable
+    fun Engranaje(color: Color, modifier: Modifier = Modifier, tam: Dp = 24.dp) = Trazo(ENGRANAJE, color, modifier.size(tam))
+
     /** Icono de una sección de la compra según su clave (ver Seccion.icono). */
     @Composable
     fun Seccion(clave: String, color: Color, modifier: Modifier = Modifier, tam: Dp = 18.dp) =
@@ -45,6 +49,7 @@ object Iconos {
     private const val MAS = "M12 4 V20 M4 12 H20"
     private const val MENOS = "M4 12 H20"
     private const val CHECK = "M4 12.5 L9.5 18 L20 6"
+    private const val ENGRANAJE = "M18.45 9.27 L21.36 10.39 L21.36 13.61 L18.45 14.73 L18.49 14.63 L19.76 17.48 L17.48 19.76 L14.63 18.49 L14.73 18.45 L13.61 21.36 L10.39 21.36 L9.27 18.45 L9.37 18.49 L6.52 19.76 L4.24 17.48 L5.51 14.63 L5.55 14.73 L2.64 13.61 L2.64 10.39 L5.55 9.27 L5.51 9.37 L4.24 6.52 L6.52 4.24 L9.37 5.51 L9.27 5.55 L10.39 2.64 L13.61 2.64 L14.73 5.55 L14.63 5.51 L17.48 4.24 L19.76 6.52 L18.49 9.37 Z M15 12 A3 3 0 1 1 9 12 A3 3 0 1 1 15 12 Z"
 
     private val SECCIONES = mapOf(
         "fresco" to "M5 19 C5 10 11 5 19 5 C19 13 13 19 5 19 Z M5 19 L13 11",
