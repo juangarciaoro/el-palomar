@@ -93,10 +93,25 @@ Notas:
 
 **Fase 3 terminada.** «Quitar lo cogido» y renombrar una sección, probados de punta a punta en la Fase 4.
 
-#### ▶ Siguiente paso: Fase 4
-- Probar la app entera con tu cuenta real en el emulador o en el móvil antes de publicar.
+#### ▶ Siguiente paso: Fase 4 (publicar)
 
-### Fase 4 · Publicación y limpieza
+**Hecho y probado (16 dic 2026)**
+- «Quitar lo cogido» y renombrar sección probados de punta a punta en el emulador.
+- `firestore.v2.rules`: 55 pruebas en el emulador de Firestore (`scripts/pruebas/reglas.test.js`), todas bien. Los datos v2 actuales cumplen las validaciones (miniatura máx. 15 KB, foto máx. 143 KB).
+- Migración en simulación: 10 secciones, 244 productos, 82 recetas, 247 días de menú.
+- AAB firmado (`./gradlew bundleRelease`, versionCode 8) compila.
+- `www/privacy.html` actualizada (sin Calendario ni Tareas; fotos de recetas).
+
+**Orden de publicación** (cada paso depende del anterior)
+1. Subir la rama `v2` a GitHub (copia de seguridad; hasta ahora solo existe en local).
+2. Juan sube el AAB al canal de **pruebas internas** de Play y actualiza la ficha «Seguridad de los datos» (quitar Calendario; añadir fotos). Lo instala en su móvil y prueba con su cuenta real.
+3. Promocionar a **beta cerrada**. En cuanto esté disponible (la v1 pedirá actualizar):
+   - `node scripts/migracion-v2/migrar.js --escribir` (trae los datos más recientes de la v1; reescribe las colecciones v2).
+   - Desplegar `firestore.v2.rules` como `firestore.rules` (desde ese momento la v1 deja de funcionar).
+4. Con todos en la v2: `node scripts/pruebas/entrar.js --quitar`, borrar las colecciones v1, retirar Alexa (clave de la service account, Lambda, skill).
+5. Limpiar el repo (`www/` salvo `privacy.html`, que GitHub Pages publica desde `www/` al subir a `main`; Capacitor, `alexa-skill/`, `index.js`, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`) y fusionar `v2` en `main`.
+
+### Fase 4 · Publicación y limpieza (lista original)
 - Canal de pruebas internas → beta cerrada.
 - Probar `firestore.v2.rules` con el emulador de Firestore y desplegarlas como `firestore.rules`.
 - Ejecutar la migración justo al publicar (la v1 fuerza la actualización desde Play).
