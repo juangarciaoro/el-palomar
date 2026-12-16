@@ -1,6 +1,6 @@
 # Plan v2.2
 
-Plan vivo: se va ampliando con lo que Juan quiera hacer (las ideas de la revisión del 16 dic que no están aquí se descartaron). Cada punto pasa por **Decidido → Hecho**.
+Plan vivo: se va ampliando con lo que Juan quiera hacer (descartado: las ideas de la revisión del 16 dic que no están aquí y añadir a la compra por voz). Cada punto pasa por **Decidido → Hecho**.
 Publicación: GitHub → Actions → «Publicar en Play» (`internal` para probar, `alpha` para la beta de casa).
 
 ## Ya publicado en la 2.1 (versionCode 10, 16 dic 2026)
@@ -45,7 +45,7 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 **Widget de la compra**
 - Lo que queda por coger, agrupado por sección, con el contador arriba; más o menos productos según el tamaño del widget.
 - Tocar un producto lo marca como cogido sin abrir la app (offline: se guarda y se envía después).
-- Botón «+» que abre la app en «¿Qué falta?» (o en el micrófono si se hace el punto 5).
+- Botón «+» que abre la app en «¿Qué falta?».
 
 **Widget del menú de hoy**
 - Comida y cena de hoy, con su miniatura si la receta tiene foto.
@@ -65,12 +65,3 @@ Debajo de cada producto de la lista, una línea con los platos del menú que lo 
 - Solo huecos con receta (no texto libre, fuera de casa ni sobras).
 - Casar ingrediente y producto de la lista: primero por `productoId` y, si no, por nombre normalizado (la misma regla que `CompraRepository.estaEnLista`).
 - Lógica pura en `data/modelo` con pruebas JUnit; la Compra observa además el menú y las recetas.
-
----
-
-## Propuesto, pendiente de que Juan confirme
-
-### 5. Añadir a la compra por voz
-- Botón de micrófono junto a «¿Qué falta?»: «arroz, leche y dos de tomate» → tres productos con su cantidad y sección. Reconocimiento de voz del propio Android (sin librerías ni servidor).
-- Acceso directo «Añadir por voz» al mantener pulsado el icono de la app (se puede arrastrar a la pantalla de inicio).
-- «Ok Google, añade arroz» de verdad no es posible aún: Gemini solo abre AppFunctions a apps de terceros en vista previa privada (y exige Android 16). Revisar cuando se abra.
