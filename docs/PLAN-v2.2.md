@@ -91,5 +91,6 @@ Franja discreta mientras el móvil no tiene red: «Sin conexión: los cambios se
 ### 9. «Lo de siempre» en la compra
 Con la caja «¿Qué falta?» vacía, accesos rápidos a los productos que más añadís y que no están ya pendientes; un toque los añade. Cada producto del catálogo cuenta sus veces (`usos`, sin cambiar las reglas).
 
-### 10. «Poner en el menú» desde la receta
+### 10. «Poner en el menú» desde la receta ✅ hecho
 En la ficha de una receta, un botón que deja elegir día (de hoy a dos semanas) y comida o cena, enseñando lo que ya hay en cada hueco (se sustituye).
+- Hoja `ui/recetas/HojaPonerEnMenu.kt`: borde azul en las franjas que encajan con el momento de la receta y amarillo donde ya está. Se puede deshacer, y al deshacer también se descuenta el uso de la receta (igual en el menú).

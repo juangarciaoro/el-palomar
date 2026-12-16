@@ -8,20 +8,29 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.juangarciaoro.elpalomar.PalomarApp
 import com.juangarciaoro.elpalomar.data.CompraRepository
+import com.juangarciaoro.elpalomar.data.MenuRepository
 import com.juangarciaoro.elpalomar.data.RecetasRepository
+import com.juangarciaoro.elpalomar.data.modelo.DiaMenu
+import com.juangarciaoro.elpalomar.data.modelo.Franja
+import com.juangarciaoro.elpalomar.data.modelo.Hueco
 import com.juangarciaoro.elpalomar.data.modelo.Ingrediente
 import com.juangarciaoro.elpalomar.data.modelo.ItemLista
 import com.juangarciaoro.elpalomar.data.modelo.Momento
 import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
 import com.juangarciaoro.elpalomar.data.modelo.Producto
 import com.juangarciaoro.elpalomar.data.modelo.Receta
+import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
 import com.juangarciaoro.elpalomar.ui.components.CacheFotos
+import com.juangarciaoro.elpalomar.ui.components.Deshacer
+import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
 
 enum class FiltroRecetas(val etiqueta: String) { TODAS("Todas"), ALMUERZO("Almuerzo"), CENA("Cena") }
 
@@ -40,6 +49,7 @@ data class CompraParaRecetas(val items: List<ItemLista> = emptyList(), val catal
 class RecetasViewModel(
     private val recetas: RecetasRepository,
     private val compra: CompraRepository,
+    private val menu: MenuRepository,
 ) : ViewModel() {
 
     private val busqueda = MutableStateFlow("")
@@ -61,6 +71,36 @@ class RecetasViewModel(
 
     private val cacheFotos = CacheFotos(viewModelScope, recetas)
     val fotos: StateFlow<Map<String, ImageBitmap>> = cacheFotos.fotos
+
+    // ─── poner en el menú desde la ficha ───
+
+    private val hoy = LocalDate.now()
+
+    /** Menú de hoy a dos semanas, para elegir hueco (solo se escucha mientras la hoja está abierta). */
+    val proximosDias: StateFlow<List<DiaMenu>> = menu.observarRango(hoy, hoy.plusDays(DIAS_PARA_ELEGIR - 1L))
+        .map { dias ->
+            val porFecha = dias.associateBy { it.fecha }
+            (0 until DIAS_PARA_ELEGIR).map { i -> hoy.plusDays(i.toLong()).let { f -> porFecha[f] ?: DiaMenu(f, null, null) } }
+        }
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Última acción deshacible (poner una receta en el menú). */
+    val deshacer = Deshacer()
+
+    /** Pone la receta en ese hueco del menú (sustituye lo que hubiera; se puede deshacer). */
+    fun ponerEnMenu(receta: Receta, fecha: LocalDate, franja: Franja) {
+        val dia = proximosDias.value.firstOrNull { it.fecha == fecha }
+        val antes = if (franja == Franja.COMIDA) dia?.comida else dia?.cena
+        menu.guardarHueco(fecha, franja, Hueco(TipoHueco.RECETA, recetaId = receta.id, texto = receta.nombre))
+        val cuenta = antes?.recetaId != receta.id
+        if (cuenta) recetas.contarUso(receta.id, franja)
+        val nombreDia = "${fecha.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, DatosCabecera.ES)} ${fecha.dayOfMonth}"
+        deshacer.ofrecer("Puesta en la ${franja.etiqueta.lowercase()} del $nombreDia") {
+            menu.guardarHueco(fecha, franja, antes)
+            if (cuenta) recetas.contarUso(receta.id, franja, cuanto = -1)
+        }
+    }
 
     fun buscar(texto: String) { busqueda.value = texto }
     fun filtrar(f: FiltroRecetas) { filtro.value = f }
@@ -105,10 +145,13 @@ class RecetasViewModel(
     }
 
     companion object {
+        /** Días que se ofrecen al poner una receta en el menú (de hoy en adelante). */
+        const val DIAS_PARA_ELEGIR = 14
+
         fun factory(hogarId: String) = viewModelFactory {
             initializer {
                 val d = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container.datosDe(hogarId)
-                RecetasViewModel(d.recetas, d.compra)
+                RecetasViewModel(d.recetas, d.compra, d.menu)
             }
         }
     }

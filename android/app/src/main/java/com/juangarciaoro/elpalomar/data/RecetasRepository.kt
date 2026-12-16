@@ -98,8 +98,9 @@ class RecetasRepository(
     )
 
     /** Suma un uso de la receta en el menú (comida o cena). */
-    fun contarUso(recetaId: String, franja: com.juangarciaoro.elpalomar.data.modelo.Franja) {
+    /** Suma (o resta, con `cuanto` = -1, al deshacer) un uso de la receta en esa franja. */
+    fun contarUso(recetaId: String, franja: com.juangarciaoro.elpalomar.data.modelo.Franja, cuanto: Long = 1) {
         val campo = if (franja == com.juangarciaoro.elpalomar.data.modelo.Franja.COMIDA) "usosComida" else "usosCena"
-        recetario.document(recetaId).update(campo, FieldValue.increment(1)).sinEsperar("uso $recetaId")
+        recetario.document(recetaId).update(campo, FieldValue.increment(cuanto)).sinEsperar("uso $recetaId")
     }
 }

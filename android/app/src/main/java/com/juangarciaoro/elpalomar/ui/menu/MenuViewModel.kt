@@ -137,14 +137,16 @@ class MenuViewModel(
         val dia = estado.value.dias.firstOrNull { it.fecha == fecha }
         val antes = if (franja == Franja.COMIDA) dia?.comida else dia?.cena
         menu.guardarHueco(fecha, franja, hueco)
-        // Si había algo y se ha quitado o sustituido, se puede deshacer.
+        // Cuenta el uso para que las recetas habituales salgan primero.
+        val contada = hueco?.recetaId?.takeIf { hueco.tipo == TipoHueco.RECETA && it != antes?.recetaId }
+        contada?.let { recetas.contarUso(it, franja) }
+        // Si había algo y se ha quitado o sustituido, se puede deshacer (también el uso contado).
         if (antes != null && antes != hueco) {
             val que = "la ${franja.etiqueta.lowercase()} del ${nombreDia(fecha)}"
-            deshacer.ofrecer(if (hueco == null) "Vaciada $que" else "Cambiada $que") { menu.guardarHueco(fecha, franja, antes) }
-        }
-        // Cuenta el uso para que las recetas habituales salgan primero.
-        if (hueco?.tipo == TipoHueco.RECETA && hueco.recetaId != null && hueco.recetaId != antes?.recetaId) {
-            recetas.contarUso(hueco.recetaId, franja)
+            deshacer.ofrecer(if (hueco == null) "Vaciada $que" else "Cambiada $que") {
+                menu.guardarHueco(fecha, franja, antes)
+                contada?.let { recetas.contarUso(it, franja, cuanto = -1) }
+            }
         }
     }
 

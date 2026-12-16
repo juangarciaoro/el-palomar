@@ -23,7 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.juangarciaoro.elpalomar.ui.components.AvisoDeshacer
 import com.juangarciaoro.elpalomar.ui.components.BotonPrincipal
 import com.juangarciaoro.elpalomar.ui.components.BotonSecundario
 import com.juangarciaoro.elpalomar.ui.components.FranjaAzulejo
@@ -58,7 +61,9 @@ fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit,
 
     // Si cambia la miniatura (se ha puesto una foto nueva al editar), se vuelve a cargar la foto grande.
     LaunchedEffect(receta?.id, receta?.miniatura) { receta?.let(vm::recargarFoto) }
+    var ponerEnMenu by remember { mutableStateOf(false) }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.1f)) {
             val miniatura = remember(receta?.miniatura) { decodificarBase64(receta?.miniatura) }
@@ -115,7 +120,15 @@ fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit,
                 else Text("Todo está ya en la compra.", style = PalomarType.Nota, color = PalomarColors.Secundario)
             }
             Spacer(Modifier.height(24.dp))
+            BotonSecundario("Poner en el menú", onClick = { ponerEnMenu = true }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
             BotonSecundario("Editar receta", onClick = onEditar, modifier = Modifier.fillMaxWidth())
+            // Hueco para que el aviso de «Deshacer» no tape los botones.
+            Spacer(Modifier.height(64.dp))
         }
     }
+    AvisoDeshacer(vm.deshacer, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars))
+    }
+
+    if (ponerEnMenu && receta != null) HojaPonerEnMenu(receta, vm, onCerrar = { ponerEnMenu = false })
 }
