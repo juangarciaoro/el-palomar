@@ -10,6 +10,7 @@ import com.juangarciaoro.elpalomar.data.firestore.entero
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
 import com.juangarciaoro.elpalomar.data.firestore.texto
+import com.juangarciaoro.elpalomar.data.modelo.Ingrediente
 import com.juangarciaoro.elpalomar.data.modelo.ItemLista
 import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
 import com.juangarciaoro.elpalomar.data.modelo.Producto
@@ -70,6 +71,23 @@ class CompraRepository(
                 "creado" to FieldValue.serverTimestamp(),
             ),
         ).sinEsperar("añadir $limpio")
+    }
+
+    /** ¿El ingrediente ya está pendiente en la lista? (por producto del catálogo o por nombre). */
+    fun estaEnLista(ing: Ingrediente, items: List<ItemLista>): Boolean {
+        val clave = Normalizacion.clave(ing.nombre)
+        return items.any { !it.cogido && ((ing.productoId != null && it.productoId == ing.productoId) || Normalizacion.clave(it.nombre) == clave) }
+    }
+
+    /**
+     * Añade a la lista los ingredientes que aún no están, cada uno en la sección de su producto
+     * (o en `seccionPorDefecto` si no está en el catálogo). Lo usan el Menú y las Recetas.
+     */
+    fun anadirIngredientes(ingredientes: List<Ingrediente>, items: List<ItemLista>, catalogoActual: List<Producto>, seccionPorDefecto: String) {
+        ingredientes.filterNot { estaEnLista(it, items) }.forEach { ing ->
+            val seccion = catalogoActual.firstOrNull { it.id == ing.productoId }?.seccionId ?: seccionPorDefecto
+            anadir(ing.nombre, 1, seccion, items, catalogoActual)
+        }
     }
 
     fun marcarCogido(id: String, cogido: Boolean) =

@@ -21,14 +21,9 @@ import com.juangarciaoro.elpalomar.data.modelo.Receta
 import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
 import androidx.compose.ui.graphics.ImageBitmap
-import com.juangarciaoro.elpalomar.ui.components.decodificarBase64
-import kotlinx.coroutines.Dispatchers
+import com.juangarciaoro.elpalomar.ui.components.CacheFotos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -79,26 +74,19 @@ class MenuViewModel(
 
     // ─── fotos grandes ───
 
-    private val _fotos = MutableStateFlow<Map<String, ImageBitmap>>(emptyMap())
+    private val cacheFotos = CacheFotos(viewModelScope, recetas)
 
     /** Fotos grandes (recetaId → imagen) de las recetas de la semana. Mientras no llegan se usa la miniatura. */
-    val fotos: StateFlow<Map<String, ImageBitmap>> = _fotos.asStateFlow()
-    private val fotosPedidas = mutableSetOf<String>()
+    val fotos: StateFlow<Map<String, ImageBitmap>> = cacheFotos.fotos
 
     init {
         viewModelScope.launch {
             estado.collect { e ->
                 e.dias.flatMap { listOfNotNull(it.comida?.recetaId, it.cena?.recetaId) }.distinct()
-                    .filter { it !in fotosPedidas && e.recetas[it]?.tieneFoto == true }
-                    .forEach { id -> fotosPedidas += id; launch { cargarFoto(id) } }
+                    .filter { e.recetas[it]?.tieneFoto == true }
+                    .forEach(cacheFotos::pedir)
             }
         }
-    }
-
-    private suspend fun cargarFoto(recetaId: String) {
-        val foto = runCatching { recetas.observarFoto(recetaId).first() }.getOrNull() ?: return
-        val imagen = withContext(Dispatchers.Default) { decodificarBase64(foto.base64, maxLado = 700) } ?: return
-        _fotos.update { it + (recetaId to imagen) }
     }
 
     // ─── semana ───
@@ -162,18 +150,11 @@ class MenuViewModel(
     // ─── ingredientes → compra ───
 
     /** ¿Este ingrediente ya está pendiente en la lista de la compra? */
-    fun enLaCompra(ing: Ingrediente): Boolean {
-        val c = compraActual.value
-        val clave = Normalizacion.clave(ing.nombre)
-        return c.items.any { !it.cogido && ((ing.productoId != null && it.productoId == ing.productoId) || Normalizacion.clave(it.nombre) == clave) }
-    }
+    fun enLaCompra(ing: Ingrediente): Boolean = compra.estaEnLista(ing, compraActual.value.items)
 
     fun anadirALaCompra(ingredientes: List<Ingrediente>) {
         val c = compraActual.value
-        ingredientes.filterNot { enLaCompra(it) }.forEach { ing ->
-            val seccion = c.catalogo.firstOrNull { it.id == ing.productoId }?.seccionId ?: c.seccionVarios
-            compra.anadir(ing.nombre, 1, seccion, c.items, c.catalogo)
-        }
+        compra.anadirIngredientes(ingredientes, c.items, c.catalogo, c.seccionVarios)
     }
 
     companion object {
