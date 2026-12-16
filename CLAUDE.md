@@ -15,9 +15,7 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 | `firestore.rules` | Reglas de la v2, desplegadas (16 dic 2026). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
 | `scripts/migracion-v2/normalizacion.js` | Normalización de nombres en JS (+ test); debe coincidir con la de Kotlin. La migración v1 → v2 ya se hizo (16 dic 2026) y su script se retiró (está en el historial de git). |
 | `scripts/pruebas/` | `entrar.js` (usuarios de prueba, que se mantienen) y `reglas.test.js` (reglas en el emulador). |
-| `scripts/*.py`, `resources/` | Icono y gráficos de la ficha de Play. |
 | `package.json` | Solo dependencias de los scripts Node (Admin SDK). Usan la service account local, fuera de git. |
-| `android-v1-backup/` | Copia local del proyecto Android de Capacitor (ignorada por git). |
 
 ## Compilar
 

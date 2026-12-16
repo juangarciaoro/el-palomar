@@ -15,15 +15,9 @@ android/keystore.properties
 *.aab
 *.apk
 
-# Copia de la app Capacitor (v1) — solo local, por si hace falta recuperar algo
-android-v1-backup/
-
 # Clave de la service account de Firebase (scripts locales) — NUNCA subir a Git
 *service-account*.json
 *firebase-adminsdk*.json
 
 # Preferencias personales del editor
 .vscode/
-
-# Imágenes generadas (regenerar con scripts/)
-resources/feature_graphics/
