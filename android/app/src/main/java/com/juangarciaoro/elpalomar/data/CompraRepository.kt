@@ -125,12 +125,14 @@ class CompraRepository(
         else lista.document(item.id).update("seccionId", seccionId).sinEsperar("sección ${item.id}")
     }
 
-    fun renombrarProducto(producto: Producto, nombre: String) {
+    /** Renombra un producto del catálogo y, de paso, los elementos de la lista que vienen de él. */
+    fun renombrarProducto(producto: Producto, nombre: String, items: List<ItemLista>) {
         val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
         if (limpio.isEmpty()) return
-        catalogo.document(producto.id)
-            .update(mapOf("nombre" to limpio, "nombreNorm" to Normalizacion.normalizar(limpio)))
-            .sinEsperar("renombrar ${producto.id}")
+        val batch = lista.firestore.batch()
+        batch.update(catalogo.document(producto.id), mapOf("nombre" to limpio, "nombreNorm" to Normalizacion.normalizar(limpio)))
+        items.filter { it.productoId == producto.id }.forEach { batch.update(lista.document(it.id), "nombre", limpio) }
+        batch.commit().sinEsperar("renombrar ${producto.id}")
     }
 
     fun borrarProducto(id: String) = catalogo.document(id).delete().sinEsperar("borrar producto $id")

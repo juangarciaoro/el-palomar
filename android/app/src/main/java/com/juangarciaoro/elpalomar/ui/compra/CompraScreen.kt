@@ -66,7 +66,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
+fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit, onCatalogo: () -> Unit) {
     val vm: CompraViewModel = viewModel(key = "compra-$hogarId", factory = CompraViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
@@ -78,7 +78,7 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
             subtitulo = cab.subtitulo,
             accion = { if (e.pendientes > 0) ContadorPendientes(e.pendientes) },
         )
-        Accesos(onTemporada)
+        Accesos(onTemporada, onCatalogo)
 
         Box(Modifier.weight(1f)) {
             if (!e.cargando && e.items.isEmpty()) {
@@ -128,16 +128,25 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
 
 /** Tira bajo la cabecera con los accesos a las pantallas auxiliares de la compra. */
 @Composable
-private fun Accesos(onTemporada: () -> Unit) {
+private fun Accesos(onTemporada: () -> Unit, onCatalogo: () -> Unit) {
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onTemporada).padding(horizontal = 16.dp),
-        ) {
-            Text("DE TEMPORADA", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.weight(1f))
-            Iconos.Volver(PalomarColors.Cobalto, Modifier.rotate(180f))
+        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Acceso("De temporada", onTemporada, Modifier.weight(1f))
+            Box(Modifier.width(1.dp).height(28.dp).background(PalomarColors.Linea))
+            Acceso("Catálogo", onCatalogo, Modifier.weight(1f))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
+    }
+}
+
+@Composable
+private fun Acceso(texto: String, onClick: () -> Unit, modifier: Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxSize().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+    ) {
+        Text(texto.uppercase(), style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.weight(1f))
+        Iconos.Volver(PalomarColors.Cobalto, Modifier.rotate(180f).size(20.dp))
     }
 }
 
@@ -155,8 +164,9 @@ private fun ContadorPendientes(n: Int) {
     }
 }
 
+/** Cabecera de una sección: icono en cuadro cobalto, nombre y un número (pendientes, productos…). */
 @Composable
-private fun CabeceraSeccion(seccion: Seccion, pendientes: Int) {
+internal fun CabeceraSeccion(seccion: Seccion, pendientes: Int) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
