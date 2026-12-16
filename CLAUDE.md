@@ -54,6 +54,7 @@ ui/navigation/       NavHost, rutas, barra de pestañas, datos de cabecera
 ui/<pantalla>/       Una carpeta por pantalla: XxxScreen.kt (+ XxxViewModel.kt cuando tenga estado)
 ui/components/       Piezas reutilizables con la identidad visual (Cabecera, Botones, BarraPestanas…)
 ui/theme/            PalomarColors, PalomarType, PalomarTheme
+widget/              Widgets de inicio con Glance (compra y menú de hoy); abren la app con el extra `destino`
 ```
 
 Convenciones:

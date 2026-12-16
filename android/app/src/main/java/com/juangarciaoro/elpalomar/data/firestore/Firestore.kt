@@ -7,9 +7,12 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 
 /*
@@ -44,3 +47,14 @@ fun Timestamp?.aInstant(): Instant? = this?.let { Instant.ofEpochSecond(it.secon
 fun DocumentSnapshot.texto(campo: String): String = getString(campo).orEmpty()
 
 fun DocumentSnapshot.entero(campo: String, defecto: Int = 0): Int = getLong(campo)?.toInt() ?: defecto
+
+/*
+ * Lectura de una vez de un documento (los widgets: hogar activo, receta de un plato).
+ * Primero el servidor, con un tiempo máximo; si no hay red o tarda, lo que haya en la caché local.
+ * Las escrituras pendientes de subir ya aparecen en ambos casos.
+ */
+private const val ESPERA_SERVIDOR_MS = 6_000L
+
+suspend fun DocumentReference.leer(): DocumentSnapshot? =
+    (withTimeoutOrNull(ESPERA_SERVIDOR_MS) { runCatching { get().await() }.getOrNull() }
+        ?: runCatching { get(Source.CACHE).await() }.getOrNull())?.takeIf { it.exists() }

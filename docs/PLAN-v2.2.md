@@ -39,8 +39,8 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 - Sin interruptor en Ajustes de momento; si gasta demasiada batería o molesta, se añade.
 - Técnica: `keepScreenOn` de la vista en un `DisposableEffect` de `CompraScreen` (sin permisos ni librerías).
 
-### 3. Widgets: lista de la compra y menú de hoy
-**Pendiente: visto bueno de Juan a la librería Glance** (`androidx.glance:glance-appwidget`, oficial de Google; trae WorkManager). Sin ella habría que usar RemoteViews a mano.
+### 3. Widgets: lista de la compra y menú de hoy ✅ hecho
+Con la librería Glance (`androidx.glance:glance-appwidget` 1.1.1, oficial de Google), aprobada por Juan. Código en `widget/`.
 
 **Widget de la compra**
 - Lo que queda por coger, agrupado por sección, con el contador arriba; más o menos productos según el tamaño del widget.
@@ -54,9 +54,10 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 
 **Común**
 - Hogar activo del usuario; sin sesión: «Abre El Palomar para empezar».
-- Actualización: al instante con lo que haces tú en la app; lo que hace otro miembro se ve al refrescar (al abrir la app, cada ~15–30 min con WorkManager, o tocando el widget). No hay avisos al momento: necesitarían servidor (plan Blaze).
-- Estilo: colores, esquinas rectas y separadores de la app; la tipografía será la del sistema (los widgets no admiten nuestras fuentes).
-- Los datos se leen de Firestore desde el widget (caché local primero), sin pasar por la UI.
+- Actualización: al salir de la app (se repintan con lo último), cada 30 min (el mínimo de Android) y al tocarlos; mientras el widget está activo escucha Firestore, así que lo marcado se ve al momento. Lo que hace otro miembro llega en esos refrescos: avisos al instante necesitarían servidor (plan Blaze).
+- Estilo: colores y separadores de la app, con cabecera cobalto y franja albero; la tipografía es la condensada del sistema (los widgets no admiten nuestras fuentes). Las esquinas las redondea el lanzador de Android.
+- Los datos se leen de Firestore desde el widget (servidor con 6 s de margen; si no hay red, la caché local), sin pasar por la UI.
+- Al tocar, la app se abre en su sitio con un extra `destino` en el Intent (lo atiende `AppPrincipal`, como los enlaces compartidos).
 
 ### 4. En la compra, para qué platos es cada cosa ✅ hecho
 Debajo de cada producto de la lista, una línea con los platos del menú que lo llevan y el día: *Cebolla* → «Lentejas (jue) · Arroz campero (sáb)».

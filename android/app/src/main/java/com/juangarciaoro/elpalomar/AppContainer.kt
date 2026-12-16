@@ -9,6 +9,7 @@ import com.juangarciaoro.elpalomar.data.HogarRepository
 import com.juangarciaoro.elpalomar.data.PerfilRepository
 import com.juangarciaoro.elpalomar.data.SesionRepository
 import com.juangarciaoro.elpalomar.data.TemporadaRepository
+import com.juangarciaoro.elpalomar.data.firestore.leer
 
 /**
  * Inyección de dependencias manual: un único contenedor creado en PalomarApp.
@@ -30,4 +31,10 @@ class AppContainer {
     @Synchronized
     fun datosDe(hogarId: String): DatosHogar =
         datos?.takeIf { it.hogarId == hogarId } ?: DatosHogar(db, hogarId) { auth.currentUser?.uid }.also { datos = it }
+
+    /** Hogar activo del usuario con sesión (para los widgets, que no tienen el AppViewModel). Null si no hay sesión u hogar. */
+    suspend fun hogarActivo(): String? {
+        val uid = auth.currentUser?.uid ?: return null
+        return db.collection("users").document(uid).leer()?.getString("activeHogarId")?.ifBlank { null }
+    }
 }

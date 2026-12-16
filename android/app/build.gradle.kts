@@ -89,5 +89,8 @@ dependencies {
     implementation(libs.credentials.play.services.auth)
     implementation(libs.googleid)
 
+    // Widgets de la pantalla de inicio (compra y menú de hoy)
+    implementation(libs.glance.appwidget)
+
     testImplementation(libs.junit)
 }

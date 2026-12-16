@@ -5,6 +5,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.Query
 import com.juangarciaoro.elpalomar.data.firestore.aInstant
+import com.juangarciaoro.elpalomar.data.firestore.leer
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
 import com.juangarciaoro.elpalomar.data.firestore.snapshots
@@ -30,6 +31,9 @@ class RecetasRepository(
 ) {
     fun observarRecetas(): Flow<List<Receta>> =
         recetario.orderBy("creado", Query.Direction.DESCENDING).observar(::aReceta)
+
+    /** Lectura de una vez de una receta (widget del menú de hoy). */
+    suspend fun leerReceta(id: String): Receta? = recetario.document(id).leer()?.let(::aReceta)
 
     fun observarFoto(recetaId: String): Flow<FotoReceta?> =
         fotos.document(recetaId).snapshots().map { d ->

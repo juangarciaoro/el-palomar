@@ -42,6 +42,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -70,7 +73,15 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun CompraScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana, onTemporada: () -> Unit) {
+fun CompraScreen(
+    cab: DatosCabecera,
+    hogarId: String,
+    inicioSemana: InicioSemana,
+    onTemporada: () -> Unit,
+    /** Abrir con el cursor en «¿Qué falta?» (desde el «+» del widget). */
+    enfocarAnadir: Boolean = false,
+    onEnfocado: () -> Unit = {},
+) {
     val vm: CompraViewModel = viewModel(
         key = "compra-$hogarId-${inicioSemana.dia}-${inicioSemana.franja}",
         factory = CompraViewModel.factory(hogarId, inicioSemana),
@@ -124,7 +135,7 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana
             }
         }
 
-        BarraAnadir(vm, e.secciones)
+        BarraAnadir(vm, e.secciones, enfocarAnadir, onEnfocado)
     }
 
     editando?.let { original ->
@@ -272,8 +283,16 @@ private fun ListaVacia() {
 /** Caja "¿Qué falta?" con autocompletado y, si el producto es nuevo, elección de sección. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
+private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>, enfocar: Boolean, onEnfocado: () -> Unit) {
     var texto by remember { mutableStateOf("") }
+    val foco = remember { FocusRequester() }
+    val teclado = LocalSoftwareKeyboardController.current
+    LaunchedEffect(enfocar) {
+        if (!enfocar) return@LaunchedEffect
+        foco.requestFocus()
+        teclado?.show()
+        onEnfocado()
+    }
     val sugerencias = remember(texto, secciones) { vm.sugerencias(texto) }
     val exacto = remember(texto, secciones) { vm.productoExacto(texto) }
     // Solo se pregunta la sección si lo escrito no es (ni empieza como) un producto conocido.
@@ -346,7 +365,7 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
                     focusedBorderColor = PalomarColors.Cobalto, unfocusedBorderColor = PalomarColors.Cobalto,
                     cursorColor = PalomarColors.Cobalto, focusedTextColor = PalomarColors.Tinta, unfocusedTextColor = PalomarColors.Tinta,
                 ),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).focusRequester(foco),
             )
             Spacer(Modifier.width(8.dp))
             Box(

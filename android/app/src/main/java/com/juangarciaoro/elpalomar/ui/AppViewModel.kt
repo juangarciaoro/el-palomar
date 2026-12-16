@@ -83,6 +83,13 @@ class AppViewModel(
     fun recibirEnlace(enlace: String) { _enlaceCompartido.value = enlace }
     fun enlaceAtendido() { _enlaceCompartido.value = null }
 
+    /** Sitio de la app pedido desde un widget (ver widget/Comun.kt, Destino). Lo consume AppPrincipal. */
+    private val _destino = MutableStateFlow<String?>(null)
+    val destino: StateFlow<String?> = _destino
+
+    fun recibirDestino(destino: String) { _destino.value = destino }
+    fun destinoAtendido() { _destino.value = null }
+
     init {
         // Quien entra por primera vez (sin pasar por la v1) necesita su documento users/{uid}.
         viewModelScope.launch { sesion.usuario.filterNotNull().collect { perfiles.asegurarPerfil(it) } }

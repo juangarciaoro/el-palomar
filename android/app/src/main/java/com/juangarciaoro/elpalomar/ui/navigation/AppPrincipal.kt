@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.juangarciaoro.elpalomar.widget.Destino
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -74,6 +78,9 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         }
     }
 
+    // Desde el «+» del widget de la compra: la caja «¿Qué falta?» se abre con el teclado.
+    var enfocarAnadir by remember { mutableStateOf(false) }
+
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal)) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
@@ -90,6 +97,8 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                     CompraScreen(
                         cab, estado.hogarId, estado.perfil.inicioSemana,
                         onTemporada = { nav.navigate(Rutas.TEMPORADA) },
+                        enfocarAnadir = enfocarAnadir,
+                        onEnfocado = { enfocarAnadir = false },
                     )
                 }
                 composable(Rutas.CATALOGO) { CatalogoScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
@@ -168,5 +177,19 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         val e = enlace ?: return@LaunchedEffect
         nav.navigate("${Rutas.EDITAR_RECETA}/${Rutas.NUEVA}?enlace=${Uri.encode(e)}")
         vm.enlaceAtendido()
+    }
+
+    // Toque en un widget → la pestaña o receta correspondiente (ver widget/Comun.kt, Destino).
+    val destino by vm.destino.collectAsStateWithLifecycle()
+    LaunchedEffect(destino) {
+        val d = destino ?: return@LaunchedEffect
+        when {
+            d == Destino.COMPRA -> irAPestana(Rutas.COMPRA)
+            d == Destino.COMPRA_ANADIR -> { enfocarAnadir = true; irAPestana(Rutas.COMPRA) }
+            d == Destino.MENU -> irAPestana(Rutas.MENU)
+            d.startsWith("receta:") -> nav.navigate("${Rutas.RECETA}/${d.removePrefix("receta:")}")
+            else -> irAPestana(Rutas.INICIO)
+        }
+        vm.destinoAtendido()
     }
 }

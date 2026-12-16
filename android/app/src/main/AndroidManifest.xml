@@ -29,6 +29,30 @@
             </intent-filter>
         </activity>
 
+        <!-- Widgets de la pantalla de inicio (Glance): ver widget/. -->
+        <receiver
+            android:name=".widget.ReceptorWidgetCompra"
+            android:exported="true"
+            android:label="@string/widget_compra_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_compra" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetMenu"
+            android:exported="true"
+            android:label="@string/widget_menu_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_menu" />
+        </receiver>
+
         <!-- Permite que la app de cámara guarde la foto de una receta en nuestra caché. -->
         <provider
             android:name="androidx.core.content.FileProvider"
