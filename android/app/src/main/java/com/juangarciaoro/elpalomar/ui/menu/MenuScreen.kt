@@ -48,6 +48,7 @@ import com.juangarciaoro.elpalomar.data.modelo.DiaMenu
 import com.juangarciaoro.elpalomar.data.modelo.Franja
 import com.juangarciaoro.elpalomar.data.modelo.Hueco
 import com.juangarciaoro.elpalomar.data.modelo.Receta
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
@@ -71,8 +72,11 @@ fun etiquetaSemana(s: SemanaMenu): String =
 data class Edicion(val fecha: LocalDate, val franja: Franja)
 
 @Composable
-fun MenuScreen(cab: DatosCabecera, hogarId: String) {
-    val vm: MenuViewModel = viewModel(key = "menu-$hogarId", factory = MenuViewModel.factory(hogarId))
+fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) {
+    val vm: MenuViewModel = viewModel(
+        key = "menu-$hogarId-${inicioSemana.dia}-${inicioSemana.franja}",
+        factory = MenuViewModel.factory(hogarId, inicioSemana),
+    )
     val e by vm.estado.collectAsStateWithLifecycle()
     val compra by vm.compraActual.collectAsStateWithLifecycle()
     val fotos by vm.fotos.collectAsStateWithLifecycle()

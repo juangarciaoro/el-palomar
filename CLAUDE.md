@@ -79,7 +79,7 @@ Convenciones:
 
 ## Dominio — reglas que no son obvias
 
-- **Semana del menú de martes a martes** (8 días): el primer martes solo tiene cena y el último solo comida.
+- **Semana del menú configurable por hogar** (Ajustes → Semana del menú; campo `semana: {dia, franja}` del hogar, `InicioSemana` en `data/modelo/Semana.kt`). Solo se elige el inicio; el final es la franja anterior al siguiente inicio. Por defecto martes cena: 8 días, el primer martes solo cena y el último solo comida.
 - Un hueco del menú puede ser receta, texto libre, "fuera de casa" o "sobras" (el puchero se repite muchas cenas seguidas).
 - Lo cogido en la compra se marca y se tacha, no desaparece hasta limpiar.
 - Multi-hogar: cada usuario tiene `activeHogarId`; los datos cuelgan de `hogares/{hogarId}/...`.

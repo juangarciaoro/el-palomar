@@ -7,6 +7,7 @@ import com.google.firebase.firestore.SetOptions
 import com.juangarciaoro.elpalomar.data.firestore.aInstant
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
@@ -144,6 +145,10 @@ class HogarRepository(private val db: FirebaseFirestore) {
 
     fun renombrar(hogarId: String, nombre: String) =
         hogares.document(hogarId).update("nombre", nombre.trim()).sinEsperar("renombrar hogar")
+
+    /** Cambia el día y la franja en que empieza la semana del menú (solo admins, ver reglas). */
+    fun cambiarInicioSemana(hogarId: String, inicio: InicioSemana) =
+        hogares.document(hogarId).update("semana", inicio.aMapa()).sinEsperar("inicio de semana")
 
     fun expulsar(hogarId: String, uid: String) =
         hogares.document(hogarId).collection("members").document(uid).delete().sinEsperar("expulsar $uid")

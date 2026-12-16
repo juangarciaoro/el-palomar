@@ -29,6 +29,13 @@ service cloud.firestore {
     function textoEntre(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function textoOpcional(v, max) { return v == null || (v is string && v.size() <= max); }
     function soloCampos(campos) { return request.resource.data.keys().hasOnly(campos); }
+    // Inicio de la semana del menú del hogar (opcional): {dia: 1–7 con lunes = 1, franja: comida|cena}.
+    function semanaValida(d) {
+      return !('semana' in d)
+        || (d.semana is map && d.semana.keys().hasOnly(['dia', 'franja'])
+            && d.semana.dia is int && d.semana.dia >= 1 && d.semana.dia <= 7
+            && d.semana.franja in ['comida', 'cena']);
+    }
 
     // ─── Perfiles ────────────────────────────────────────────────────────────────
     // Lectura abierta a usuarios autenticados para mostrar nombres de los miembros.
@@ -67,11 +74,13 @@ service cloud.firestore {
     match /hogares/{hogarId} {
       allow read: if miembro(hogarId);
       allow create: if autenticado() && request.resource.data.ownerId == uid()
-                    && textoEntre(request.resource.data.nombre, 1, 40);
+                    && textoEntre(request.resource.data.nombre, 1, 40)
+                    && semanaValida(request.resource.data);
       // El dueño no cambia, salvo que el propio dueño traspase el hogar a otro miembro
       // (lo hace la app al borrar su cuenta si en el hogar queda más gente).
       allow update: if admin(hogarId)
                     && textoEntre(request.resource.data.nombre, 1, 40)
+                    && semanaValida(request.resource.data)
                     && (request.resource.data.ownerId == resource.data.ownerId
                         || (resource.data.ownerId == uid()
                             && exists(/databases/$(database)/documents/hogares/$(hogarId)/members/$(request.resource.data.ownerId))));

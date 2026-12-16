@@ -115,6 +115,12 @@ async function caso(nombre, debe, promesa) {
   await caso('admin renombra el hogar', true, laura.doc(`hogares/${H}`).update({ nombre: 'El Palomar 2' }));
   await caso('miembro no renombra el hogar', false, mario.doc(`hogares/${H}`).update({ nombre: 'Mío' }));
   await caso('admin no cambia el dueño', false, laura.doc(`hogares/${H}`).update({ ownerId: 'laura' }));
+  await caso('admin cambia el inicio de semana', true, laura.doc(`hogares/${H}`).update({ semana: { dia: 1, franja: 'cena' } }));
+  await caso('miembro no cambia el inicio de semana', false, mario.doc(`hogares/${H}`).update({ semana: { dia: 3, franja: 'comida' } }));
+  await caso('inicio de semana con día 8', false, laura.doc(`hogares/${H}`).update({ semana: { dia: 8, franja: 'cena' } }));
+  await caso('inicio de semana con franja rara', false, laura.doc(`hogares/${H}`).update({ semana: { dia: 2, franja: 'merienda' } }));
+  await caso('inicio de semana con campos de más', false, laura.doc(`hogares/${H}`).update({ semana: { dia: 2, franja: 'cena', x: 1 } }));
+  await caso('admin vuelve a martes cena', true, laura.doc(`hogares/${H}`).update({ semana: { dia: 2, franja: 'cena' } }));
   await caso('miembro no expulsa a otro', false, mario.doc(`hogares/${H}/members/extrano`).delete());
   await caso('admin expulsa', true, laura.doc(`hogares/${H}/members/extrano`).delete());
   await caso('salir del hogar: borrar mi membresía', true, mario.doc(`hogares/${H}/members/mario`).delete());

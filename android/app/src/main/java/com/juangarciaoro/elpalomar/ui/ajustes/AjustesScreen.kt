@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juangarciaoro.elpalomar.data.Invitacion
 import com.juangarciaoro.elpalomar.data.Miembro
+import com.juangarciaoro.elpalomar.data.modelo.Franja
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.ui.EstadoApp
 import com.juangarciaoro.elpalomar.ui.components.BotonPrincipal
 import com.juangarciaoro.elpalomar.ui.components.BotonSecundario
@@ -47,12 +51,15 @@ import com.juangarciaoro.elpalomar.ui.components.Cabecera
 import com.juangarciaoro.elpalomar.ui.components.DialogoConfirmar
 import com.juangarciaoro.elpalomar.ui.components.DialogoTexto
 import com.juangarciaoro.elpalomar.ui.components.Iconos
+import com.juangarciaoro.elpalomar.ui.components.Opcion
+import androidx.compose.ui.graphics.RectangleShape
 import com.juangarciaoro.elpalomar.ui.components.Separador
 import com.juangarciaoro.elpalomar.ui.components.TituloSeccion
 import com.juangarciaoro.elpalomar.ui.hogar.HogarViewModel
 import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
+import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -87,6 +94,7 @@ fun AjustesScreen(
 
     var editandoMiNombre by remember { mutableStateOf(false) }
     var editandoHogar by remember { mutableStateOf(false) }
+    var editandoSemana by remember { mutableStateOf(false) }
     var quitando by remember { mutableStateOf<Miembro?>(null) }
     var confirmarSalir by remember { mutableStateOf(false) }
     var confirmarCerrarSesion by remember { mutableStateOf(false) }
@@ -115,6 +123,11 @@ fun AjustesScreen(
 
             TituloSeccion("Hogar")
             Fila("Nombre", hogarNombre, accion = if (perfil.esAdmin) "Cambiar" else null) { editandoHogar = true }
+            Fila(
+                "Semana del menú",
+                perfil.inicioSemana.describir().replaceFirstChar { it.uppercase() },
+                accion = if (perfil.esAdmin) "Cambiar" else null,
+            ) { editandoSemana = true }
             Text("MIEMBROS", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.padding(top = 14.dp))
             miembros.forEach { m ->
                 val puedeQuitar = perfil.esAdmin && !m.esDueno && m.uid != estado.usuario.uid
@@ -183,6 +196,9 @@ fun AjustesScreen(
     }
     if (editandoHogar) {
         DialogoTexto("Nombre del hogar", hogarNombre, "Nombre", vm::renombrar) { editandoHogar = false }
+    }
+    if (editandoSemana) {
+        DialogoInicioSemana(perfil.inicioSemana, vm::cambiarInicioSemana) { editandoSemana = false }
     }
     quitando?.let { m ->
         DialogoConfirmar(
@@ -271,4 +287,53 @@ private fun compartir(context: Context, hogar: String, inv: Invitacion) {
     val texto = "Te invito a «$hogar» en la app El Palomar. Entra con tu cuenta de Google y escribe este código: ${inv.codigo} (vale 48 horas)."
     val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto)
     context.startActivity(Intent.createChooser(intent, "Compartir código"))
+}
+
+/**
+ * Elegir cuándo empieza la semana del menú: día (L…D) y franja (comida o cena).
+ * El final se calcula solo y se muestra debajo para que se vea qué va a pasar.
+ */
+@Composable
+private fun DialogoInicioSemana(actual: InicioSemana, onGuardar: (InicioSemana) -> Unit, onCancelar: () -> Unit) {
+    var dia by remember { mutableStateOf(actual.dia) }
+    var franja by remember { mutableStateOf(actual.franja) }
+    val elegido = InicioSemana(dia, franja)
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        shape = RectangleShape,
+        containerColor = PalomarColors.Cal,
+        title = { Text("SEMANA DEL MENÚ", style = PalomarType.Seccion, color = PalomarColors.Tinta) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("EMPIEZA EL", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    DayOfWeek.entries.forEach { d ->
+                        Opcion(
+                            // Inicial del día; el miércoles es la X, como en los calendarios.
+                            if (d == DayOfWeek.WEDNESDAY) "X" else InicioSemana.nombre(d).take(1),
+                            seleccionada = d == dia, onClick = { dia = d },
+                            modifier = Modifier.weight(1f).semantics { contentDescription = InicioSemana.nombre(d) },
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Franja.entries.forEach { f ->
+                        Opcion(f.etiqueta, seleccionada = f == franja, onClick = { franja = f }, modifier = Modifier.weight(1f))
+                    }
+                }
+                Text(
+                    "Va ${elegido.describir()}. Lo ya planificado no se borra: solo cambia cómo se agrupan los días.",
+                    style = PalomarType.Nota, color = PalomarColors.Secundario,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (elegido != actual) onGuardar(elegido); onCancelar() }) {
+                Text("GUARDAR", style = PalomarType.Boton, color = PalomarColors.Cobalto)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) { Text("CANCELAR", style = PalomarType.Boton, color = PalomarColors.Secundario) }
+        },
+    )
 }

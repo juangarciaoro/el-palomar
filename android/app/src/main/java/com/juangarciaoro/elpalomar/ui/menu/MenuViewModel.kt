@@ -13,6 +13,7 @@ import com.juangarciaoro.elpalomar.data.modelo.DiaMenu
 import com.juangarciaoro.elpalomar.data.modelo.Franja
 import com.juangarciaoro.elpalomar.data.modelo.Hueco
 import com.juangarciaoro.elpalomar.data.modelo.Ingrediente
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.data.modelo.ItemLista
 import com.juangarciaoro.elpalomar.data.modelo.Momento
 import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
@@ -47,9 +48,11 @@ class MenuViewModel(
     private val menu: MenuRepository,
     private val recetas: RecetasRepository,
     private val compra: CompraRepository,
+    /** Inicio de semana del hogar. Si cambia en Ajustes, la pantalla crea otro ViewModel (va en su clave). */
+    private val inicioSemana: InicioSemana,
 ) : ViewModel() {
 
-    private val semana = MutableStateFlow(SemanaMenu.de(LocalDate.now()))
+    private val semana = MutableStateFlow(SemanaMenu.de(LocalDate.now(), inicioSemana))
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val estado: StateFlow<EstadoMenu> = combine(
@@ -93,7 +96,7 @@ class MenuViewModel(
 
     fun semanaAnterior() { semana.value = semana.value.anterior() }
     fun semanaSiguiente() { semana.value = semana.value.siguiente() }
-    fun irAHoy() { semana.value = SemanaMenu.de(LocalDate.now()) }
+    fun irAHoy() { semana.value = SemanaMenu.de(LocalDate.now(), inicioSemana) }
 
     // ─── huecos ───
 
@@ -158,10 +161,10 @@ class MenuViewModel(
     }
 
     companion object {
-        fun factory(hogarId: String) = viewModelFactory {
+        fun factory(hogarId: String, inicioSemana: InicioSemana) = viewModelFactory {
             initializer {
                 val d = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container.datosDe(hogarId)
-                MenuViewModel(d.menu, d.recetas, d.compra)
+                MenuViewModel(d.menu, d.recetas, d.compra, inicioSemana)
             }
         }
     }

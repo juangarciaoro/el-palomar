@@ -94,7 +94,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 }
                 composable(Rutas.CATALOGO) { CatalogoScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
                 composable(Rutas.TEMPORADA) { TemporadaScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
-                composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
+                composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId, estado.perfil.inicioSemana) }
                 composable(Rutas.RECETAS) {
                     RecetasScreen(
                         cab, estado.hogarId,
