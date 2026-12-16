@@ -74,7 +74,6 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                     CompraScreen(
                         cab, estado.hogarId,
                         onTemporada = { nav.navigate(Rutas.TEMPORADA) },
-                        onCatalogo = { nav.navigate(Rutas.CATALOGO) },
                     )
                 }
                 composable(Rutas.CATALOGO) { CatalogoScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
@@ -121,6 +120,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                         estado = estado,
                         onVolver = { nav.popBackStack() },
                         onOtroHogar = { nav.navigate(Rutas.OTRO_HOGAR) },
+                        onCatalogo = { nav.navigate(Rutas.CATALOGO) },
                         onActivarHogar = { id -> vm.activarHogar(id); nav.popBackStack(Rutas.INICIO, inclusive = false) },
                         onCambiarMiNombre = vm::cambiarMiNombre,
                         onSalirDelHogar = vm::salirDelHogar,

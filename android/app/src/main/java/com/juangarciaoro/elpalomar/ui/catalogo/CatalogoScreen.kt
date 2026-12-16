@@ -75,7 +75,7 @@ fun CatalogoScreen(hogarId: String, onVolver: () -> Unit) {
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).imePadding()) {
         Cabecera(
             titulo = "Catálogo",
-            subtitulo = "Compra",
+            subtitulo = "Ajustes",
             navegacion = {
                 Box(
                     contentAlignment = Alignment.Center,

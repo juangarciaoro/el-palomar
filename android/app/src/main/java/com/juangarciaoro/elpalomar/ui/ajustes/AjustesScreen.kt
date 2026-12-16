@@ -61,6 +61,7 @@ fun AjustesScreen(
     estado: EstadoApp.ConHogar,
     onVolver: () -> Unit,
     onOtroHogar: () -> Unit,
+    onCatalogo: () -> Unit,
     onActivarHogar: (String) -> Unit,
     onCambiarMiNombre: (String) -> Unit,
     onSalirDelHogar: () -> Unit,
@@ -133,6 +134,10 @@ fun AjustesScreen(
                 )
                 error?.let { Text(it, style = PalomarType.Nota, color = PalomarColors.Almagra, modifier = Modifier.padding(top = 8.dp)) }
             }
+
+            // Mantenimiento: el catálogo se toca poco, por eso vive aquí y no en la Compra.
+            TituloSeccion("Compra")
+            Fila("", "Catálogo de productos y secciones", accion = "Abrir") { onCatalogo() }
 
             TituloSeccion("Otros hogares")
             misHogares.filter { it.id != estado.hogarId }.forEach { h ->

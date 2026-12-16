@@ -66,7 +66,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit, onCatalogo: () -> Unit) {
+fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
     val vm: CompraViewModel = viewModel(key = "compra-$hogarId", factory = CompraViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
@@ -78,7 +78,7 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit, o
             subtitulo = cab.subtitulo,
             accion = { if (e.pendientes > 0) ContadorPendientes(e.pendientes) },
         )
-        Accesos(onTemporada, onCatalogo)
+        Accesos(onTemporada)
 
         Box(Modifier.weight(1f)) {
             if (!e.cargando && e.items.isEmpty()) {
@@ -126,14 +126,12 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit, o
     }
 }
 
-/** Tira bajo la cabecera con los accesos a las pantallas auxiliares de la compra. */
+/** Tira bajo la cabecera con el acceso a «De temporada». (El catálogo está en Ajustes: es mantenimiento.) */
 @Composable
-private fun Accesos(onTemporada: () -> Unit, onCatalogo: () -> Unit) {
+private fun Accesos(onTemporada: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Acceso("De temporada", onTemporada, Modifier.weight(1f))
-            Box(Modifier.width(1.dp).height(28.dp).background(PalomarColors.Linea))
-            Acceso("Catálogo", onCatalogo, Modifier.weight(1f))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
     }
