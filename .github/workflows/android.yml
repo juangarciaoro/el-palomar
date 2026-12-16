@@ -1,0 +1,37 @@
+# CI: en cada cambio de la app comprueba que compila y que pasan las pruebas.
+# No necesita secretos (la build debug se firma con una clave de depuración temporal).
+name: Android · pruebas
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'scripts/**', 'firestore.rules', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'scripts/**', 'firestore.rules', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas unitarias y APK debug
+        working-directory: android
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Normalización (JS, mismos casos que Kotlin)
+        run: node scripts/migracion-v2/normalizacion.test.js

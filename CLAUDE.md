@@ -27,7 +27,8 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # JDK 21 de And
 ```
 
 - Versiones en `android/gradle/libs.versions.toml` (AGP 8.13, Kotlin 2.2, Compose BOM, Firebase BoM 34).
-- `versionCode` en `android/app/build.gradle.kts`: **subirlo en cada publicación** (la v1 llegó a 7; la v2 empieza en 8).
+- **Publicar**: GitHub → Actions → «Publicar en Play» (`.github/workflows/publicar.yml`): pruebas, AAB firmado y subida al canal elegido (`internal` o `alpha` = prueba cerrada). El `versionCode` lo pone el workflow (8 + nº de ejecución); en local se queda en 8. Secretos en GitHub: clave de firma y cuenta de servicio de Play (lista en el propio workflow).
+- **CI**: `.github/workflows/android.yml` pasa las pruebas y compila en cada push a `main` que toque `android/`, `scripts/` o las reglas.
 - `applicationId` = `com.juangarciaoro.elpalomar` y la firma deben ser los de la v1 para que Play lo trate como actualización. No cambiarlos.
 - Firma: `android/keystore.properties` (fuera de git) apunta al `.jks` fuera del repo.
 - La huella SHA-1 de la clave debug ya está registrada en Firebase: el login con Google funciona en builds debug.

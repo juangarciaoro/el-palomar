@@ -22,9 +22,10 @@ android {
         applicationId = "com.juangarciaoro.elpalomar"
         minSdk = 24
         targetSdk = 36
-        // Subir en cada publicación (la v1 llegó a 7).
-        versionCode = 8
-        versionName = "2.0"
+        // Las versiones para Play las pone el workflow .github/workflows/publicar.yml
+        // (VERSION_CODE = 8 + nº de ejecución, siempre creciente). En local se queda en 8.
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 8
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "2.0"
     }
 
     signingConfigs {

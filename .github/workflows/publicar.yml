@@ -1,0 +1,96 @@
+# CD: publica una versión nueva en Google Play. Se lanza a mano desde GitHub:
+#   Actions → «Publicar en Play» → Run workflow (eligiendo canal y notas).
+#
+# Secretos necesarios (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64     el .jks de firma en base64
+#   ANDROID_KEYSTORE_PASSWORD   storePassword de keystore.properties
+#   ANDROID_KEY_ALIAS           keyAlias
+#   ANDROID_KEY_PASSWORD        keyPassword
+#   PLAY_SERVICE_ACCOUNT_JSON   clave JSON de la cuenta de servicio con acceso en Play Console
+name: Publicar en Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: 'Canal de Play'
+        type: choice
+        options: [internal, alpha]   # alpha = «Prueba cerrada - Alpha» (la beta de casa)
+        default: internal
+      notas:
+        description: 'Novedades (se ven en Play)'
+        type: string
+        required: true
+      version_name:
+        description: 'Nombre de versión (opcional, p. ej. 2.1)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Nunca dos publicaciones a la vez.
+concurrency:
+  group: publicar-play
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      # Siempre creciente: la última subida a mano fue la 8.
+      VERSION_CODE: ${{ github.run_number + 8 }}
+      VERSION_NAME: ${{ inputs.version_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Clave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/firma.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/firma.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Pruebas y AAB firmado (versionCode ${{ env.VERSION_CODE }})
+        working-directory: android
+        run: ./gradlew testDebugUnitTest bundleRelease
+
+      - name: Notas de la versión
+        env:
+          NOTAS: ${{ inputs.notas }}
+        run: |
+          mkdir -p notas
+          printf '%s\n' "$NOTAS" > notas/whatsnew-es-ES
+
+      - name: Subir a Google Play (${{ inputs.canal }})
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.juangarciaoro.elpalomar
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.canal }}
+          status: completed
+          whatsNewDirectory: notas
+
+      - name: Guardar el AAB en GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: el-palomar-${{ env.VERSION_CODE }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
