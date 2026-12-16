@@ -137,6 +137,45 @@ class CompraRepository(
 
     fun borrarProducto(id: String) = catalogo.document(id).delete().sinEsperar("borrar producto $id")
 
+    // ─── secciones ───
+
+    /** Crea una sección al final. El id sale del nombre (con sufijo si ya existe). */
+    fun crearSeccion(nombre: String, existentes: List<Seccion>) {
+        val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
+        if (limpio.isEmpty()) return
+        val base = Normalizacion.slug(limpio)
+        val ids = existentes.map { it.id }.toSet()
+        val id = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { it !in ids }
+        val orden = (existentes.maxOfOrNull { it.orden } ?: 0) + 1
+        secciones.document(id).set(mapOf("nombre" to limpio, "icono" to "varios", "orden" to orden))
+            .sinEsperar("crear sección $id")
+    }
+
+    fun renombrarSeccion(id: String, nombre: String) {
+        val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombre))
+        if (limpio.isEmpty()) return
+        secciones.document(id).update("nombre", limpio).sinEsperar("renombrar sección $id")
+    }
+
+    fun cambiarIconoSeccion(id: String, icono: String) =
+        secciones.document(id).update("icono", icono).sinEsperar("icono sección $id")
+
+    /** Guarda el orden de las secciones tal como vienen en la lista (0, 1, 2…). */
+    fun ordenarSecciones(ordenadas: List<Seccion>) {
+        val batch = secciones.firestore.batch()
+        ordenadas.forEachIndexed { i, s -> if (s.orden != i) batch.update(secciones.document(s.id), "orden", i) }
+        batch.commit().sinEsperar("ordenar secciones")
+    }
+
+    /** Borra una sección; sus productos y lo que haya en la lista pasan a `destinoId`. */
+    fun borrarSeccion(seccion: Seccion, destinoId: String, catalogoActual: List<Producto>, items: List<ItemLista>) {
+        val batch = secciones.firestore.batch()
+        catalogoActual.filter { it.seccionId == seccion.id }.forEach { batch.update(catalogo.document(it.id), "seccionId", destinoId) }
+        items.filter { it.seccionId == seccion.id }.forEach { batch.update(lista.document(it.id), "seccionId", destinoId) }
+        batch.delete(secciones.document(seccion.id))
+        batch.commit().sinEsperar("borrar sección ${seccion.id}")
+    }
+
     // ─── privado ───
 
     private fun crearProducto(nombre: String, seccionId: String): Producto {

@@ -38,6 +38,9 @@ object Iconos {
     fun Seccion(clave: String, color: Color, modifier: Modifier = Modifier, tam: Dp = 18.dp) =
         Trazo(SECCIONES[clave] ?: SECCIONES.getValue("varios"), color, modifier.size(tam))
 
+    /** Claves de icono disponibles para las secciones (para elegir una al editar). */
+    val CLAVES_SECCION: List<String> get() = SECCIONES.keys.toList()
+
     private const val VOLVER = "M15 4 L7 12 L15 20"
     private const val MAS = "M12 4 V20 M4 12 H20"
     private const val MENOS = "M4 12 H20"

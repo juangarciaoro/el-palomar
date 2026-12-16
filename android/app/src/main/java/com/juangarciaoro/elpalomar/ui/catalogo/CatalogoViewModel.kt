@@ -64,7 +64,38 @@ class CatalogoViewModel(private val compra: CompraRepository) : ViewModel() {
 
     fun borrar(p: Producto) = compra.borrarProducto(p.id)
 
+    // ─── secciones ───
+
+    fun crearSeccion(nombre: String) = compra.crearSeccion(nombre, estado.value.secciones)
+    fun renombrarSeccion(s: Seccion, nombre: String) = compra.renombrarSeccion(s.id, nombre)
+    fun cambiarIcono(s: Seccion, icono: String) = compra.cambiarIconoSeccion(s.id, icono)
+
+    /** Sube (-1) o baja (+1) una sección un puesto. */
+    fun moverSeccion(s: Seccion, delta: Int) {
+        val lista = estado.value.secciones.toMutableList()
+        val i = lista.indexOfFirst { it.id == s.id }
+        val j = i + delta
+        if (i < 0 || j !in lista.indices) return
+        lista[i] = lista[j].also { lista[j] = lista[i] }
+        compra.ordenarSecciones(lista)
+    }
+
+    /** Sección a la que van los productos de una sección borrada: «Varios» (o la primera que quede). */
+    fun destinoAlBorrar(s: Seccion): Seccion? =
+        estado.value.secciones.firstOrNull { it.id == VARIOS && it.id != s.id } ?: estado.value.secciones.firstOrNull { it.id != s.id }
+
+    fun productosDe(s: Seccion): Int = estado.value.catalogo.count { it.seccionId == s.id }
+
+    fun borrarSeccion(s: Seccion) {
+        val destino = destinoAlBorrar(s) ?: return
+        val e = estado.value
+        compra.borrarSeccion(s, destino.id, e.catalogo, e.items)
+    }
+
     companion object {
+        /** La sección comodín: no se puede borrar. */
+        const val VARIOS = "varios"
+
         fun factory(hogarId: String) = viewModelFactory {
             initializer {
                 val c = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container
