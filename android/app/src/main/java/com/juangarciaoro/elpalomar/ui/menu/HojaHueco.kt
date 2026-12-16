@@ -1,5 +1,6 @@
 package com.juangarciaoro.elpalomar.ui.menu
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +69,8 @@ fun HojaHueco(
     onCerrar: () -> Unit,
 ) {
     var texto by remember(edicion) { mutableStateOf("") }
+    val historial by vm.historial.collectAsStateWithLifecycle()
+    val temporada by vm.temporada.collectAsStateWithLifecycle()
     val estadoHoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // Solo una receta "de verdad" ofrece ingredientes (las sobras guardan la receta de origen solo por la foto).
     val receta = hueco?.takeIf { it.tipo == TipoHueco.RECETA }?.recetaId?.let { recetas[it] }
@@ -144,23 +147,24 @@ fun HojaHueco(
                 )
             }
 
-            val opciones = vm.recetasPara(edicion.franja, texto).take(if (texto.isBlank()) 8 else 20)
-            SeccionHoja(if (texto.isBlank()) "Recetas para ${edicion.franja.etiqueta.lowercase()}" else "Recetas")
-            opciones.forEach { r ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { guardar(Hueco(TipoHueco.RECETA, recetaId = r.id, texto = r.nombre)) }
-                        .padding(vertical = 6.dp),
-                ) {
-                    Miniatura(r.miniatura, tam = 48.dp)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(r.nombre, style = PalomarType.Cuerpo, color = PalomarColors.Tinta, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (r.momento != Momento.AMBOS) Text(r.momento.etiqueta.uppercase(), style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.Secundario)
-                    }
-                    if (r.id == hueco?.recetaId) Iconos.Check(PalomarColors.Almagra, tam = 20.dp)
+            val elegir = { r: Receta -> guardar(Hueco(TipoHueco.RECETA, recetaId = r.id, texto = r.nombre)) }
+            if (texto.isBlank()) {
+                // Sin buscar: primero las sugerencias (temporada, no repetir, costumbre) y luego todas las demás.
+                val opciones = remember(edicion, recetas, historial, temporada) {
+                    vm.opcionesPara(edicion.fecha, edicion.franja, historial, temporada)
                 }
+                if (opciones.sugerencias.isNotEmpty()) {
+                    SeccionHoja("Sugerencias")
+                    opciones.sugerencias.forEach { s -> FilaReceta(s.receta, s.motivo, s.esAviso, s.receta.id == hueco?.recetaId) { elegir(s.receta) } }
+                }
+                SeccionHoja(if (opciones.sugerencias.isEmpty()) "Recetas" else "Todas")
+                opciones.resto.forEach { s -> FilaReceta(s.receta, s.motivo, s.esAviso, s.receta.id == hueco?.recetaId) { elegir(s.receta) } }
+            } else {
+                val opciones = vm.recetasPara(edicion.franja, texto).take(20)
+                SeccionHoja("Recetas")
+                opciones.forEach { r -> FilaReceta(r, null, false, r.id == hueco?.recetaId) { elegir(r) } }
+                if (opciones.isEmpty()) Text("Ninguna receta con ese nombre.", style = PalomarType.Nota, color = PalomarColors.Secundario)
             }
-            if (opciones.isEmpty()) Text("Ninguna receta con ese nombre.", style = PalomarType.Nota, color = PalomarColors.Secundario)
         }
     }
 }
@@ -169,3 +173,29 @@ fun HojaHueco(
 private fun SeccionHoja(texto: String) {
     Text(texto.uppercase(), style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
 }
+
+/** Una receta en la lista de la hoja: miniatura, nombre, franja (si no vale para las dos) y el porqué. */
+@Composable
+private fun FilaReceta(r: Receta, motivo: String?, esAviso: Boolean, elegida: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp),
+    ) {
+        Miniatura(r.miniatura, tam = 48.dp)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(r.nombre, style = PalomarType.Cuerpo, color = PalomarColors.Tinta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (r.momento != Momento.AMBOS) Text(r.momento.etiqueta.uppercase(), style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.Secundario)
+            if (!motivo.isNullOrBlank()) {
+                Text(
+                    motivo,
+                    style = PalomarType.Nota,
+                    // Repetida hace poco o con algo fuera de temporada, en almagra; lo demás, en gris.
+                    color = if (esAviso) PalomarColors.Almagra else PalomarColors.Secundario,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (elegida) Iconos.Check(PalomarColors.Almagra, tam = 20.dp)
+    }
+}
+

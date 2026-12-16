@@ -1,5 +1,9 @@
 package com.juangarciaoro.elpalomar.ui.menu
 
+import com.juangarciaoro.elpalomar.data.TemporadaRepository
+import com.juangarciaoro.elpalomar.data.modelo.ProductoTemporada
+import com.juangarciaoro.elpalomar.data.modelo.RecetaSugerida
+import com.juangarciaoro.elpalomar.data.modelo.Sugerencias
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -41,6 +45,9 @@ data class EstadoMenu(
     val recetas: Map<String, Receta> = emptyMap(),
 )
 
+/** Recetas para un hueco: las sugerencias (con su porqué) y el resto, ya ordenado. */
+data class OpcionesHueco(val sugerencias: List<RecetaSugerida>, val resto: List<RecetaSugerida>)
+
 /** Lo que hay en la compra, para saber qué ingredientes ya están apuntados. */
 data class EstadoCompraMenu(val items: List<ItemLista> = emptyList(), val catalogo: List<Producto> = emptyList(), val seccionVarios: String = "varios")
 
@@ -48,6 +55,7 @@ class MenuViewModel(
     private val menu: MenuRepository,
     private val recetas: RecetasRepository,
     private val compra: CompraRepository,
+    temporada: TemporadaRepository,
     /** Inicio de semana del hogar. Si cambia en Ajustes, la pantalla crea otro ViewModel (va en su clave). */
     private val inicioSemana: InicioSemana,
 ) : ViewModel() {
@@ -66,6 +74,26 @@ class MenuViewModel(
     }
         .catch { emit(EstadoMenu(cargando = false)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoMenu())
+
+    /** Menú de 8 semanas antes a 1 después de la semana visible: para no sugerir lo comido hace poco. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val historial: StateFlow<List<DiaMenu>> = semana
+        .flatMapLatest { menu.observarRango(it.inicio.minusWeeks(8), it.fin.plusWeeks(1)) }
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Calendario de temporada (global), para sugerir lo que está en su momento. */
+    val temporada: StateFlow<List<ProductoTemporada>> = temporada.observar()
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Sugerencias y resto de recetas para el hueco (`fecha`, `franja`), sin texto de búsqueda. */
+    fun opcionesPara(fecha: LocalDate, franja: Franja, historial: List<DiaMenu>, temporada: List<ProductoTemporada>): OpcionesHueco {
+        val ordenadas = Sugerencias.ordenar(estado.value.recetas.values, fecha, franja, historial, temporada)
+        val sugeridas = Sugerencias.sugerencias(ordenadas, franja)
+        val ids = sugeridas.mapTo(HashSet()) { it.receta.id }
+        return OpcionesHueco(sugeridas, ordenadas.filter { it.receta.id !in ids })
+    }
 
     val compraActual: StateFlow<EstadoCompraMenu> = combine(
         compra.observarLista(), compra.observarCatalogo(), compra.observarSecciones(),
@@ -163,8 +191,9 @@ class MenuViewModel(
     companion object {
         fun factory(hogarId: String, inicioSemana: InicioSemana) = viewModelFactory {
             initializer {
-                val d = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container.datosDe(hogarId)
-                MenuViewModel(d.menu, d.recetas, d.compra, inicioSemana)
+                val c = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container
+                val d = c.datosDe(hogarId)
+                MenuViewModel(d.menu, d.recetas, d.compra, c.temporada, inicioSemana)
             }
         }
     }

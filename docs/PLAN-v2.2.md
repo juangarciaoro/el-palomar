@@ -12,7 +12,7 @@ Publicación: GitHub → Actions → «Publicar en Play» (`internal` para proba
 
 ## Decidido
 
-### 1. Sugerencias al elegir plato
+### 1. Sugerencias al elegir plato ✅ hecho
 Al pulsar un hueco del menú, sin escribir nada, la lista de recetas empieza con **SUGERENCIAS** (unas 5) y debajo **TODAS** como ahora. Al escribir en el buscador se comporta como buscador normal.
 
 **Orden de las sugerencias** (de más a menos peso):
@@ -21,7 +21,7 @@ Al pulsar un hueco del menú, sin escribir nada, la lista de recetas empieza con
 3. **Temporada** del mes del hueco (no del mes actual: planificar la semana que viene en otro mes cuenta):
    - +2 por ingrediente en su mejor momento (`optimo`), +1 si solo está en temporada (`meses`).
    - −2 por ingrediente del catálogo de temporada que esté **fuera** de temporada (p. ej. el gazpacho en diciembre).
-   - Los productos que están casi todo el año (10 meses o más: cebolla, patata, plátano, zanahoria) no cuentan.
+   - No cuentan los productos que están casi todo el año (9 meses o más: cebolla, patata, plátano, zanahoria, lechuga) ni los que se usan para condimentar (ajo, limón).
 4. **Costumbre**: más hechas en esa franja (`usosComida` / `usosCena`).
 
 **Cada sugerencia explica por qué sale**, en una línea: «de temporada: alcachofas» · «hace 6 semanas» · «la hacéis a menudo en comida». Las recetas fuera de temporada lo avisan («fuera de temporada: tomate, pepino») y bajan, pero se pueden elegir igual.
