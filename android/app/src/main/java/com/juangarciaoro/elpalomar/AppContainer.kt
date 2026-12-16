@@ -7,6 +7,7 @@ import com.juangarciaoro.elpalomar.data.DatosHogar
 import com.juangarciaoro.elpalomar.data.HogarRepository
 import com.juangarciaoro.elpalomar.data.PerfilRepository
 import com.juangarciaoro.elpalomar.data.SesionRepository
+import com.juangarciaoro.elpalomar.data.TemporadaRepository
 
 /**
  * Inyección de dependencias manual: un único contenedor creado en PalomarApp.
@@ -19,6 +20,7 @@ class AppContainer {
     val sesion = SesionRepository(auth)
     val perfiles = PerfilRepository(db)
     val hogares = HogarRepository(db)
+    val temporada = TemporadaRepository(db) // global, no depende del hogar
 
     private var datos: DatosHogar? = null
 

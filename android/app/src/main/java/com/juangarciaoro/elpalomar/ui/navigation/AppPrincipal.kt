@@ -32,6 +32,7 @@ import androidx.navigation.navArgument
 import com.juangarciaoro.elpalomar.ui.recetas.EditarRecetaScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetaDetalleScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetasScreen
+import com.juangarciaoro.elpalomar.ui.temporada.TemporadaScreen
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 
 object Rutas {
@@ -42,6 +43,7 @@ object Rutas {
     const val RECETA = "receta" // detalle: receta/{id}
     const val EDITAR_RECETA = "editar-receta" // editar-receta/{id | nueva}?enlace=…
     const val NUEVA = "nueva"
+    const val TEMPORADA = "temporada"
     const val AJUSTES = "ajustes"
     const val OTRO_HOGAR = "otro-hogar"
 }
@@ -66,7 +68,8 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
                 composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
-                composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId) }
+                composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId, onTemporada = { nav.navigate(Rutas.TEMPORADA) }) }
+                composable(Rutas.TEMPORADA) { TemporadaScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
                 composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
                 composable(Rutas.RECETAS) {
                     RecetasScreen(

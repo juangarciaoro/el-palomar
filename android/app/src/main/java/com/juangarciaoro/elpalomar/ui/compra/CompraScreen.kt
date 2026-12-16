@@ -64,7 +64,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun CompraScreen(cab: DatosCabecera, hogarId: String) {
+fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
     val vm: CompraViewModel = viewModel(key = "compra-$hogarId", factory = CompraViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
@@ -76,6 +76,7 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String) {
             subtitulo = cab.subtitulo,
             accion = { if (e.pendientes > 0) ContadorPendientes(e.pendientes) },
         )
+        Accesos(onTemporada)
 
         Box(Modifier.weight(1f)) {
             if (!e.cargando && e.items.isEmpty()) {
@@ -120,6 +121,21 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String) {
             "Quitar lo cogido", "Se quitarán de la lista los ${e.cogidos} productos ya cogidos.", "Quitar",
             onConfirmar = vm::quitarCogidos, onCancelar = { confirmarLimpiar = false },
         )
+    }
+}
+
+/** Tira bajo la cabecera con los accesos a las pantallas auxiliares de la compra. */
+@Composable
+private fun Accesos(onTemporada: () -> Unit) {
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onTemporada).padding(horizontal = 16.dp),
+        ) {
+            Text("DE TEMPORADA", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto, modifier = Modifier.weight(1f))
+            Iconos.Volver(PalomarColors.Cobalto, Modifier.rotate(180f))
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
     }
 }
 
@@ -245,7 +261,18 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
                         .clickable(role = Role.Button) { vm.anadir(s.producto); texto = "" }
                         .padding(horizontal = 16.dp).height(48.dp),
                 ) {
-                    Text(s.producto.nombre, style = PalomarType.Cuerpo, color = PalomarColors.Tinta, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.producto.nombre, style = PalomarType.Cuerpo, color = PalomarColors.Tinta, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // Marca de temporada: "en su punto" destaca más que el resto.
+                    s.temporada?.let { t ->
+                        val optimo = t == com.juangarciaoro.elpalomar.data.modelo.EstadoTemporada.OPTIMO
+                        Text(
+                            if (optimo) "EN SU PUNTO" else "DE TEMPORADA",
+                            style = PalomarType.Etiqueta.copy(fontSize = 11.sp),
+                            color = PalomarColors.Tinta,
+                            modifier = Modifier.padding(start = 8.dp).background(if (optimo) PalomarColors.Albero else PalomarColors.CobaltoClaro).padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
                     if (s.enLista != null) Text("YA HAY ${s.enLista.unidades} · +1", style = PalomarType.Etiqueta, color = PalomarColors.Almagra)
                     else Text(s.seccion?.nombre?.uppercase().orEmpty(), style = PalomarType.Etiqueta, color = PalomarColors.Secundario)
                 }
