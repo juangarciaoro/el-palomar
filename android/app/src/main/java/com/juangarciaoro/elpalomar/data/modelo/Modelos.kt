@@ -92,7 +92,6 @@ data class Hueco(
     val recetaId: String? = null,
     /** Texto mostrado: nombre de la receta, plato libre, sitio donde se come fuera… */
     val texto: String = "",
-    val notas: String = "",
 )
 
 /** Día del menú (hogares/{h}/menu/{yyyy-MM-dd}). Un hueco null significa "sin planear". */

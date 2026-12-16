@@ -181,30 +181,31 @@ async function migrarHogar(hogar) {
   const sinReceta = new Map(); // texto → veces
   const fuera = new Map(); // texto → veces
   const corregidos = new Map(); // "texto → receta" → veces
-  const hueco = (texto, notas, franja) => {
+  // Las notas de la v1 no se migran: la v2 no las usa.
+  const hueco = (texto, franja) => {
     const t = N.limpiar(texto);
     if (!t) return null;
     if (N.esFueraDeCasa(t)) {
       fuera.set(t, (fuera.get(t) || 0) + 1);
-      return { tipo: 'fuera', recetaId: null, texto: /^(fuera|salimos)$/i.test(t) ? '' : t, notas: N.limpiar(notas) };
+      return { tipo: 'fuera', recetaId: null, texto: /^(fuera|salimos)$/i.test(t) ? '' : t };
     }
     const r = buscarReceta(t);
     if (r) {
       if (N.clave(t) !== N.clave(r.name)) { const k = `${t} → ${r.name}`; corregidos.set(k, (corregidos.get(k) || 0) + 1); }
       const u = usos.get(r.id) || { comida: 0, cena: 0 };
       u[franja]++; usos.set(r.id, u);
-      return { tipo: 'receta', recetaId: r.id, texto: N.limpiar(r.name), notas: N.limpiar(notas) };
+      return { tipo: 'receta', recetaId: r.id, texto: N.limpiar(r.name) };
     }
     sinReceta.set(t, (sinReceta.get(t) || 0) + 1);
-    return { tipo: 'texto', recetaId: null, texto: t, notas: N.limpiar(notas) };
+    return { tipo: 'texto', recetaId: null, texto: t };
   };
   const menu = comidas
     .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.id))
     .map(d => ({
       id: d.id,
       datos: {
-        comida: hueco(d.comida, d.comidaNotes, 'comida'),
-        cena: hueco(d.cena, d.cenaNotes, 'cena'),
+        comida: hueco(d.comida, 'comida'),
+        cena: hueco(d.cena, 'cena'),
         actualizadoPor: uidDe(d.updatedBy),
         actualizado: d.updatedAt || AHORA,
       },

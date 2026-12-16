@@ -52,7 +52,6 @@ class MenuRepository(
         "tipo" to h.tipo.clave,
         "recetaId" to h.recetaId,
         "texto" to h.texto.trim(),
-        "notas" to h.notas.trim(),
     )
 
     @Suppress("UNCHECKED_CAST")
@@ -62,7 +61,6 @@ class MenuRepository(
             tipo = TipoHueco.de(m["tipo"] as? String),
             recetaId = m["recetaId"] as? String,
             texto = m["texto"] as? String ?: "",
-            notas = m["notas"] as? String ?: "",
         )
     }
 

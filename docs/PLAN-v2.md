@@ -52,7 +52,7 @@ hogares/{hogarId}           nombre, ownerId, createdAt
   recetario/{id}            nombre, enlace, momento: almuerzo|cena|ambos, ingredientes[{nombre, cantidad, productoId?}],
                             miniatura (base64 ~10 KB), tieneFoto, creadoPor, creado
   fotos/{recetaId}          datos (base64 JPEG < 1 MB), mime   ← se carga solo en el detalle
-  menu/{YYYY-MM-DD}         comida, cena: { tipo: receta|texto|fuera|sobras, recetaId?, texto, notas } | null
+  menu/{YYYY-MM-DD}         comida, cena: { tipo: receta|texto|fuera|sobras, recetaId?, texto } | null   ← sin notas (las de la v1 no se migran)
 productos-temporada/{id}    global, solo lectura (sin cambios)
 ```
 
@@ -85,13 +85,13 @@ Notas:
 ### Fase 3 · Pantallas (en este orden)
 1. ✅ Hogar: crear, unirse con **código corto**, miembros (probado en emulador con usuarios de prueba: crear código → unirse → quitar miembro → anular).
 2. ✅ **Compra** (offline, catálogo con autocompletado, secciones con icono propio; probado en emulador también sin conexión). Pendiente para el punto 5: acceso a «De temporada» desde la cabecera y marca de temporada en el autocompletado.
-3. ✅ **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra; recetas ordenadas por uso en esa franja; «repite» si es la misma receta que el día anterior). Cada día es una tarjeta grande con comida y cena lado a lado y **foto grande** (se carga la foto de `fotos/`, con la miniatura mientras llega), como en la v1. Probado en emulador y aprobado por Juan. Pendiente: las notas de cada hueco se conservan pero aún no se muestran ni editan.
+3. ✅ **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra; recetas ordenadas por uso en esa franja; «repite» si es la misma receta que el día anterior). Cada día es una tarjeta grande con comida y cena lado a lado y **foto grande** (se carga la foto de `fotos/`, con la miniatura mientras llega), como en la v1. Probado en emulador y aprobado por Juan. Las notas de los huecos se eliminaron (decisión de Juan).
 4. ✅ **Recetas**: rejilla con foto, buscador (nombre o ingrediente) y filtro almuerzo/cena; detalle con ingredientes → compra; alta/edición/borrado con foto (cámara o galería), aviso al salir sin guardar; **compartir** un enlace desde TikTok, Instagram… abre «Nueva receta» con el enlace puesto (también con la app cerrada). Probado en emulador (4dd4de0 · fe4534d · 7af0d56 · 0e2bafe).
 5. ✅ **Catálogo, secciones y temporada**: desde Compra, «De temporada» (por mes y tipo, con barra del año y «+» para apuntar a la compra; marca EN SU PUNTO / DE TEMPORADA en el autocompletado); desde Ajustes → Compra, «Catálogo» (es mantenimiento; productos: buscar, renombrar —también en la lista—, cambiar de sección, borrar; secciones: reordenar, renombrar, icono, crear, borrar pasando sus productos a Varios). Probado en emulador (52232f2 · 75dfd90 · dd7c090).
 6. ✅ **Inicio**: hoy y mañana con comida y cena y su foto grande (las mismas tarjetas que el Menú, con «REPITE»); pulsar una receta la abre y un hueco que no es receta lleva al Menú. Debajo, «Compra» con lo que queda por coger (número y primeros productos), que lleva a Compra. Probado en emulador.
 7. ✅ **Ajustes**: tu nombre y correo, hogar y miembros, invitar con código, Catálogo, otros hogares, versión de la app y política de privacidad; salir del hogar y cerrar sesión con confirmación. Probado en emulador (cambiar nombre, privacidad, cerrar sesión, salir del hogar; datos restaurados).
 
-**Fase 3 terminada.** Huecos conocidos para más adelante: las notas de cada hueco del menú no se ven ni se editan; «Quitar lo cogido» y renombrar una sección no se han probado de punta a punta.
+**Fase 3 terminada.** «Quitar lo cogido» y renombrar una sección, probados de punta a punta en la Fase 4.
 
 #### ▶ Siguiente paso: Fase 4
 - Probar la app entera con tu cuenta real en el emulador o en el móvil antes de publicar.
