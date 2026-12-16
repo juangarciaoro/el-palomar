@@ -2,6 +2,8 @@ package com.juangarciaoro.elpalomar.ui.ajustes
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +56,9 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+/** Política de privacidad publicada en GitHub Pages (Play la exige). */
+private const val URL_PRIVACIDAD = "https://juangarciaoro.github.io/el-palomar/privacy.html"
+
 private val FORMATO_CADUCA = DateTimeFormatter.ofPattern("EEEE d 'a las' HH:mm", DatosCabecera.ES)
 
 @Composable
@@ -83,6 +88,7 @@ fun AjustesScreen(
     var editandoHogar by remember { mutableStateOf(false) }
     var quitando by remember { mutableStateOf<Miembro?>(null) }
     var confirmarSalir by remember { mutableStateOf(false) }
+    var confirmarCerrarSesion by remember { mutableStateOf(false) }
 
     val esDueno = perfil.hogarDuenoId == estado.usuario.uid
     val hogarNombre = perfil.hogarNombre ?: "Hogar"
@@ -112,7 +118,8 @@ fun AjustesScreen(
                 val puedeQuitar = perfil.esAdmin && !m.esDueno && m.uid != estado.usuario.uid
                 Fila(
                     etiqueta = when { m.esDueno -> "Dueño"; m.esAdmin -> "Admin"; else -> "Miembro" },
-                    valor = if (m.uid == estado.usuario.uid) "${m.nombre} (tú)" else m.nombre,
+                    // Tu nombre sale del perfil (al día); el de los demás se lee al abrir Ajustes.
+                    valor = if (m.uid == estado.usuario.uid) "${perfil.nombre ?: m.nombre} (tú)" else m.nombre,
                     accion = if (puedeQuitar) "Quitar" else null,
                     colorAccion = PalomarColors.Almagra,
                 ) { quitando = m }
@@ -145,12 +152,18 @@ fun AjustesScreen(
             }
             Fila("", "Crear o unirme a otro hogar", accion = "Ir") { onOtroHogar() }
 
+            TituloSeccion("App")
+            Fila("Versión", versionApp(context))
+            Fila("", "Política de privacidad", accion = "Ver") {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(URL_PRIVACIDAD)))
+            }
+
             Spacer(Modifier.height(28.dp))
             if (!esDueno) {
                 BotonSecundario("Salir de este hogar", onClick = { confirmarSalir = true }, color = PalomarColors.Almagra, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
             }
-            BotonSecundario("Cerrar sesión", onClick = { onCerrarSesion(context) }, color = PalomarColors.Secundario, modifier = Modifier.fillMaxWidth())
+            BotonSecundario("Cerrar sesión", onClick = { confirmarCerrarSesion = true }, color = PalomarColors.Secundario, modifier = Modifier.fillMaxWidth())
         }
     }
 
@@ -170,6 +183,12 @@ fun AjustesScreen(
         DialogoConfirmar(
             "Salir del hogar", "Dejarás de ver los datos de «$hogarNombre». Para volver necesitarás un código nuevo.", "Salir",
             onConfirmar = onSalirDelHogar, onCancelar = { confirmarSalir = false },
+        )
+    }
+    if (confirmarCerrarSesion) {
+        DialogoConfirmar(
+            "Cerrar sesión", "Para volver a entrar tendrás que elegir tu cuenta de Google. Tus datos y los del hogar no se borran.", "Cerrar sesión",
+            onConfirmar = { onCerrarSesion(context) }, onCancelar = { confirmarCerrarSesion = false },
         )
     }
 }
@@ -217,6 +236,13 @@ private fun CodigoInvitacion(inv: Invitacion, onCompartir: () -> Unit, onAnular:
         }
     }
 }
+
+/** «2.0 (8)»: versión que ve la gente y número interno de Play. */
+private fun versionApp(context: Context): String = runCatching {
+    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+    val codigo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+    "${info.versionName} ($codigo)"
+}.getOrDefault("—")
 
 private fun compartir(context: Context, hogar: String, inv: Invitacion) {
     val texto = "Te invito a «$hogar» en la app El Palomar. Entra con tu cuenta de Google y escribe este código: ${inv.codigo} (vale 48 horas)."

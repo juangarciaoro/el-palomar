@@ -89,11 +89,12 @@ Notas:
 4. ✅ **Recetas**: rejilla con foto, buscador (nombre o ingrediente) y filtro almuerzo/cena; detalle con ingredientes → compra; alta/edición/borrado con foto (cámara o galería), aviso al salir sin guardar; **compartir** un enlace desde TikTok, Instagram… abre «Nueva receta» con el enlace puesto (también con la app cerrada). Probado en emulador (4dd4de0 · fe4534d · 7af0d56 · 0e2bafe).
 5. ✅ **Catálogo, secciones y temporada**: desde Compra, «De temporada» (por mes y tipo, con barra del año y «+» para apuntar a la compra; marca EN SU PUNTO / DE TEMPORADA en el autocompletado); desde Ajustes → Compra, «Catálogo» (es mantenimiento; productos: buscar, renombrar —también en la lista—, cambiar de sección, borrar; secciones: reordenar, renombrar, icono, crear, borrar pasando sus productos a Varios). Probado en emulador (52232f2 · 75dfd90 · dd7c090).
 6. ✅ **Inicio**: hoy y mañana con comida y cena y su foto grande (las mismas tarjetas que el Menú, con «REPITE»); pulsar una receta la abre y un hueco que no es receta lleva al Menú. Debajo, «Compra» con lo que queda por coger (número y primeros productos), que lleva a Compra. Probado en emulador.
-7. Ajustes (perfil, hogar, cerrar sesión).
+7. ✅ **Ajustes**: tu nombre y correo, hogar y miembros, invitar con código, Catálogo, otros hogares, versión de la app y política de privacidad; salir del hogar y cerrar sesión con confirmación. Probado en emulador (cambiar nombre, privacidad, cerrar sesión, salir del hogar; datos restaurados).
 
-#### ▶ Siguiente paso: 7. Ajustes
-- Ya existe desde la Fase 2: tu nombre y correo, hogar y miembros, invitar con código, Catálogo, otros hogares, salir del hogar, cerrar sesión.
-- Repasarla con el estilo final, añadir versión de la app y enlace a la política de privacidad, y probar en emulador cambiar nombres, salir del hogar y cerrar sesión (con «Pruebas 2» para no tocar El Palomar).
+**Fase 3 terminada.** Huecos conocidos para más adelante: las notas de cada hueco del menú no se ven ni se editan; «Quitar lo cogido» y renombrar una sección no se han probado de punta a punta.
+
+#### ▶ Siguiente paso: Fase 4
+- Probar la app entera con tu cuenta real en el emulador o en el móvil antes de publicar.
 
 ### Fase 4 · Publicación y limpieza
 - Canal de pruebas internas → beta cerrada.
@@ -101,6 +102,7 @@ Notas:
 - Ejecutar la migración justo al publicar (la v1 fuerza la actualización desde Play).
 - Borrar las colecciones v1 (de cada hogar y las copias antiguas que quedan en la raíz: `compra`, `recetas`, `productos`…).
 - Retirar Alexa: desactivar la clave de la service account, borrar la Lambda y la skill.
+- Actualizar `privacy.html` (aún menciona Google Calendar, que la v2 ya no usa) y publicarla en la rama que sirve GitHub Pages.
 - Limpiar el repo: `www/`, Capacitor, `alexa-skill/`, `index.js` raíz, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`. Mantener solo `privacy.html` en GitHub Pages (Play la exige).
 
 ## 6. Pendiente / más adelante
