@@ -39,11 +39,13 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      # Siempre creciente: la última subida a mano fue la 8.
-      VERSION_CODE: ${{ github.run_number + 8 }}
       VERSION_NAME: ${{ inputs.version_name }}
     steps:
       - uses: actions/checkout@v4
+
+      # Siempre creciente: la última subida a mano fue la 8 (las expresiones de GitHub no suman).
+      - name: Número de versión
+        run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 8))" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -67,7 +69,7 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/keystore.properties
 
-      - name: Pruebas y AAB firmado (versionCode ${{ env.VERSION_CODE }})
+      - name: Pruebas y AAB firmado
         working-directory: android
         run: ./gradlew testDebugUnitTest bundleRelease
 
@@ -78,7 +80,7 @@ jobs:
           mkdir -p notas
           printf '%s\n' "$NOTAS" > notas/whatsnew-es-ES
 
-      - name: Subir a Google Play (${{ inputs.canal }})
+      - name: Subir a Google Play
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
