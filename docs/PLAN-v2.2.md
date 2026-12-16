@@ -77,3 +77,18 @@ Al elegir foto (galería o cámara) se abre una pantalla para encuadrarla, como 
 Pulsación larga sobre un plato (o «Mover a otro hueco» en su hoja) → el plato se marca en albero y abajo aparece «Moviendo «…» · toca dónde ponerlo». Al tocar otro hueco: si está vacío se mueve; si tiene plato, se intercambian. Se puede cambiar de semana mientras tanto. «Cancelar» o atrás lo anulan.
 - Se eligió este «modo mover» en vez de arrastrar: arrastrar por una lista larga con desplazamiento automático es frágil y difícil con el pulgar.
 - Se guarda en un único batch (`MenuRepository.mover`). Mover no cuenta como un uso nuevo de la receta.
+
+## Calidad de vida (elegidas por Juan el 16 dic 2026)
+Descartadas de la misma propuesta: varios productos de una vez, pasar la lista por WhatsApp y vibrar al marcar.
+
+### 7. Deshacer
+Tras quitar un producto, quitar lo cogido, vaciar o cambiar un hueco del menú o mover un plato, aparece abajo durante unos segundos un aviso con «Deshacer». Marcar como cogido no lo necesita: el producto se queda tachado y se desmarca con otro toque.
+
+### 8. Aviso «sin conexión»
+Franja discreta mientras el móvil no tiene red: «Sin conexión: los cambios se guardan y se enviarán al volver la red». La app ya funciona sin red; esto solo lo hace visible.
+
+### 9. «Lo de siempre» en la compra
+Con la caja «¿Qué falta?» vacía, accesos rápidos a los productos que más añadís y que no están ya pendientes; un toque los añade. Cada producto del catálogo cuenta sus veces (`usos`, sin cambiar las reglas).
+
+### 10. «Poner en el menú» desde la receta
+En la ficha de una receta, un botón que deja elegir día (de hoy a dos semanas) y comida o cena, enseñando lo que ya hay en cada hueco (se sustituye).
