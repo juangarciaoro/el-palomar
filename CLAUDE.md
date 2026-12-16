@@ -6,16 +6,17 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 - Diseño de referencia (dirección C · Azulejo y mercado): https://claude.ai/artifact/QEDT4botMbwMgrscZVADux
 - El código Kotlin lo mantiene Claude; el usuario no programa en Kotlin. Prioriza código simple, explícito y comentado en español donde no sea obvio.
 
-## Estado del repo (rama `v2`)
+## Estado del repo
 
 | Carpeta | Qué es |
 |---|---|
 | `android/` | **App v2** nativa (Kotlin + Jetpack Compose). Es lo que se desarrolla. |
-| `www/`, `capacitor.config.json`, `package.json` | App v1 (Capacitor + JS). Se elimina al publicar la v2. No tocar salvo `www/privacy.html`. |
-| `alexa-skill/`, `index.js`, `lambda-deploy.zip` | Integración Alexa v1. Se elimina en la Fase 4. |
+| `www/privacy.html` | Política de privacidad. GitHub Pages publica `www/` al subir a `main` (https://juangarciaoro.github.io/el-palomar/privacy.html; Play la exige, y `#borrar-cuenta` es la URL de eliminación de cuentas). |
 | `firestore.rules` | Reglas de la v2, desplegadas (16 dic 2026). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
-| `scripts/migracion-v2/` | Migración v1 → v2 (`migrar.js`; simula por defecto, `--escribir` para escribir), limpieza en `normalizacion.js` (+ test) y ajustes manuales en `correcciones.json`. |
-| `scripts/` | Otros scripts Node con Admin SDK. Usan la service account local, fuera de git. |
+| `scripts/migracion-v2/normalizacion.js` | Normalización de nombres en JS (+ test); debe coincidir con la de Kotlin. La migración v1 → v2 ya se hizo (16 dic 2026) y su script se retiró (está en el historial de git). |
+| `scripts/pruebas/` | `entrar.js` (usuarios de prueba, que se mantienen) y `reglas.test.js` (reglas en el emulador). |
+| `scripts/*.py`, `resources/` | Icono y gráficos de la ficha de Play. |
+| `package.json` | Solo dependencias de los scripts Node (Admin SDK). Usan la service account local, fuera de git. |
 | `android-v1-backup/` | Copia local del proyecto Android de Capacitor (ignorada por git). |
 
 ## Compilar

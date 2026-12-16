@@ -18,17 +18,9 @@ android/keystore.properties
 # Copia de la app Capacitor (v1) — solo local, por si hace falta recuperar algo
 android-v1-backup/
 
-# Alexa Skill — credenciales sensibles (NUNCA subir a Git)
+# Clave de la service account de Firebase (scripts locales) — NUNCA subir a Git
 *service-account*.json
 *firebase-adminsdk*.json
-alexa-skill/lambda/node_modules/
-alexa-skill/deployment.zip
-
-# Artefactos de build
-lambda-deploy.zip
-
-# Datos de entorno local
-EL_PALOMAR_HOGAR_ID.txt
 
 # Preferencias personales del editor
 .vscode/

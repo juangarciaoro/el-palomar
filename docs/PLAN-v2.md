@@ -115,6 +115,8 @@ Notas:
 
 4. Con todos en la v2: `node scripts/pruebas/entrar.js --quitar`, borrar las colecciones v1, retirar Alexa (clave de la service account, Lambda, skill).
    - Borrar también el hogar **Kabehouse** (`k3lXT4TRLq761wiBe9Wc`, decisión de Juan): un solo miembro («Kb»), creado el 17 abr 2026, último acceso el 6 may 2026 y sin datos propios (solo las 8 categorías por defecto). Borrar el hogar con sus subcolecciones; su cuenta no se toca (si vuelve, verá «Tu hogar» y podrá crear uno).
+✅ **Paso 5 hecho el 16 dic 2026**: Alexa retirada (Lambda, rol, logs y skill, por Juan con Claude Desktop); repo limpio (fuera la v1, Capacitor, Alexa, scripts v1 y `migrar.js`, que ya no debe ejecutarse porque la v1 no existe); `v2` fusionada en `main`. **La v2 queda publicada: Fase 4 terminada.**
+
 5. Limpiar el repo (`www/` salvo `privacy.html`, que GitHub Pages publica desde `www/` al subir a `main`; Capacitor, `alexa-skill/`, `index.js`, `lambda-deploy.zip`, `EL_PALOMAR_HOGAR_ID.txt`) y fusionar `v2` en `main`.
 
 ### Fase 4 · Publicación y limpieza (lista original)

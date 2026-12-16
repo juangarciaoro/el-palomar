@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /*
  * Modelo de datos v2. Cada clase corresponde a un documento de Firestore bajo
- * hogares/{hogarId}/<colección>. Ver docs/PLAN-v2.md §4 y scripts/migracion-v2/migrar.js.
+ * hogares/{hogarId}/<colección>. Ver docs/PLAN-v2.md §4.
  */
 
 /** Sección de la compra (hogares/{h}/secciones). Agrupa productos como en el súper. */
