@@ -33,11 +33,17 @@ Al pulsar un hueco del menú, sin escribir nada, la lista de recetas empieza con
 - Lógica pura en `data/modelo` (p. ej. `Sugerencias.kt`) con pruebas JUnit: puntuación, desempates, «hace poco», fuera de temporada.
 - Comprobado con los datos reales (dic 2026): sin contar los productos de todo el año, 33 de 82 recetas tienen algo de temporada en diciembre, 27 en abril y 53 en julio (44 en su mejor momento).
 
+### 2. Pantalla siempre encendida en la Compra
+Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para tener la lista abierta en el súper).
+- Solo en la Compra: al cambiar de pestaña, salir de la app o bloquear con el botón, vuelve a apagarse como siempre.
+- Sin interruptor en Ajustes de momento; si gasta demasiada batería o molesta, se añade.
+- Técnica: `keepScreenOn` de la vista en un `DisposableEffect` de `CompraScreen` (sin permisos ni librerías).
+
 ---
 
 ## Propuesto, pendiente de que Juan confirme
 
-### 2. Añadir a la compra por voz
+### 3. Añadir a la compra por voz
 - Botón de micrófono junto a «¿Qué falta?»: «arroz, leche y dos de tomate» → tres productos con su cantidad y sección. Reconocimiento de voz del propio Android (sin librerías ni servidor).
 - Acceso directo «Añadir por voz» al mantener pulsado el icono de la app (se puede arrastrar a la pantalla de inicio).
 - «Ok Google, añade arroz» de verdad no es posible aún: Gemini solo abre AppFunctions a apps de terceros en vista previa privada (y exige Android 16). Revisar cuando se abra.
@@ -52,7 +58,6 @@ Al pulsar un hueco del menú, sin escribir nada, la lista de recetas empieza con
 - «La última vez: hace X» también en la ficha de la receta (sale gratis con el historial del punto 1).
 
 **Uso rápido**
-- Pantalla siempre encendida en la Compra (en el súper).
 - Widget de la compra (necesita la librería Glance: preguntar antes).
 - Recordatorios locales («mañana empieza la semana y quedan 4 huecos»), sin servidor. Avisos de lo que hace otro miembro no: necesitan servidor (plan Blaze).
 
