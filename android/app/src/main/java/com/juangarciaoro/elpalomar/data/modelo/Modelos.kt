@@ -24,6 +24,8 @@ data class Producto(
     /** Nombre normalizado (minúsculas, sin acentos) para buscar. */
     val nombreNorm: String,
     val seccionId: String,
+    /** Veces que se ha añadido a la lista (para «lo de siempre»). */
+    val usos: Int = 0,
 )
 
 /** Elemento de la lista de la compra (hogares/{h}/lista). */

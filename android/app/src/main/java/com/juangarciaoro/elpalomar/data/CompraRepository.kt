@@ -38,7 +38,7 @@ class CompraRepository(
 
     fun observarCatalogo(): Flow<List<Producto>> =
         catalogo.orderBy("nombreNorm").observar { d ->
-            Producto(d.id, d.texto("nombre"), d.texto("nombreNorm"), d.texto("seccionId"))
+            Producto(d.id, d.texto("nombre"), d.texto("nombreNorm"), d.texto("seccionId"), d.entero("usos", 0))
         }
 
     fun observarLista(): Flow<List<ItemLista>> =
@@ -56,6 +56,8 @@ class CompraRepository(
         val clave = Normalizacion.clave(limpio)
         val producto = catalogoActual.firstOrNull { Normalizacion.clave(it.nombre) == clave }
             ?: crearProducto(limpio, seccionId)
+        // Cuenta la vez para «lo de siempre» (también si solo se suman unidades).
+        catalogo.document(producto.id).update("usos", FieldValue.increment(1)).sinEsperar("uso ${producto.id}")
 
         val existente = pendientes.firstOrNull { !it.cogido && (it.productoId == producto.id || Normalizacion.clave(it.nombre) == clave) }
         if (existente != null) {

@@ -89,8 +89,9 @@ Tras quitar un producto, quitar lo cogido, vaciar o cambiar un hueco del menú o
 Franja discreta mientras el móvil no tiene red: «Sin conexión · se enviará todo al volver la red». La app ya funciona sin red; esto solo lo hace visible.
 - `data/Conexion.kt` (aviso tras 2 s sin red, para no parpadear al cambiar de wifi a datos) y `ui/components/AvisoSinConexion.kt`, encima de la barra de pestañas. Permiso `ACCESS_NETWORK_STATE`.
 
-### 9. «Lo de siempre» en la compra
+### 9. «Lo de siempre» en la compra ✅ hecho
 Con la caja «¿Qué falta?» vacía, accesos rápidos a los productos que más añadís y que no están ya pendientes; un toque los añade. Cada producto del catálogo cuenta sus veces (`usos`, sin cambiar las reglas).
+- Salen al tocar la caja sin escribir: hasta 10 productos añadidos al menos 2 veces (`data/modelo/LoDeSiempre.kt`, con pruebas). Los contadores empiezan en cero con esta versión, así que los accesos irán apareciendo con el uso.
 
 ### 10. «Poner en el menú» desde la receta ✅ hecho
 En la ficha de una receta, un botón que deja elegir día (de hoy a dos semanas) y comida o cena, enseñando lo que ya hay en cada hueco (se sustituye).

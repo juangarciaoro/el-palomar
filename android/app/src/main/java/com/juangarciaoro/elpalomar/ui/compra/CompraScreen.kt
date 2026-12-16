@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +136,7 @@ fun CompraScreen(
         }
 
         AvisoDeshacer(vm.deshacer)
-        BarraAnadir(vm, e.secciones, enfocarAnadir, onEnfocado)
+        BarraAnadir(vm, e.secciones, e.loDeSiempre, enfocarAnadir, onEnfocado)
     }
 
     editando?.let { original ->
@@ -277,8 +278,15 @@ private fun ListaVacia() {
 /** Caja "¿Qué falta?" con autocompletado y, si el producto es nuevo, elección de sección. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>, enfocar: Boolean, onEnfocado: () -> Unit) {
+private fun BarraAnadir(
+    vm: CompraViewModel,
+    secciones: List<Seccion>,
+    loDeSiempre: List<com.juangarciaoro.elpalomar.data.modelo.Producto>,
+    enfocar: Boolean,
+    onEnfocado: () -> Unit,
+) {
     var texto by remember { mutableStateOf("") }
+    var enfocado by remember { mutableStateOf(false) }
     val foco = remember { FocusRequester() }
     val teclado = LocalSoftwareKeyboardController.current
     LaunchedEffect(enfocar) {
@@ -301,6 +309,19 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>, enfocar: 
     }
 
     Column(Modifier.fillMaxWidth().background(PalomarColors.Cal)) {
+        // «Lo de siempre»: al tocar la caja sin haber escrito, lo habitual que no está pendiente.
+        if (texto.isBlank() && enfocado && loDeSiempre.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
+            Text(
+                "LO DE SIEMPRE",
+                style = PalomarType.Etiqueta, color = PalomarColors.Cobalto,
+                modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 6.dp),
+            )
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                loDeSiempre.forEach { p -> Opcion(p.nombre, seleccionada = false, onClick = { vm.anadir(p) }) }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         if (texto.isNotBlank()) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
             // Altura máxima con scroll: con el teclado abierto, la caja de texto nunca se queda sin sitio.
@@ -359,7 +380,7 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>, enfocar: 
                     focusedBorderColor = PalomarColors.Cobalto, unfocusedBorderColor = PalomarColors.Cobalto,
                     cursorColor = PalomarColors.Cobalto, focusedTextColor = PalomarColors.Tinta, unfocusedTextColor = PalomarColors.Tinta,
                 ),
-                modifier = Modifier.weight(1f).focusRequester(foco),
+                modifier = Modifier.weight(1f).focusRequester(foco).onFocusChanged { enfocado = it.isFocused },
             )
             Spacer(Modifier.width(8.dp))
             Box(

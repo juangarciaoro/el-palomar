@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import com.juangarciaoro.elpalomar.data.modelo.LoDeSiempre
 import java.time.LocalDate
 
 /** Una sección con sus elementos: primero lo pendiente, luego lo ya cogido. */
@@ -45,6 +46,8 @@ data class EstadoCompra(
     val temporada: Map<String, ProductoTemporada> = emptyMap(),
     /** Para qué platos del menú (de hoy al final de la semana) es cada elemento de la lista, por id. */
     val platos: Map<String, List<PlatoDeCompra>> = emptyMap(),
+    /** Productos habituales que no están pendientes (accesos rápidos con la caja vacía). */
+    val loDeSiempre: List<Producto> = emptyList(),
 ) {
     val pendientes: Int get() = items.count { !it.cogido }
     val cogidos: Int get() = items.count { it.cogido }
@@ -78,7 +81,7 @@ class CompraViewModel(
     ) { secciones, catalogo, items, deTemporada, (dias, rs) ->
         val porClave = deTemporada.associateBy { Normalizacion.clave(it.nombre) } + deTemporada.associateBy { it.id }
         val platos = PlatosCompra.calcular(items, dias, rs, semana, hoy)
-        EstadoCompra(false, agrupar(secciones, items), secciones, catalogo, items, porClave, platos)
+        EstadoCompra(false, agrupar(secciones, items), secciones, catalogo, items, porClave, platos, LoDeSiempre.elegir(catalogo, items))
     }
         .catch { emit(EstadoCompra(cargando = false)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCompra())
