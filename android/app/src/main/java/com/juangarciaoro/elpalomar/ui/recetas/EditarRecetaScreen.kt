@@ -1,6 +1,7 @@
 package com.juangarciaoro.elpalomar.ui.recetas
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,6 +79,11 @@ fun EditarRecetaScreen(
     val fotos by vm.fotos.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmarBorrar by remember { mutableStateOf(false) }
+    var confirmarDescartar by remember { mutableStateOf(false) }
+
+    // "Atrás" con cambios sin guardar: se pregunta antes de perderlos.
+    val salir = { if (vm.hayCambios()) confirmarDescartar = true else onVolver() }
+    BackHandler(onBack = salir)
 
     // Galería: selector de fotos del sistema (no necesita permisos).
     val galeria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::elegirFoto) }
@@ -93,7 +99,7 @@ fun EditarRecetaScreen(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver sin guardar" }
-                        .clickable(role = Role.Button, onClick = onVolver),
+                        .clickable(role = Role.Button, onClick = salir),
                 ) { Iconos.Volver(PalomarColors.Cal) }
             },
         )
@@ -167,6 +173,12 @@ fun EditarRecetaScreen(
         }
     }
 
+    if (confirmarDescartar) {
+        DialogoConfirmar(
+            "Descartar cambios", "Hay cambios sin guardar en la receta. Si sales ahora se perderán.", "Descartar",
+            onConfirmar = onVolver, onCancelar = { confirmarDescartar = false },
+        )
+    }
     if (confirmarBorrar) {
         DialogoConfirmar(
             "Borrar receta", "Se borrará «${vm.nombre}» con su foto. Los menús que la usaban mantendrán el nombre.", "Borrar",

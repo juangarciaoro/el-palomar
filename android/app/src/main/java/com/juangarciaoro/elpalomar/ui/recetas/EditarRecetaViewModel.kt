@@ -126,6 +126,13 @@ class EditarRecetaViewModel(
         ingredientes = ingredientes.filterIndexed { i, _ -> i != indice }
     }
 
+    /** ¿Hay algo escrito o cambiado que se perdería al salir? */
+    fun hayCambios(): Boolean {
+        val o = original
+        return if (o == null) nombre.isNotBlank() || ingredientes.isNotEmpty() || fotoNueva != null
+        else nombre != o.nombre || momento != o.momento || enlace != o.enlace || ingredientes != o.ingredientes || fotoNueva != null
+    }
+
     // ─── guardar / borrar ───
 
     /** Guarda y devuelve el id de la receta, o null si falta algo. */
