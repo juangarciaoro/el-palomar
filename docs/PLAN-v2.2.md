@@ -33,7 +33,7 @@ Al pulsar un hueco del menú, sin escribir nada, la lista de recetas empieza con
 - Lógica pura en `data/modelo` (p. ej. `Sugerencias.kt`) con pruebas JUnit: puntuación, desempates, «hace poco», fuera de temporada.
 - Comprobado con los datos reales (dic 2026): sin contar los productos de todo el año, 33 de 82 recetas tienen algo de temporada en diciembre, 27 en abril y 53 en julio (44 en su mejor momento).
 
-### 2. Pantalla siempre encendida en la Compra
+### 2. Pantalla siempre encendida en la Compra ✅ hecho
 Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para tener la lista abierta en el súper).
 - Solo en la Compra: al cambiar de pestaña, salir de la app o bloquear con el botón, vuelve a apagarse como siempre.
 - Sin interruptor en Ajustes de momento; si gasta demasiada batería o molesta, se añade.

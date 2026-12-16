@@ -1,5 +1,7 @@
 package com.juangarciaoro.elpalomar.ui.compra
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,6 +72,13 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
     val vm: CompraViewModel = viewModel(key = "compra-$hogarId", factory = CompraViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
+
+    // En el súper: mientras la Compra está a la vista, la pantalla no se apaga sola.
+    val vista = LocalView.current
+    DisposableEffect(vista) {
+        vista.keepScreenOn = true
+        onDispose { vista.keepScreenOn = false }
+    }
     var confirmarLimpiar by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).imePadding()) {
