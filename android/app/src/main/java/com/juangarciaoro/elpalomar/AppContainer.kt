@@ -1,0 +1,33 @@
+package com.juangarciaoro.elpalomar
+
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
+import com.juangarciaoro.elpalomar.data.CuentaRepository
+import com.juangarciaoro.elpalomar.data.DatosHogar
+import com.juangarciaoro.elpalomar.data.HogarRepository
+import com.juangarciaoro.elpalomar.data.PerfilRepository
+import com.juangarciaoro.elpalomar.data.SesionRepository
+import com.juangarciaoro.elpalomar.data.TemporadaRepository
+
+/**
+ * Inyección de dependencias manual: un único contenedor creado en PalomarApp.
+ * Los ViewModels reciben de aquí sus repositorios (ver ui/AppViewModel.kt y su Factory).
+ */
+class AppContainer {
+    private val auth = Firebase.auth
+    private val db = Firebase.firestore // caché offline persistente activada por defecto en Android
+
+    val sesion = SesionRepository(auth)
+    val perfiles = PerfilRepository(db)
+    val hogares = HogarRepository(db)
+    val temporada = TemporadaRepository(db) // global, no depende del hogar
+    val cuenta = CuentaRepository(auth, db, sesion)
+
+    private var datos: DatosHogar? = null
+
+    /** Repositorios del hogar indicado. Se reutilizan mientras no cambie el hogar activo. */
+    @Synchronized
+    fun datosDe(hogarId: String): DatosHogar =
+        datos?.takeIf { it.hogarId == hogarId } ?: DatosHogar(db, hogarId) { auth.currentUser?.uid }.also { datos = it }
+}

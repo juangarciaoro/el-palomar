@@ -1,0 +1,63 @@
+{
+  "project_info": {
+    "project_number": "493810032587",
+    "project_id": "el-palomar-abed2",
+    "storage_bucket": "el-palomar-abed2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493810032587:android:dd523b1c1066607d5d204e",
+        "android_client_info": {
+          "package_name": "com.juangarciaoro.elpalomar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "493810032587-cd9e5a5gvva50t3cj7urvc77hmc7ksar.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.juangarciaoro.elpalomar",
+            "certificate_hash": "53e798b9d5fe04585de097a777ef9a6edfa984a3"
+          }
+        },
+        {
+          "client_id": "493810032587-l2tsmmve9m4r8hkqlq2s3ubvn12kqocb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.juangarciaoro.elpalomar",
+            "certificate_hash": "2b8ca3b710c2dc7755e6e5421a10a563b23031a3"
+          }
+        },
+        {
+          "client_id": "493810032587-rb5sgvdqfs78d2rr207iofjn7mj8ukpe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.juangarciaoro.elpalomar",
+            "certificate_hash": "ded3d3651274edb1945394410fde00380f087636"
+          }
+        },
+        {
+          "client_id": "493810032587-4757defap38lgfsqcla2rmhui0t9sb78.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjVQI2H6TPNHqk2UInKpeIQDza8zKTSXc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "493810032587-4757defap38lgfsqcla2rmhui0t9sb78.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

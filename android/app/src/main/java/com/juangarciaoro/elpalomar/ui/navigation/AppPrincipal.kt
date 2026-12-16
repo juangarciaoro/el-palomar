@@ -1,0 +1,172 @@
+package com.juangarciaoro.elpalomar.ui.navigation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.fillMaxSize
+import android.net.Uri
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.juangarciaoro.elpalomar.ui.AppViewModel
+import com.juangarciaoro.elpalomar.ui.EstadoApp
+import com.juangarciaoro.elpalomar.ui.ajustes.AjustesScreen
+import com.juangarciaoro.elpalomar.ui.catalogo.CatalogoScreen
+import com.juangarciaoro.elpalomar.ui.compra.CompraScreen
+import com.juangarciaoro.elpalomar.ui.components.BarraPestanas
+import com.juangarciaoro.elpalomar.ui.components.Pestana
+import com.juangarciaoro.elpalomar.ui.hogar.SinHogarScreen
+import com.juangarciaoro.elpalomar.ui.inicio.InicioScreen
+import com.juangarciaoro.elpalomar.ui.menu.MenuScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.juangarciaoro.elpalomar.ui.recetas.EditarRecetaScreen
+import com.juangarciaoro.elpalomar.ui.recetas.RecetaDetalleScreen
+import com.juangarciaoro.elpalomar.ui.recetas.RecetasScreen
+import com.juangarciaoro.elpalomar.ui.temporada.TemporadaScreen
+import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
+
+object Rutas {
+    const val INICIO = "inicio"
+    const val COMPRA = "compra"
+    const val MENU = "menu"
+    const val RECETAS = "recetas"
+    const val RECETA = "receta" // detalle: receta/{id}
+    const val EDITAR_RECETA = "editar-receta" // editar-receta/{id | nueva}?enlace=…
+    const val NUEVA = "nueva"
+    const val TEMPORADA = "temporada"
+    const val CATALOGO = "catalogo"
+    const val AJUSTES = "ajustes"
+    const val OTRO_HOGAR = "otro-hogar"
+}
+
+private val PESTANAS = listOf(
+    Pestana(Rutas.INICIO, "Inicio"),
+    Pestana(Rutas.COMPRA, "Compra"),
+    Pestana(Rutas.MENU, "Menú"),
+    Pestana(Rutas.RECETAS, "Recetas"),
+)
+
+/** App con hogar activo: contenido de la pestaña actual + barra inferior. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
+    val nav = rememberNavController()
+    val entrada by nav.currentBackStackEntryAsState()
+    val rutaActual = entrada?.destination?.route
+    val cab = DatosCabecera.de(estado)
+    // Cambiar de pestaña como lo hace la barra (sin apilar pantallas y recordando dónde se estaba).
+    val irAPestana = { ruta: String ->
+        nav.navigate(ruta) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(PalomarColors.Cal)) {
+        Box(Modifier.weight(1f)) {
+            NavHost(navController = nav, startDestination = Rutas.INICIO) {
+                composable(Rutas.INICIO) {
+                    InicioScreen(
+                        cab, estado.hogarId,
+                        onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) },
+                        onAbrirReceta = { id -> nav.navigate("${Rutas.RECETA}/$id") },
+                        onIrAlMenu = { irAPestana(Rutas.MENU) },
+                        onIrALaCompra = { irAPestana(Rutas.COMPRA) },
+                    )
+                }
+                composable(Rutas.COMPRA) {
+                    CompraScreen(
+                        cab, estado.hogarId,
+                        onTemporada = { nav.navigate(Rutas.TEMPORADA) },
+                    )
+                }
+                composable(Rutas.CATALOGO) { CatalogoScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
+                composable(Rutas.TEMPORADA) { TemporadaScreen(estado.hogarId, onVolver = { nav.popBackStack() }) }
+                composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
+                composable(Rutas.RECETAS) {
+                    RecetasScreen(
+                        cab, estado.hogarId,
+                        onAbrir = { id -> nav.navigate("${Rutas.RECETA}/$id") },
+                        onNueva = { nav.navigate("${Rutas.EDITAR_RECETA}/${Rutas.NUEVA}") },
+                    )
+                }
+                composable("${Rutas.RECETA}/{id}") { entrada ->
+                    val id = entrada.arguments?.getString("id").orEmpty()
+                    RecetaDetalleScreen(
+                        estado.hogarId, id,
+                        onVolver = { nav.popBackStack() },
+                        onEditar = { nav.navigate("${Rutas.EDITAR_RECETA}/$id") },
+                    )
+                }
+                composable(
+                    "${Rutas.EDITAR_RECETA}/{id}?enlace={enlace}",
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.StringType },
+                        navArgument("enlace") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    ),
+                ) { entrada ->
+                    val id = entrada.arguments?.getString("id")?.takeIf { it != Rutas.NUEVA }
+                    EditarRecetaScreen(
+                        hogarId = estado.hogarId,
+                        recetaId = id,
+                        enlaceInicial = entrada.arguments?.getString("enlace"),
+                        onVolver = { nav.popBackStack() },
+                        // Al guardar se va al detalle de la receta (sustituyendo al formulario).
+                        onGuardada = { guardada ->
+                            nav.popBackStack()
+                            if (id == null) nav.navigate("${Rutas.RECETA}/$guardada")
+                        },
+                        onBorrada = { nav.popBackStack(Rutas.RECETAS, inclusive = false) },
+                    )
+                }
+                composable(Rutas.AJUSTES) {
+                    AjustesScreen(
+                        estado = estado,
+                        onVolver = { nav.popBackStack() },
+                        onOtroHogar = { nav.navigate(Rutas.OTRO_HOGAR) },
+                        onCatalogo = { nav.navigate(Rutas.CATALOGO) },
+                        onActivarHogar = { id -> vm.activarHogar(id); nav.popBackStack(Rutas.INICIO, inclusive = false) },
+                        onCambiarMiNombre = vm::cambiarMiNombre,
+                        onSalirDelHogar = vm::salirDelHogar,
+                        onCerrarSesion = vm::salir,
+                        onBorrarCuenta = vm::borrarCuenta,
+                    )
+                }
+                composable(Rutas.OTRO_HOGAR) {
+                    SinHogarScreen(
+                        nombreUsuario = cab.nombreUsuario,
+                        otrosHogares = emptyList(),
+                        onCrear = vm::crearHogar,
+                        onUnirse = vm::unirse,
+                        onActivar = vm::activarHogar,
+                        onVolver = { nav.popBackStack(Rutas.INICIO, inclusive = false) },
+                    )
+                }
+            }
+        }
+        // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
+        if (PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible) {
+            BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p -> irAPestana(p.ruta) })
+        }
+    }
+
+    // Enlace compartido desde otra app → formulario de receta nueva con el enlace ya puesto.
+    val enlace by vm.enlaceCompartido.collectAsStateWithLifecycle()
+    LaunchedEffect(enlace) {
+        val e = enlace ?: return@LaunchedEffect
+        nav.navigate("${Rutas.EDITAR_RECETA}/${Rutas.NUEVA}?enlace=${Uri.encode(e)}")
+        vm.enlaceAtendido()
+    }
+}
