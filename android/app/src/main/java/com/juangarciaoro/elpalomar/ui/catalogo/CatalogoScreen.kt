@@ -307,8 +307,11 @@ private fun HojaSeccion(s: Seccion, vm: CatalogoViewModel, onCerrar: () -> Unit)
         val destino = vm.destinoAlBorrar(s)?.nombre ?: "otra sección"
         DialogoConfirmar(
             "Borrar sección",
-            if (n == 0) "Se borrará «${s.nombre}». No tiene productos."
-            else "Se borrará «${s.nombre}» y sus $n productos pasarán a «$destino».",
+            when (n) {
+                0 -> "Se borrará «${s.nombre}». No tiene productos."
+                1 -> "Se borrará «${s.nombre}» y su producto pasará a «$destino»."
+                else -> "Se borrará «${s.nombre}» y sus $n productos pasarán a «$destino»."
+            },
             "Borrar",
             onConfirmar = { vm.borrarSeccion(s); onCerrar() },
             onCancelar = { confirmarBorrar = false },

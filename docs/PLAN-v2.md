@@ -87,14 +87,12 @@ Notas:
 2. ✅ **Compra** (offline, catálogo con autocompletado, secciones con icono propio; probado en emulador también sin conexión). Pendiente para el punto 5: acceso a «De temporada» desde la cabecera y marca de temporada en el autocompletado.
 3. ✅ **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra; recetas ordenadas por uso en esa franja; «repite» si es la misma receta que el día anterior). Cada día es una tarjeta grande con comida y cena lado a lado y **foto grande** (se carga la foto de `fotos/`, con la miniatura mientras llega), como en la v1. Probado en emulador y aprobado por Juan. Pendiente: las notas de cada hueco se conservan pero aún no se muestran ni editan.
 4. ✅ **Recetas**: rejilla con foto, buscador (nombre o ingrediente) y filtro almuerzo/cena; detalle con ingredientes → compra; alta/edición/borrado con foto (cámara o galería), aviso al salir sin guardar; **compartir** un enlace desde TikTok, Instagram… abre «Nueva receta» con el enlace puesto (también con la app cerrada). Probado en emulador (4dd4de0 · fe4534d · 7af0d56 · 0e2bafe).
-5. Catálogo, categorías y productos de temporada.
+5. ✅ **Catálogo, secciones y temporada**: desde Compra, «De temporada» (por mes y tipo, con barra del año y «+» para apuntar a la compra; marca EN SU PUNTO / DE TEMPORADA en el autocompletado) y «Catálogo» (productos: buscar, renombrar —también en la lista—, cambiar de sección, borrar; secciones: reordenar, renombrar, icono, crear, borrar pasando sus productos a Varios). Probado en emulador (52232f2 · 75dfd90 · dd7c090).
 6. Inicio (menú de hoy y mañana).
 7. Ajustes (perfil, hogar, cerrar sesión).
 
-#### ▶ Siguiente paso: 5. Catálogo, secciones y productos de temporada
-- Gestión del catálogo: ver, renombrar, cambiar de sección y borrar productos.
-- Gestión de secciones: crear, renombrar, ordenar, icono propio.
-- Productos de temporada: pantalla «De temporada» con acceso desde la cabecera de Compra, y marca de temporada en el autocompletado.
+#### ▶ Siguiente paso: 6. Inicio
+- Menú de hoy y mañana (comida y cena, con foto grande como en el Menú) y acceso rápido a la compra pendiente.
 - Probar en emulador con `node scripts/pruebas/entrar.js` (ventana visible) y dejar los datos como estaban.
 
 ### Fase 4 · Publicación y limpieza
