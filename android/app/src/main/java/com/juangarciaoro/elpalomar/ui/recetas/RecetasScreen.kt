@@ -22,7 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -50,6 +53,8 @@ fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit
     val vm: RecetasViewModel = viewModel(key = "recetas-$hogarId", factory = RecetasViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     val fotos by vm.fotos.collectAsStateWithLifecycle()
+    // El texto vive aquí (no en el ViewModel): si el campo esperase al estado asíncrono se perderían letras.
+    var texto by rememberSaveable { mutableStateOf(e.busqueda) }
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).imePadding()) {
         Cabecera(
@@ -67,7 +72,7 @@ fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit
             },
         )
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-            CampoTexto(e.busqueda, vm::buscar, "Busca por nombre o ingrediente")
+            CampoTexto(texto, { texto = it; vm.buscar(it) }, "Busca por nombre o ingrediente")
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FiltroRecetas.entries.forEach { f -> Opcion(f.etiqueta, e.filtro == f, onClick = { vm.filtrar(f) }) }
