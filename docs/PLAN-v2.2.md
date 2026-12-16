@@ -58,7 +58,7 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 - Estilo: colores, esquinas rectas y separadores de la app; la tipografía será la del sistema (los widgets no admiten nuestras fuentes).
 - Los datos se leen de Firestore desde el widget (caché local primero), sin pasar por la UI.
 
-### 4. En la compra, para qué platos es cada cosa
+### 4. En la compra, para qué platos es cada cosa ✅ hecho
 Debajo de cada producto de la lista, una línea con los platos del menú que lo llevan y el día: *Cebolla* → «Lentejas (jue) · Arroz campero (sáb)».
 - Menú que se mira: **de hoy al final de la semana del menú** (lo que se va a cocinar con esa compra; respeta el inicio de semana del hogar).
 - Un plato repetido sale una vez con todos sus días: «Puchero (mié, jue, vie)».

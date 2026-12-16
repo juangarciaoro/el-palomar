@@ -1,5 +1,6 @@
 package com.juangarciaoro.elpalomar.data
 
+import com.juangarciaoro.elpalomar.data.modelo.PlatosCompra
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -75,8 +76,7 @@ class CompraRepository(
 
     /** ¿El ingrediente ya está pendiente en la lista? (por producto del catálogo o por nombre). */
     fun estaEnLista(ing: Ingrediente, items: List<ItemLista>): Boolean {
-        val clave = Normalizacion.clave(ing.nombre)
-        return items.any { !it.cogido && ((ing.productoId != null && it.productoId == ing.productoId) || Normalizacion.clave(it.nombre) == clave) }
+        return items.any { !it.cogido && PlatosCompra.casa(ing, it) }
     }
 
     /**

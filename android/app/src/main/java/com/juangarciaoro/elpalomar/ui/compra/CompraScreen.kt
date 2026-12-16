@@ -1,5 +1,7 @@
 package com.juangarciaoro.elpalomar.ui.compra
 
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
+import com.juangarciaoro.elpalomar.data.modelo.PlatoDeCompra
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -68,8 +70,11 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
-    val vm: CompraViewModel = viewModel(key = "compra-$hogarId", factory = CompraViewModel.factory(hogarId))
+fun CompraScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana, onTemporada: () -> Unit) {
+    val vm: CompraViewModel = viewModel(
+        key = "compra-$hogarId-${inicioSemana.dia}-${inicioSemana.franja}",
+        factory = CompraViewModel.factory(hogarId, inicioSemana),
+    )
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
 
@@ -99,6 +104,7 @@ fun CompraScreen(cab: DatosCabecera, hogarId: String, onTemporada: () -> Unit) {
                         items(g.items, key = { it.id }) { item ->
                             FilaItem(
                                 item = item,
+                                platos = e.platos[item.id].orEmpty(),
                                 onAlternar = { vm.alternarCogido(item) },
                                 onEditar = { editando = item },
                             )
@@ -190,7 +196,7 @@ internal fun CabeceraSeccion(seccion: Seccion, pendientes: Int) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FilaItem(item: ItemLista, onAlternar: () -> Unit, onEditar: () -> Unit) {
+private fun FilaItem(item: ItemLista, platos: List<PlatoDeCompra>, onAlternar: () -> Unit, onEditar: () -> Unit) {
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -204,18 +210,29 @@ private fun FilaItem(item: ItemLista, onAlternar: () -> Unit, onEditar: () -> Un
                     onLongClick = onEditar,
                 )
                 .padding(start = 16.dp, end = 8.dp)
-                .height(56.dp),
+                .heightIn(min = 56.dp),
         ) {
             Casilla(item.cogido)
             Spacer(Modifier.width(14.dp))
-            Text(
-                item.nombre,
-                style = PalomarType.Cuerpo.copy(textDecoration = if (item.cogido) TextDecoration.LineThrough else null),
-                color = if (item.cogido) PalomarColors.Apagado else PalomarColors.Tinta,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Text(
+                    item.nombre,
+                    style = PalomarType.Cuerpo.copy(textDecoration = if (item.cogido) TextDecoration.LineThrough else null),
+                    color = if (item.cogido) PalomarColors.Apagado else PalomarColors.Tinta,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                // Para qué platos del menú es: "Lentejas (jue) · Arroz campero (sáb)".
+                if (platos.isNotEmpty()) {
+                    Text(
+                        platos.joinToString(" · ") { it.etiqueta },
+                        style = PalomarType.Nota,
+                        color = if (item.cogido) PalomarColors.Apagado else PalomarColors.Secundario,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             // Las unidades abren la edición (cambiar cantidad, sección o quitar).
             Box(
                 contentAlignment = Alignment.Center,

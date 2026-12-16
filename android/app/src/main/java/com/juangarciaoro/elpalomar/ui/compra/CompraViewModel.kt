@@ -1,5 +1,13 @@
 package com.juangarciaoro.elpalomar.ui.compra
 
+import kotlinx.coroutines.flow.onStart
+import com.juangarciaoro.elpalomar.data.modelo.DiaMenu
+import com.juangarciaoro.elpalomar.data.MenuRepository
+import com.juangarciaoro.elpalomar.data.RecetasRepository
+import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
+import com.juangarciaoro.elpalomar.data.modelo.PlatoDeCompra
+import com.juangarciaoro.elpalomar.data.modelo.PlatosCompra
+import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -34,6 +42,8 @@ data class EstadoCompra(
     val items: List<ItemLista> = emptyList(),
     /** Productos de temporada por clave de nombre (y por id), para marcarlos en el autocompletado. */
     val temporada: Map<String, ProductoTemporada> = emptyMap(),
+    /** Para qué platos del menú (de hoy al final de la semana) es cada elemento de la lista, por id. */
+    val platos: Map<String, List<PlatoDeCompra>> = emptyMap(),
 ) {
     val pendientes: Int get() = items.count { !it.cogido }
     val cogidos: Int get() = items.count { it.cogido }
@@ -42,13 +52,32 @@ data class EstadoCompra(
 /** Sugerencia del autocompletado al escribir en "¿Qué falta?". */
 data class Sugerencia(val producto: Producto, val seccion: Seccion?, val enLista: ItemLista?, val temporada: EstadoTemporada? = null)
 
-class CompraViewModel(private val repo: CompraRepository, temporada: TemporadaRepository) : ViewModel() {
+class CompraViewModel(
+    private val repo: CompraRepository,
+    temporada: TemporadaRepository,
+    menu: MenuRepository,
+    recetas: RecetasRepository,
+    /** Inicio de semana del hogar: marca hasta qué día del menú se mira (va en la clave del ViewModel). */
+    inicioSemana: InicioSemana,
+) : ViewModel() {
+
+    private val hoy = LocalDate.now()
+    private val semana = SemanaMenu.de(hoy, inicioSemana)
+
+    /** Menú de hoy al final de la semana y recetas, para saber para qué platos es cada cosa. */
+    private val menuYRecetas = combine(menu.observarRango(hoy, semana.fin), recetas.observarRecetas()) { dias, rs ->
+        dias to rs.associateBy { it.id }
+    }
+        // La lista no espera al menú ni a las recetas: los platos aparecen en cuanto llegan.
+        .onStart { emit(emptyList<DiaMenu>() to emptyMap()) }
+        .catch { emit(emptyList<DiaMenu>() to emptyMap()) }
 
     val estado: StateFlow<EstadoCompra> = combine(
-        repo.observarSecciones(), repo.observarCatalogo(), repo.observarLista(), temporada.observar(),
-    ) { secciones, catalogo, items, deTemporada ->
+        repo.observarSecciones(), repo.observarCatalogo(), repo.observarLista(), temporada.observar(), menuYRecetas,
+    ) { secciones, catalogo, items, deTemporada, (dias, rs) ->
         val porClave = deTemporada.associateBy { Normalizacion.clave(it.nombre) } + deTemporada.associateBy { it.id }
-        EstadoCompra(false, agrupar(secciones, items), secciones, catalogo, items, porClave)
+        val platos = PlatosCompra.calcular(items, dias, rs, semana, hoy)
+        EstadoCompra(false, agrupar(secciones, items), secciones, catalogo, items, porClave, platos)
     }
         .catch { emit(EstadoCompra(cargando = false)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCompra())
@@ -109,10 +138,11 @@ class CompraViewModel(private val repo: CompraRepository, temporada: TemporadaRe
     private fun ordenar(items: List<ItemLista>) = items.filter { !it.cogido } + items.filter { it.cogido }
 
     companion object {
-        fun factory(hogarId: String) = viewModelFactory {
+        fun factory(hogarId: String, inicioSemana: InicioSemana) = viewModelFactory {
             initializer {
                 val c = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp).container
-                CompraViewModel(c.datosDe(hogarId).compra, c.temporada)
+                val d = c.datosDe(hogarId)
+                CompraViewModel(d.compra, c.temporada, d.menu, d.recetas, inicioSemana)
             }
         }
     }

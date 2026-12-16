@@ -88,7 +88,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 }
                 composable(Rutas.COMPRA) {
                     CompraScreen(
-                        cab, estado.hogarId,
+                        cab, estado.hogarId, estado.perfil.inicioSemana,
                         onTemporada = { nav.navigate(Rutas.TEMPORADA) },
                     )
                 }
