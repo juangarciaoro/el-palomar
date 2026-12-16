@@ -41,7 +41,11 @@ import com.juangarciaoro.elpalomar.data.modelo.Momento
 import com.juangarciaoro.elpalomar.data.modelo.Receta
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
 import com.juangarciaoro.elpalomar.ui.components.CampoTexto
+import com.juangarciaoro.elpalomar.ui.components.Iconos
 import com.juangarciaoro.elpalomar.ui.components.Opcion
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.juangarciaoro.elpalomar.ui.components.SinFoto
 import com.juangarciaoro.elpalomar.ui.components.decodificarBase64
 import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
@@ -49,7 +53,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 @Composable
-fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit) {
+fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit, onNueva: () -> Unit) {
     val vm: RecetasViewModel = viewModel(key = "recetas-$hogarId", factory = RecetasViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     val fotos by vm.fotos.collectAsStateWithLifecycle()
@@ -74,8 +78,16 @@ fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
             CampoTexto(texto, { texto = it; vm.buscar(it) }, "Busca por nombre o ingrediente")
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FiltroRecetas.entries.forEach { f -> Opcion(f.etiqueta, e.filtro == f, onClick = { vm.filtrar(f) }) }
+                Spacer(Modifier.weight(1f))
+                // Nueva receta
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(48.dp).background(PalomarColors.Cobalto)
+                        .semantics { contentDescription = "Nueva receta" }
+                        .clickable(role = Role.Button, onClick = onNueva),
+                ) { Iconos.Mas(PalomarColors.Cal) }
             }
         }
 

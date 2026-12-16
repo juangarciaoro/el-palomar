@@ -48,7 +48,7 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 
 /** Detalle de una receta: foto grande, enlace e ingredientes (con "añadir a la compra"). */
 @Composable
-fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit) {
+fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit, onEditar: () -> Unit) {
     val vm: RecetasViewModel = viewModel(key = "receta-$hogarId", factory = RecetasViewModel.factory(hogarId))
     val e by vm.estado.collectAsStateWithLifecycle()
     val compra by vm.compraActual.collectAsStateWithLifecycle()
@@ -56,7 +56,8 @@ fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit)
     val receta = e.todas.firstOrNull { it.id == recetaId }
     val abrirEnlace = LocalUriHandler.current
 
-    LaunchedEffect(receta?.id) { receta?.let(vm::pedirFoto) }
+    // Si cambia la miniatura (se ha puesto una foto nueva al editar), se vuelve a cargar la foto grande.
+    LaunchedEffect(receta?.id, receta?.miniatura) { receta?.let(vm::recargarFoto) }
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.1f)) {
@@ -113,6 +114,8 @@ fun RecetaDetalleScreen(hogarId: String, recetaId: String, onVolver: () -> Unit)
                 if (faltan > 0) BotonPrincipal("Añadir $faltan a la compra", onClick = { vm.anadirALaCompra(receta.ingredientes) }, modifier = Modifier.fillMaxWidth())
                 else Text("Todo está ya en la compra.", style = PalomarType.Nota, color = PalomarColors.Secundario)
             }
+            Spacer(Modifier.height(24.dp))
+            BotonSecundario("Editar receta", onClick = onEditar, modifier = Modifier.fillMaxWidth())
         }
     }
 }

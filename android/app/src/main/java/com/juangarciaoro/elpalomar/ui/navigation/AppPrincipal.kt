@@ -24,6 +24,9 @@ import com.juangarciaoro.elpalomar.ui.components.Pestana
 import com.juangarciaoro.elpalomar.ui.hogar.SinHogarScreen
 import com.juangarciaoro.elpalomar.ui.inicio.InicioScreen
 import com.juangarciaoro.elpalomar.ui.menu.MenuScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.juangarciaoro.elpalomar.ui.recetas.EditarRecetaScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetaDetalleScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetasScreen
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
@@ -34,6 +37,8 @@ object Rutas {
     const val MENU = "menu"
     const val RECETAS = "recetas"
     const val RECETA = "receta" // detalle: receta/{id}
+    const val EDITAR_RECETA = "editar-receta" // editar-receta/{id | nueva}?enlace=…
+    const val NUEVA = "nueva"
     const val AJUSTES = "ajustes"
     const val OTRO_HOGAR = "otro-hogar"
 }
@@ -60,9 +65,41 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
                 composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId) }
                 composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
-                composable(Rutas.RECETAS) { RecetasScreen(cab, estado.hogarId, onAbrir = { id -> nav.navigate("${Rutas.RECETA}/$id") }) }
+                composable(Rutas.RECETAS) {
+                    RecetasScreen(
+                        cab, estado.hogarId,
+                        onAbrir = { id -> nav.navigate("${Rutas.RECETA}/$id") },
+                        onNueva = { nav.navigate("${Rutas.EDITAR_RECETA}/${Rutas.NUEVA}") },
+                    )
+                }
                 composable("${Rutas.RECETA}/{id}") { entrada ->
-                    RecetaDetalleScreen(estado.hogarId, entrada.arguments?.getString("id").orEmpty(), onVolver = { nav.popBackStack() })
+                    val id = entrada.arguments?.getString("id").orEmpty()
+                    RecetaDetalleScreen(
+                        estado.hogarId, id,
+                        onVolver = { nav.popBackStack() },
+                        onEditar = { nav.navigate("${Rutas.EDITAR_RECETA}/$id") },
+                    )
+                }
+                composable(
+                    "${Rutas.EDITAR_RECETA}/{id}?enlace={enlace}",
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.StringType },
+                        navArgument("enlace") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    ),
+                ) { entrada ->
+                    val id = entrada.arguments?.getString("id")?.takeIf { it != Rutas.NUEVA }
+                    EditarRecetaScreen(
+                        hogarId = estado.hogarId,
+                        recetaId = id,
+                        enlaceInicial = entrada.arguments?.getString("enlace"),
+                        onVolver = { nav.popBackStack() },
+                        // Al guardar se va al detalle de la receta (sustituyendo al formulario).
+                        onGuardada = { guardada ->
+                            nav.popBackStack()
+                            if (id == null) nav.navigate("${Rutas.RECETA}/$guardada")
+                        },
+                        onBorrada = { nav.popBackStack(Rutas.RECETAS, inclusive = false) },
+                    )
                 }
                 composable(Rutas.AJUSTES) {
                     AjustesScreen(

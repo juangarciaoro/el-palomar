@@ -1,0 +1,152 @@
+package com.juangarciaoro.elpalomar.ui.recetas
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.juangarciaoro.elpalomar.PalomarApp
+import com.juangarciaoro.elpalomar.data.CompraRepository
+import com.juangarciaoro.elpalomar.data.RecetasRepository
+import com.juangarciaoro.elpalomar.data.modelo.Ingrediente
+import com.juangarciaoro.elpalomar.data.modelo.Momento
+import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
+import com.juangarciaoro.elpalomar.data.modelo.Producto
+import com.juangarciaoro.elpalomar.data.modelo.Receta
+import com.juangarciaoro.elpalomar.ui.components.CacheFotos
+import com.juangarciaoro.elpalomar.ui.components.decodificarBase64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Formulario de alta / edición de una receta.
+ * Los campos son estado de Compose (síncrono): así no se pierden letras al escribir rápido.
+ *
+ * @param recetaId null para una receta nueva.
+ * @param enlaceInicial enlace recibido al compartir desde otra app (TikTok, Instagram…).
+ */
+class EditarRecetaViewModel(
+    private val app: Application,
+    private val recetas: RecetasRepository,
+    compra: CompraRepository,
+    val recetaId: String?,
+    enlaceInicial: String?,
+) : ViewModel() {
+
+    var nombre by mutableStateOf("")
+    var momento by mutableStateOf(Momento.AMBOS)
+    var enlace by mutableStateOf(enlaceInicial.orEmpty())
+    var ingredientes by mutableStateOf<List<Ingrediente>>(emptyList())
+        private set
+
+    /** Foto elegida en este formulario (aún sin guardar). */
+    var fotoNueva by mutableStateOf<FotoPreparada?>(null)
+        private set
+    var fotoNuevaImagen by mutableStateOf<ImageBitmap?>(null)
+        private set
+    var procesandoFoto by mutableStateOf(false)
+        private set
+    var cargando by mutableStateOf(recetaId != null)
+        private set
+    var error by mutableStateOf<String?>(null)
+
+    /** Receta original (al editar), para mostrar su foto actual. */
+    var original by mutableStateOf<Receta?>(null)
+        private set
+
+    private val cacheFotos = CacheFotos(viewModelScope, recetas)
+    val fotos: StateFlow<Map<String, ImageBitmap>> = cacheFotos.fotos
+
+    val catalogo: StateFlow<List<Producto>> = compra.observarCatalogo()
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    init {
+        if (recetaId != null) viewModelScope.launch {
+            val r = runCatching { recetas.observarRecetas().first().firstOrNull { it.id == recetaId } }.getOrNull()
+            if (r != null) {
+                original = r
+                nombre = r.nombre
+                momento = r.momento
+                enlace = r.enlace
+                ingredientes = r.ingredientes
+                if (r.tieneFoto) cacheFotos.pedir(r.id)
+            }
+            cargando = false
+        }
+    }
+
+    // ─── foto ───
+
+    fun elegirFoto(uri: Uri) {
+        procesandoFoto = true
+        viewModelScope.launch {
+            val preparada = withContext(Dispatchers.Default) { Fotos.preparar(app, uri) }
+            if (preparada == null) error = "No se pudo leer la foto."
+            else {
+                fotoNueva = preparada
+                fotoNuevaImagen = withContext(Dispatchers.Default) { decodificarBase64(preparada.foto) }
+            }
+            procesandoFoto = false
+        }
+    }
+
+    // ─── ingredientes ───
+
+    /** Productos del catálogo que encajan con lo escrito (para autocompletar). */
+    fun sugerencias(texto: String): List<Producto> {
+        val q = Normalizacion.normalizar(texto)
+        if (q.isEmpty()) return emptyList()
+        return catalogo.value.filter { it.nombreNorm.contains(q) }
+            .sortedWith(compareBy({ !it.nombreNorm.startsWith(q) }, { it.nombreNorm.length }))
+            .take(5)
+    }
+
+    fun anadirIngrediente(nombreIngrediente: String, cantidad: String) {
+        val limpio = Normalizacion.capitalizar(Normalizacion.limpiar(nombreIngrediente))
+        if (limpio.isEmpty()) return
+        val clave = Normalizacion.clave(limpio)
+        val producto = catalogo.value.firstOrNull { Normalizacion.clave(it.nombre) == clave }
+        ingredientes = ingredientes + Ingrediente(producto?.nombre ?: limpio, cantidad.trim(), producto?.id)
+    }
+
+    fun quitarIngrediente(indice: Int) {
+        ingredientes = ingredientes.filterIndexed { i, _ -> i != indice }
+    }
+
+    // ─── guardar / borrar ───
+
+    /** Guarda y devuelve el id de la receta, o null si falta algo. */
+    fun guardar(): String? {
+        if (nombre.isBlank()) { error = "Ponle un nombre a la receta."; return null }
+        val receta = (original ?: Receta("", "", "", Momento.AMBOS, emptyList(), null, false, null, null))
+            .copy(nombre = nombre, momento = momento, enlace = enlace, ingredientes = ingredientes)
+        val id = recetas.guardar(receta)
+        fotoNueva?.let { recetas.guardarFoto(id, it.foto, it.miniatura) }
+        return id
+    }
+
+    fun borrar() { recetaId?.let(recetas::borrar) }
+
+    companion object {
+        fun factory(hogarId: String, recetaId: String?, enlaceInicial: String?) = viewModelFactory {
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PalomarApp
+                val d = app.container.datosDe(hogarId)
+                EditarRecetaViewModel(app, d.recetas, d.compra, recetaId, enlaceInicial)
+            }
+        }
+    }
+}

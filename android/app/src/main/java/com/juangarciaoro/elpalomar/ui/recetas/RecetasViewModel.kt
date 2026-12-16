@@ -66,6 +66,12 @@ class RecetasViewModel(
     fun filtrar(f: FiltroRecetas) { filtro.value = f }
     fun pedirFoto(receta: Receta) { if (receta.tieneFoto) cacheFotos.pedir(receta.id) }
 
+    /** Descarta la foto en memoria y la vuelve a pedir (tras cambiarla). */
+    fun recargarFoto(receta: Receta) {
+        cacheFotos.olvidar(receta.id)
+        pedirFoto(receta)
+    }
+
     fun enLaCompra(ing: Ingrediente): Boolean = compra.estaEnLista(ing, compraActual.value.items)
 
     fun anadirALaCompra(ingredientes: List<Ingrediente>) {
