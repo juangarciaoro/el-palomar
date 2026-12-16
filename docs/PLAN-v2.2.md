@@ -81,8 +81,9 @@ Pulsación larga sobre un plato (o «Mover a otro hueco» en su hoja) → el pla
 ## Calidad de vida (elegidas por Juan el 16 dic 2026)
 Descartadas de la misma propuesta: varios productos de una vez, pasar la lista por WhatsApp y vibrar al marcar.
 
-### 7. Deshacer
+### 7. Deshacer ✅ hecho
 Tras quitar un producto, quitar lo cogido, vaciar o cambiar un hueco del menú o mover un plato, aparece abajo durante unos segundos un aviso con «Deshacer». Marcar como cogido no lo necesita: el producto se queda tachado y se desmarca con otro toque.
+- Con el deshacer, «Quitar lo cogido» ya no pide confirmación. Componente `ui/components/Deshacer.kt` (solo se guarda la última acción; el aviso dura 5 s).
 
 ### 8. Aviso «sin conexión»
 Franja discreta mientras el móvil no tiene red: «Sin conexión: los cambios se guardan y se enviarán al volver la red». La app ya funciona sin red; esto solo lo hace visible.

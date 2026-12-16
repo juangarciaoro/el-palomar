@@ -1,6 +1,7 @@
 package com.juangarciaoro.elpalomar.data
 
 import com.juangarciaoro.elpalomar.data.modelo.PlatosCompra
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -97,6 +98,27 @@ class CompraRepository(
         lista.document(id).update("unidades", unidades.coerceIn(1, 99)).sinEsperar("unidades $id")
 
     fun quitar(id: String) = lista.document(id).delete().sinEsperar("quitar $id")
+
+    /** Vuelve a poner en la lista elementos quitados (para «Deshacer»), con su mismo id y datos. */
+    fun restaurar(items: List<ItemLista>) {
+        if (items.isEmpty()) return
+        val batch = lista.firestore.batch()
+        items.forEach { i ->
+            batch.set(
+                lista.document(i.id),
+                mapOf(
+                    "nombre" to i.nombre,
+                    "productoId" to i.productoId,
+                    "seccionId" to i.seccionId,
+                    "unidades" to i.unidades,
+                    "cogido" to i.cogido,
+                    "anadidoPor" to i.anadidoPor,
+                    "creado" to (i.creado?.let { Timestamp(it.epochSecond, it.nano) } ?: FieldValue.serverTimestamp()),
+                ),
+            )
+        }
+        batch.commit().sinEsperar("restaurar ${items.size}")
+    }
 
     /** Borra de la lista todo lo ya cogido (al volver del súper). */
     fun limpiarCogidos(items: List<ItemLista>) {

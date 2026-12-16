@@ -53,6 +53,7 @@ import com.juangarciaoro.elpalomar.data.modelo.Receta
 import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
+import com.juangarciaoro.elpalomar.ui.components.AvisoDeshacer
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
 import com.juangarciaoro.elpalomar.ui.components.Iconos
 import com.juangarciaoro.elpalomar.ui.components.SinFoto
@@ -130,6 +131,7 @@ fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) 
                 )
             }
         }
+        AvisoDeshacer(vm.deshacer)
         moviendo?.let { m ->
             BarraMoviendo(textoHueco(m.hueco, m.hueco.recetaId?.let { e.recetas[it] }), onCancelar = { moviendo = null })
         }

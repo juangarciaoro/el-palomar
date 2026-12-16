@@ -9,6 +9,7 @@ import com.juangarciaoro.elpalomar.data.modelo.PlatoDeCompra
 import com.juangarciaoro.elpalomar.data.modelo.PlatosCompra
 import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import androidx.lifecycle.ViewModel
+import com.juangarciaoro.elpalomar.ui.components.Deshacer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -117,8 +118,21 @@ class CompraViewModel(
 
     fun alternarCogido(item: ItemLista) = repo.marcarCogido(item.id, !item.cogido)
     fun cambiarUnidades(item: ItemLista, unidades: Int) = repo.cambiarUnidades(item.id, unidades)
-    fun quitar(item: ItemLista) = repo.quitar(item.id)
-    fun quitarCogidos() = repo.limpiarCogidos(estado.value.items)
+    /** Última acción deshacible (quitar un producto o lo cogido). */
+    val deshacer = Deshacer()
+
+    fun quitar(item: ItemLista) {
+        repo.quitar(item.id)
+        deshacer.ofrecer("Quitado «${item.nombre}»") { repo.restaurar(listOf(item)) }
+    }
+
+    fun quitarCogidos() {
+        val cogidos = estado.value.items.filter { it.cogido }
+        if (cogidos.isEmpty()) return
+        repo.limpiarCogidos(cogidos)
+        val texto = if (cogidos.size == 1) "Quitado «${cogidos[0].nombre}»" else "Quitados ${cogidos.size} productos cogidos"
+        deshacer.ofrecer(texto) { repo.restaurar(cogidos) }
+    }
     fun cambiarSeccion(item: ItemLista, seccionId: String) =
         repo.cambiarSeccion(item, seccionId, estado.value.catalogo, estado.value.items)
 

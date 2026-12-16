@@ -5,6 +5,8 @@ import com.juangarciaoro.elpalomar.data.modelo.ProductoTemporada
 import com.juangarciaoro.elpalomar.data.modelo.RecetaSugerida
 import com.juangarciaoro.elpalomar.data.modelo.Sugerencias
 import androidx.lifecycle.ViewModel
+import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
+import com.juangarciaoro.elpalomar.ui.components.Deshacer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -128,10 +130,18 @@ class MenuViewModel(
 
     // ─── huecos ───
 
+    /** Última acción deshacible (vaciar o cambiar un hueco, mover un plato). */
+    val deshacer = Deshacer()
+
     fun guardar(fecha: LocalDate, franja: Franja, hueco: Hueco?) {
         val dia = estado.value.dias.firstOrNull { it.fecha == fecha }
         val antes = if (franja == Franja.COMIDA) dia?.comida else dia?.cena
         menu.guardarHueco(fecha, franja, hueco)
+        // Si había algo y se ha quitado o sustituido, se puede deshacer.
+        if (antes != null && antes != hueco) {
+            val que = "la ${franja.etiqueta.lowercase()} del ${nombreDia(fecha)}"
+            deshacer.ofrecer(if (hueco == null) "Vaciada $que" else "Cambiada $que") { menu.guardarHueco(fecha, franja, antes) }
+        }
         // Cuenta el uso para que las recetas habituales salgan primero.
         if (hueco?.tipo == TipoHueco.RECETA && hueco.recetaId != null && hueco.recetaId != antes?.recetaId) {
             recetas.contarUso(hueco.recetaId, franja)
@@ -147,7 +157,16 @@ class MenuViewModel(
         val dia = estado.value.dias.firstOrNull { it.fecha == destino.fecha }
         val enDestino = if (destino.franja == Franja.COMIDA) dia?.comida else dia?.cena
         menu.mover(origen.fecha, origen.franja, enDestino, destino.fecha, destino.franja, hueco)
+        val plato = hueco.texto.ifBlank { "el plato" }
+        val texto = (if (enDestino != null) "Intercambiado «$plato» con " else "Movido «$plato» a ") +
+            "la ${destino.franja.etiqueta.lowercase()} del ${nombreDia(destino.fecha)}"
+        // Deshacer = cada plato a su sitio de antes.
+        deshacer.ofrecer(texto) { menu.mover(origen.fecha, origen.franja, hueco, destino.fecha, destino.franja, enDestino) }
     }
+
+    /** «miércoles 16». */
+    private fun nombreDia(fecha: LocalDate) =
+        "${fecha.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, DatosCabecera.ES)} ${fecha.dayOfMonth}"
 
     /** La misma franja del día anterior (para marcar "repite", p. ej. el puchero varias noches). */
     fun diaAnteriorMismaFranja(fecha: LocalDate, franja: Franja): Hueco? {

@@ -61,9 +61,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juangarciaoro.elpalomar.data.modelo.ItemLista
 import com.juangarciaoro.elpalomar.data.modelo.Seccion
+import com.juangarciaoro.elpalomar.ui.components.AvisoDeshacer
 import com.juangarciaoro.elpalomar.ui.components.BotonSecundario
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
-import com.juangarciaoro.elpalomar.ui.components.DialogoConfirmar
 import com.juangarciaoro.elpalomar.ui.components.EtiquetaPrecio
 import com.juangarciaoro.elpalomar.ui.components.Iconos
 import com.juangarciaoro.elpalomar.ui.components.Opcion
@@ -95,7 +95,6 @@ fun CompraScreen(
         vista.keepScreenOn = true
         onDispose { vista.keepScreenOn = false }
     }
-    var confirmarLimpiar by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).imePadding()) {
         Cabecera(
@@ -125,7 +124,7 @@ fun CompraScreen(
                         item(key = "limpiar") {
                             BotonSecundario(
                                 "Quitar lo cogido (${e.cogidos})",
-                                onClick = { confirmarLimpiar = true },
+                                onClick = vm::quitarCogidos, // sin confirmar: se puede deshacer
                                 color = PalomarColors.Almagra,
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                             )
@@ -135,6 +134,7 @@ fun CompraScreen(
             }
         }
 
+        AvisoDeshacer(vm.deshacer)
         BarraAnadir(vm, e.secciones, enfocarAnadir, onEnfocado)
     }
 
@@ -143,12 +143,6 @@ fun CompraScreen(
         val actual = e.items.firstOrNull { it.id == original.id }
         if (actual == null) LaunchedEffect(original.id) { editando = null }
         else HojaEditar(actual, e.secciones, vm, onCerrar = { editando = null })
-    }
-    if (confirmarLimpiar) {
-        DialogoConfirmar(
-            "Quitar lo cogido", "Se quitarán de la lista los ${e.cogidos} productos ya cogidos.", "Quitar",
-            onConfirmar = vm::quitarCogidos, onCancelar = { confirmarLimpiar = false },
-        )
     }
 }
 
