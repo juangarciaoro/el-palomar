@@ -94,7 +94,7 @@ Notas:
 #### ▶ Siguiente paso: 4. Recetas
 - ✅ (4dd4de0) Pantalla `ui/recetas/`: rejilla de 2 columnas con foto grande (como el Menú), buscador por nombre o ingrediente, filtro por momento (almuerzo / cena / ambos).
 - ✅ Detalle de receta: foto grande (`fotos/{id}`), ingredientes con cantidad, enlace, botón «añadir ingredientes a la compra» (reutilizar `MenuViewModel.anadirALaCompra`, conviene moverlo a un caso de uso común).
-- Alta / edición: nombre, momento, enlace, ingredientes (autocompletado del catálogo), foto desde cámara o galería → redimensionar a ~800 px (foto) y ~200 px (miniatura) en JPEG base64 → `RecetasRepository.guardarFoto`.
+- ✅ (fe4534d, 7af0d56; probado en emulador) Alta / edición / borrado, con aviso al salir con cambios sin guardar: nombre, momento, enlace, ingredientes (autocompletado del catálogo), foto desde cámara o galería → redimensionar a ~800 px (foto) y ~200 px (miniatura) en JPEG base64 → `RecetasRepository.guardarFoto`.
 - Compartir desde otras apps (TikTok, Instagram…): intent-filter `ACTION_SEND` text/plain en el manifiesto → abre el alta con el enlace relleno.
 - Probar en emulador con `node scripts/pruebas/entrar.js` (ventana visible) y dejar los datos como estaban.
 
