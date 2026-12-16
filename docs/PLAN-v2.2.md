@@ -85,8 +85,9 @@ Descartadas de la misma propuesta: varios productos de una vez, pasar la lista p
 Tras quitar un producto, quitar lo cogido, vaciar o cambiar un hueco del menú o mover un plato, aparece abajo durante unos segundos un aviso con «Deshacer». Marcar como cogido no lo necesita: el producto se queda tachado y se desmarca con otro toque.
 - Con el deshacer, «Quitar lo cogido» ya no pide confirmación. Componente `ui/components/Deshacer.kt` (solo se guarda la última acción; el aviso dura 5 s).
 
-### 8. Aviso «sin conexión»
-Franja discreta mientras el móvil no tiene red: «Sin conexión: los cambios se guardan y se enviarán al volver la red». La app ya funciona sin red; esto solo lo hace visible.
+### 8. Aviso «sin conexión» ✅ hecho
+Franja discreta mientras el móvil no tiene red: «Sin conexión · se enviará todo al volver la red». La app ya funciona sin red; esto solo lo hace visible.
+- `data/Conexion.kt` (aviso tras 2 s sin red, para no parpadear al cambiar de wifi a datos) y `ui/components/AvisoSinConexion.kt`, encima de la barra de pestañas. Permiso `ACCESS_NETWORK_STATE`.
 
 ### 9. «Lo de siempre» en la compra
 Con la caja «¿Qué falta?» vacía, accesos rápidos a los productos que más añadís y que no están ya pendientes; un toque los añade. Cada producto del catálogo cuenta sus veces (`usos`, sin cambiar las reglas).

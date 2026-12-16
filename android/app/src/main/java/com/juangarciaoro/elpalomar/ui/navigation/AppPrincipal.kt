@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.platform.LocalContext
+import com.juangarciaoro.elpalomar.data.estadoConexion
+import com.juangarciaoro.elpalomar.ui.components.AvisoSinConexion
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +86,9 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
     // Desde el «+» del widget de la compra: la caja «¿Qué falta?» se abre con el teclado.
     var enfocarAnadir by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    val hayRed by remember { estadoConexion(context.applicationContext) }
+        .collectAsStateWithLifecycle(initialValue = true)
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal)) {
         Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = Rutas.INICIO) {
@@ -166,7 +174,14 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
             }
         }
         // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
-        if (PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible) {
+        val conBarra = PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible
+        // Sin red, una franja encima de la barra (o del borde inferior si no hay barra).
+        if (!hayRed) {
+            AvisoSinConexion(
+                if (conBarra) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars),
+            )
+        }
+        if (conBarra) {
             BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p -> irAPestana(p.ruta) })
         }
     }
