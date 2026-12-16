@@ -48,6 +48,26 @@ class MenuRepository(
         ).sinEsperar("menú $fecha ${franja.clave}")
     }
 
+    /**
+     * Pone `enOrigen` en el hueco de origen y `enDestino` en el de destino, de una vez (batch).
+     * Sirve para mover un plato (el origen queda vacío) o intercambiar dos.
+     */
+    fun mover(origen: LocalDate, franjaOrigen: Franja, enOrigen: Hueco?, destino: LocalDate, franjaDestino: Franja, enDestino: Hueco?) {
+        val meta = mapOf("actualizadoPor" to uidActual(), "actualizado" to FieldValue.serverTimestamp())
+        val batch = menu.firestore.batch()
+        if (origen == destino) {
+            batch.set(
+                menu.document(origen.toString()),
+                mapOf(franjaOrigen.clave to enOrigen?.let { aMapa(it) }, franjaDestino.clave to enDestino?.let { aMapa(it) }) + meta,
+                SetOptions.merge(),
+            )
+        } else {
+            batch.set(menu.document(origen.toString()), mapOf(franjaOrigen.clave to enOrigen?.let { aMapa(it) }) + meta, SetOptions.merge())
+            batch.set(menu.document(destino.toString()), mapOf(franjaDestino.clave to enDestino?.let { aMapa(it) }) + meta, SetOptions.merge())
+        }
+        batch.commit().sinEsperar("mover $origen ${franjaOrigen.clave} → $destino ${franjaDestino.clave}")
+    }
+
     private fun aMapa(h: Hueco) = mapOf(
         "tipo" to h.tipo.clave,
         "recetaId" to h.recetaId,

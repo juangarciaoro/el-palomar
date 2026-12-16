@@ -66,3 +66,14 @@ Debajo de cada producto de la lista, una línea con los platos del menú que lo 
 - Solo huecos con receta (no texto libre, fuera de casa ni sobras).
 - Casar ingrediente y producto de la lista: primero por `productoId` y, si no, por nombre normalizado (la misma regla que `CompraRepository.estaEnLista`).
 - Lógica pura en `data/modelo` con pruebas JUnit; la Compra observa además el menú y las recetas.
+
+### 5. Encuadrar la foto de una receta ✅ hecho
+Al elegir foto (galería o cámara) se abre una pantalla para encuadrarla, como la foto de perfil de WhatsApp: marco cuadrado, la foto se mueve con el dedo y se acerca pellizcando (hasta ×5), y nunca deja huecos en el marco. Se guarda solo lo encuadrado.
+- Sin librerías: `ui/recetas/EncuadreFoto.kt` (cálculos puros en `Encuadre`, con pruebas en `EncuadreTest`).
+- Cuadrado porque las fotos se ven en proporciones entre 1:1 y 1,3:1; en las más apaisadas se recorta un poco arriba y abajo.
+- Solo al poner una foto nueva; para reencuadrar una ya guardada, se vuelve a elegir.
+
+### 6. Mover platos en el menú ✅ hecho
+Pulsación larga sobre un plato (o «Mover a otro hueco» en su hoja) → el plato se marca en albero y abajo aparece «Moviendo «…» · toca dónde ponerlo». Al tocar otro hueco: si está vacío se mueve; si tiene plato, se intercambian. Se puede cambiar de semana mientras tanto. «Cancelar» o atrás lo anulan.
+- Se eligió este «modo mover» en vez de arrastrar: arrastrar por una lista larga con desplazamiento automático es frágil y difícil con el pulgar.
+- Se guarda en un único batch (`MenuRepository.mover`). Mover no cuenta como un uso nuevo de la receta.

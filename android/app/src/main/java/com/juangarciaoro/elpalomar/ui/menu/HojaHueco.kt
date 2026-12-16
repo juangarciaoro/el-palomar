@@ -67,6 +67,7 @@ fun HojaHueco(
     vm: MenuViewModel,
     compraVersion: Int, // fuerza a recomponer cuando cambia la compra ("ya en la compra")
     onCerrar: () -> Unit,
+    onMover: () -> Unit,
 ) {
     var texto by remember(edicion) { mutableStateOf("") }
     val historial by vm.historial.collectAsStateWithLifecycle()
@@ -135,6 +136,7 @@ fun HojaHueco(
                     // Se guarda también la receta de origen, para mostrar su foto.
                     Opcion("Sobras: $de", hueco?.tipo == TipoHueco.SOBRAS, onClick = { guardar(Hueco(TipoHueco.SOBRAS, recetaId = anterior.recetaId, texto = de)) })
                 }
+                if (hueco != null) Opcion("Mover a otro hueco", false, onClick = onMover)
                 if (hueco != null) Opcion("Vaciar", false, onClick = { guardar(null) })
             }
             Spacer(Modifier.height(12.dp))

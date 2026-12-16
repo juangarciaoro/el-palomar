@@ -138,6 +138,17 @@ class MenuViewModel(
         }
     }
 
+    /**
+     * Mueve el plato `hueco` (que estaba en `origen`) a `destino`. Si en el destino había otro plato,
+     * se intercambian. El destino tiene que estar en la semana que se ve; el origen puede ser de otra.
+     */
+    fun mover(origen: Edicion, hueco: Hueco, destino: Edicion) {
+        if (origen == destino) return
+        val dia = estado.value.dias.firstOrNull { it.fecha == destino.fecha }
+        val enDestino = if (destino.franja == Franja.COMIDA) dia?.comida else dia?.cena
+        menu.mover(origen.fecha, origen.franja, enDestino, destino.fecha, destino.franja, hueco)
+    }
+
     /** La misma franja del día anterior (para marcar "repite", p. ej. el puchero varias noches). */
     fun diaAnteriorMismaFranja(fecha: LocalDate, franja: Franja): Hueco? {
         val dia = estado.value.dias.firstOrNull { it.fecha == fecha.minusDays(1) } ?: return null

@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +73,9 @@ fun etiquetaSemana(s: SemanaMenu): String =
 /** Hueco que se está editando en la hoja inferior. */
 data class Edicion(val fecha: LocalDate, val franja: Franja)
 
+/** Plato que se está moviendo a otro hueco (se toca el destino para soltarlo). */
+data class Moviendo(val origen: Edicion, val hueco: Hueco)
+
 @Composable
 fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) {
     val vm: MenuViewModel = viewModel(
@@ -81,6 +86,9 @@ fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) 
     val compra by vm.compraActual.collectAsStateWithLifecycle()
     val fotos by vm.fotos.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<Edicion?>(null) }
+    var moviendo by remember { mutableStateOf<Moviendo?>(null) }
+    // «Atrás» mientras se mueve un plato: se cancela el movimiento.
+    BackHandler(enabled = moviendo != null) { moviendo = null }
     val hoy = LocalDate.now()
     val lista = rememberLazyListState()
 
@@ -103,12 +111,30 @@ fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) 
                 )
             },
         )
-        LazyColumn(state = lista, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(state = lista, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(e.dias, key = { it.fecha.toString() }) { dia ->
-                TarjetaDia(dia, e.semana, hoy, e.recetas, fotos, vm, onEditar = { editando = Edicion(dia.fecha, it) })
+                TarjetaDia(
+                    dia, e.semana, hoy, e.recetas, fotos, vm,
+                    moviendo = moviendo?.origen,
+                    onTocar = { franja ->
+                        val aqui = Edicion(dia.fecha, franja)
+                        val m = moviendo
+                        if (m == null) editando = aqui
+                        else {
+                            // Soltar: mover (o intercambiar si el destino tenía plato). Tocar el mismo, cancela.
+                            vm.mover(m.origen, m.hueco, aqui)
+                            moviendo = null
+                        }
+                    },
+                    onMantener = { franja, hueco -> moviendo = Moviendo(Edicion(dia.fecha, franja), hueco) },
+                )
             }
         }
+        moviendo?.let { m ->
+            BarraMoviendo(textoHueco(m.hueco, m.hueco.recetaId?.let { e.recetas[it] }), onCancelar = { moviendo = null })
+        }
     }
+
 
     editando?.let { ed ->
         val dia = e.dias.firstOrNull { it.fecha == ed.fecha }
@@ -121,6 +147,10 @@ fun MenuScreen(cab: DatosCabecera, hogarId: String, inicioSemana: InicioSemana) 
             vm = vm,
             compraVersion = compra.items.size,
             onCerrar = { editando = null },
+            onMover = {
+                hueco?.let { moviendo = Moviendo(ed, it) }
+                editando = null
+            },
         )
     }
 }
@@ -157,7 +187,11 @@ private fun TarjetaDia(
     recetas: Map<String, Receta>,
     fotos: Map<String, ImageBitmap>,
     vm: MenuViewModel,
-    onEditar: (Franja) -> Unit,
+    /** Hueco cuyo plato se está moviendo (se marca). */
+    moviendo: Edicion?,
+    onTocar: (Franja) -> Unit,
+    /** Pulsación larga sobre un plato: empezar a moverlo. */
+    onMantener: (Franja, Hueco) -> Unit,
 ) {
     val esHoy = dia.fecha == hoy
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp)) {
@@ -184,7 +218,10 @@ private fun TarjetaDia(
                         receta = hueco?.recetaId?.let { recetas[it] },
                         foto = hueco?.recetaId?.let { fotos[it] },
                         repite = repite(hueco, vm.diaAnteriorMismaFranja(dia.fecha, franja)),
-                        onClick = { onEditar(franja) },
+                        onClick = { onTocar(franja) },
+                        onLongClick = hueco?.let { h -> { onMantener(franja, h) } },
+                        marcado = moviendo == Edicion(dia.fecha, franja),
+                        accion = if (moviendo != null) "Poner aquí" else "Editar ${franja.etiqueta.lowercase()}",
                         modifier = Modifier.weight(1f),
                     )
                 } else {
@@ -211,13 +248,22 @@ internal fun TarjetaHueco(
     modifier: Modifier = Modifier,
     // Qué hace al pulsar (para TalkBack); en el Menú, editar el hueco.
     accion: String = "Editar ${franja.etiqueta.lowercase()}",
+    /** Pulsación larga (en el Menú: mover el plato a otro hueco). */
+    onLongClick: (() -> Unit)? = null,
+    /** Plato que se está moviendo: se rodea en albero. */
+    marcado: Boolean = false,
 ) {
     // Mientras llega la foto grande se enseña la miniatura.
     val miniatura = remember(receta?.miniatura) { decodificarBase64(receta?.miniatura) }
     val imagen = foto ?: miniatura
 
-    Column(modifier.clickable(role = Role.Button, onClickLabel = accion, onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1.2f)) {
+    Column(
+        modifier.combinedClickable(
+            role = Role.Button, onClickLabel = accion, onClick = onClick,
+            onLongClickLabel = if (onLongClick != null) "Mover a otro hueco" else null, onLongClick = onLongClick,
+        ),
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1.2f).then(if (marcado) Modifier.border(4.dp, PalomarColors.Albero) else Modifier)) {
             when {
                 // Vacío: blanco con borde y "+", para distinguirlo de un plato sin foto.
                 hueco == null -> Box(
@@ -250,6 +296,24 @@ internal fun TarjetaHueco(
             style = PalomarType.Cuerpo.copy(fontSize = 16.sp, lineHeight = 20.sp),
             color = if (hueco == null) PalomarColors.Apagado else PalomarColors.Tinta,
             minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Barra inferior mientras se mueve un plato (en la zona del pulgar). */
+@Composable
+private fun BarraMoviendo(plato: String, onCancelar: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(PalomarColors.Albero).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("MOVIENDO «${plato.uppercase()}»", style = PalomarType.Etiqueta, color = PalomarColors.Tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Toca el hueco donde ponerlo. Si tiene plato, se intercambian.", style = PalomarType.Nota, color = PalomarColors.Tinta)
+        }
+        Text(
+            "CANCELAR", style = PalomarType.Boton, color = PalomarColors.Tinta,
+            modifier = Modifier.clickable(role = Role.Button, onClick = onCancelar).padding(horizontal = 12.dp, vertical = 14.dp),
         )
     }
 }
