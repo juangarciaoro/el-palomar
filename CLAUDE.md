@@ -2,7 +2,7 @@
 
 App Android para gestionar un hogar compartido: **compra, menú semanal y recetas**. La usan Juan y Laura (y algunos usuarios de prueba) en beta cerrada de Google Play. Todo en español.
 
-- Plan y decisiones de la v2: [docs/PLAN-v2.md](docs/PLAN-v2.md). Léelo antes de proponer cambios de alcance.
+- Plan y decisiones de la v2: [docs/PLAN-v2.md](docs/PLAN-v2.md) (publicada). **Plan en curso: [docs/PLAN-v2.2.md](docs/PLAN-v2.2.md)**, que se va ampliando con lo que pide Juan. Léelos antes de proponer cambios de alcance.
 - Diseño de referencia (dirección C · Azulejo y mercado): https://claude.ai/artifact/QEDT4botMbwMgrscZVADux
 - El código Kotlin lo mantiene Claude; el usuario no programa en Kotlin. Prioriza código simple, explícito y comentado en español donde no sea obvio.
 
