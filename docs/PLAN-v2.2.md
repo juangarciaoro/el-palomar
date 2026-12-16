@@ -1,6 +1,6 @@
 # Plan v2.2
 
-Plan vivo: se va ampliando con lo que Juan quiera hacer. Cada punto pasa por **Decidido → Hecho**.
+Plan vivo: se va ampliando con lo que Juan quiera hacer (las ideas de la revisión del 16 dic que no están aquí se descartaron). Cada punto pasa por **Decidido → Hecho**.
 Publicación: GitHub → Actions → «Publicar en Play» (`internal` para probar, `alpha` para la beta de casa).
 
 ## Ya publicado en la 2.1 (versionCode 10, 16 dic 2026)
@@ -45,7 +45,7 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 **Widget de la compra**
 - Lo que queda por coger, agrupado por sección, con el contador arriba; más o menos productos según el tamaño del widget.
 - Tocar un producto lo marca como cogido sin abrir la app (offline: se guarda y se envía después).
-- Botón «+» que abre la app en «¿Qué falta?» (o en el micrófono si se hace el punto 4).
+- Botón «+» que abre la app en «¿Qué falta?» (o en el micrófono si se hace el punto 5).
 
 **Widget del menú de hoy**
 - Comida y cena de hoy, con su miniatura si la receta tiene foto.
@@ -58,29 +58,19 @@ Mientras la pestaña Compra está a la vista, el móvil no se apaga solo (para t
 - Estilo: colores, esquinas rectas y separadores de la app; la tipografía será la del sistema (los widgets no admiten nuestras fuentes).
 - Los datos se leen de Firestore desde el widget (caché local primero), sin pasar por la UI.
 
+### 4. En la compra, para qué platos es cada cosa
+Debajo de cada producto de la lista, una línea con los platos del menú que lo llevan y el día: *Cebolla* → «Lentejas (jue) · Arroz campero (sáb)».
+- Menú que se mira: **de hoy al final de la semana del menú** (lo que se va a cocinar con esa compra; respeta el inicio de semana del hogar).
+- Un plato repetido sale una vez con todos sus días: «Puchero (mié, jue, vie)».
+- Solo huecos con receta (no texto libre, fuera de casa ni sobras).
+- Casar ingrediente y producto de la lista: primero por `productoId` y, si no, por nombre normalizado (la misma regla que `CompraRepository.estaEnLista`).
+- Lógica pura en `data/modelo` con pruebas JUnit; la Compra observa además el menú y las recetas.
+
 ---
 
 ## Propuesto, pendiente de que Juan confirme
 
-### 4. Añadir a la compra por voz
+### 5. Añadir a la compra por voz
 - Botón de micrófono junto a «¿Qué falta?»: «arroz, leche y dos de tomate» → tres productos con su cantidad y sección. Reconocimiento de voz del propio Android (sin librerías ni servidor).
 - Acceso directo «Añadir por voz» al mantener pulsado el icono de la app (se puede arrastrar a la pantalla de inicio).
 - «Ok Google, añade arroz» de verdad no es posible aún: Gemini solo abre AppFunctions a apps de terceros en vista previa privada (y exige Android 16). Revisar cuando se abra.
-
----
-
-## Ideas sin decidir (de la revisión del 16 dic 2026)
-
-**Planificar y comprar**
-- Comprar para la semana: juntar los ingredientes de todas las recetas del menú, sin los ya apuntados, con resumen antes de añadir.
-- Copiar una semana anterior.
-- «La última vez: hace X» también en la ficha de la receta (sale gratis con el historial del punto 1).
-
-**Uso rápido**
-- Recordatorios locales («mañana empieza la semana y quedan 4 huecos»), sin servidor. Avisos de lo que hace otro miembro no: necesitan servidor (plan Blaze).
-
-**Mantenimiento**
-- Crashlytics (gratis en Spark) para ver los fallos de la beta.
-- Rotar la clave `f2ea8d5793…` de la service account de Firebase (estuvo 8 meses en AWS).
-- Copia de seguridad local de los hogares (no en GitHub: el repo es público).
-- Borrar hogares de prueba («prueba», «Hogar de prueba», «Mi Hogar») y probar en la app el traspaso de dueño al borrar la cuenta.
