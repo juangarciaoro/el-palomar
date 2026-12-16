@@ -52,6 +52,7 @@ import com.juangarciaoro.elpalomar.data.modelo.SemanaMenu
 import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
 import com.juangarciaoro.elpalomar.ui.components.Cabecera
 import com.juangarciaoro.elpalomar.ui.components.Iconos
+import com.juangarciaoro.elpalomar.ui.components.SinFoto
 import com.juangarciaoro.elpalomar.ui.components.decodificarBase64
 import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
@@ -222,10 +223,7 @@ private fun TarjetaHueco(
                 }
                 imagen != null -> Image(imagen, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 // Plato sin foto: azulejo suave con el rombo de la marca.
-                else -> Box(Modifier.fillMaxSize().background(PalomarColors.Linea), contentAlignment = Alignment.Center) {
-                    AzulejoSuave(Modifier.fillMaxSize())
-                    Iconos.Seccion("varios", PalomarColors.Cobalto.copy(alpha = 0.55f), tam = 30.dp)
-                }
+                else -> SinFoto(Modifier.fillMaxSize())
             }
             val etiqueta = when {
                 hueco?.tipo == TipoHueco.SOBRAS -> "SOBRAS"
@@ -247,20 +245,6 @@ private fun TarjetaHueco(
             color = if (hueco == null) PalomarColors.Apagado else PalomarColors.Tinta,
             minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/** Ajedrezado de azulejo muy tenue, de fondo para los platos sin foto. */
-@Composable
-private fun AzulejoSuave(modifier: Modifier) {
-    Canvas(modifier.clipToBounds()) {
-        val lado = 14.dp.toPx()
-        val color = PalomarColors.Cobalto.copy(alpha = 0.06f)
-        for (fila in 0..(size.height / lado).toInt()) {
-            for (col in 0..(size.width / lado).toInt()) {
-                if ((fila + col) % 2 == 0) drawRect(color, topLeft = Offset(col * lado, fila * lado), size = Size(lado, lado))
-            }
-        }
     }
 }
 

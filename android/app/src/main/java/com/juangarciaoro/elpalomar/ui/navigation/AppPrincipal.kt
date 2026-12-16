@@ -24,6 +24,7 @@ import com.juangarciaoro.elpalomar.ui.components.Pestana
 import com.juangarciaoro.elpalomar.ui.hogar.SinHogarScreen
 import com.juangarciaoro.elpalomar.ui.inicio.InicioScreen
 import com.juangarciaoro.elpalomar.ui.menu.MenuScreen
+import com.juangarciaoro.elpalomar.ui.recetas.RecetaDetalleScreen
 import com.juangarciaoro.elpalomar.ui.recetas.RecetasScreen
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 
@@ -32,6 +33,7 @@ object Rutas {
     const val COMPRA = "compra"
     const val MENU = "menu"
     const val RECETAS = "recetas"
+    const val RECETA = "receta" // detalle: receta/{id}
     const val AJUSTES = "ajustes"
     const val OTRO_HOGAR = "otro-hogar"
 }
@@ -58,7 +60,10 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                 composable(Rutas.INICIO) { InicioScreen(cab, onAbrirAjustes = { nav.navigate(Rutas.AJUSTES) }) }
                 composable(Rutas.COMPRA) { CompraScreen(cab, estado.hogarId) }
                 composable(Rutas.MENU) { MenuScreen(cab, estado.hogarId) }
-                composable(Rutas.RECETAS) { RecetasScreen(cab) }
+                composable(Rutas.RECETAS) { RecetasScreen(cab, estado.hogarId, onAbrir = { id -> nav.navigate("${Rutas.RECETA}/$id") }) }
+                composable("${Rutas.RECETA}/{id}") { entrada ->
+                    RecetaDetalleScreen(estado.hogarId, entrada.arguments?.getString("id").orEmpty(), onVolver = { nav.popBackStack() })
+                }
                 composable(Rutas.AJUSTES) {
                     AjustesScreen(
                         estado = estado,

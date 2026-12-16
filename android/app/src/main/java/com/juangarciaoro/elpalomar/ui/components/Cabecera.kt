@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -96,6 +97,29 @@ fun FranjaAzulejo(
                 }
             }
         }
+    }
+}
+
+/** Ajedrezado de azulejo muy tenue: fondo para platos sin foto. */
+@Composable
+fun AzulejoSuave(modifier: Modifier = Modifier) {
+    Canvas(modifier.clipToBounds()) {
+        val lado = 14.dp.toPx()
+        val color = PalomarColors.Cobalto.copy(alpha = 0.06f)
+        for (fila in 0..(size.height / lado).toInt()) {
+            for (col in 0..(size.width / lado).toInt()) {
+                if ((fila + col) % 2 == 0) drawRect(color, topLeft = Offset(col * lado, fila * lado), size = Size(lado, lado))
+            }
+        }
+    }
+}
+
+/** Baldosa para una receta sin foto: gris claro, azulejo suave y el rombo de la marca. */
+@Composable
+fun SinFoto(modifier: Modifier = Modifier, tamIcono: androidx.compose.ui.unit.Dp = 30.dp) {
+    Box(modifier.background(PalomarColors.Linea), contentAlignment = Alignment.Center) {
+        AzulejoSuave(Modifier.matchParentSize())
+        Iconos.Seccion("varios", PalomarColors.Cobalto.copy(alpha = 0.55f), tam = tamIcono)
     }
 }
 
