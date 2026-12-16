@@ -91,6 +91,8 @@ dependencies {
 
     // Widgets de la pantalla de inicio (compra y menú de hoy)
     implementation(libs.glance.appwidget)
+    // Aviso de versión nueva en Play (actualización flexible dentro de la app).
+    implementation(libs.play.app.update)
 
     testImplementation(libs.junit)
 }

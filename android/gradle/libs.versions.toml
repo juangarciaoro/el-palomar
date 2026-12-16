@@ -15,6 +15,7 @@ coroutinesPlayServices = "1.10.2"
 desugarJdkLibs = "2.1.5"
 junit = "4.13.2"
 glance = "1.1.1"
+appUpdate = "2.1.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -38,6 +39,7 @@ googleid = { module = "com.google.android.libraries.identity.googleid:googleid",
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

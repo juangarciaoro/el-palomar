@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val appViewModel: AppViewModel by viewModels { AppViewModel.Factory }
+    private lateinit var actualizaciones: Actualizaciones
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -35,6 +36,9 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
 
+        actualizaciones = Actualizaciones.iniciar(this)
+        if (savedInstanceState == null) actualizaciones.comprobar()
+
         setContent {
             PalomarTheme {
                 PalomarRoot(appViewModel)
@@ -46,6 +50,16 @@ class MainActivity : ComponentActivity() {
             recibirCompartido(intent)
             recibirDestino(intent)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        actualizaciones.alVolver()
+    }
+
+    override fun onDestroy() {
+        actualizaciones.soltar()
+        super.onDestroy()
     }
 
     /** Al salir de la app, los widgets se repintan con lo último (compra marcada, menú cambiado…). */

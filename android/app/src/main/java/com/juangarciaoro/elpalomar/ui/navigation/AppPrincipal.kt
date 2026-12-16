@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.platform.LocalContext
 import com.juangarciaoro.elpalomar.data.estadoConexion
 import com.juangarciaoro.elpalomar.ui.components.AvisoSinConexion
+import com.juangarciaoro.elpalomar.ui.components.AvisoActualizacion
+import com.juangarciaoro.elpalomar.Actualizaciones
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -176,6 +178,13 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
         val conBarra = PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible
         // Sin red, una franja encima de la barra (o del borde inferior si no hay barra).
+        val actualizacionLista by Actualizaciones.lista.collectAsStateWithLifecycle()
+        if (actualizacionLista) {
+            AvisoActualizacion(
+                onReiniciar = Actualizaciones::reiniciar,
+                modifier = if (conBarra || !hayRed) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars),
+            )
+        }
         if (!hayRed) {
             AvisoSinConexion(
                 if (conBarra) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars),

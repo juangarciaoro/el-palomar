@@ -96,3 +96,6 @@ Con la caja «¿Qué falta?» vacía, accesos rápidos a los productos que más 
 ### 10. «Poner en el menú» desde la receta ✅ hecho
 En la ficha de una receta, un botón que deja elegir día (de hoy a dos semanas) y comida o cena, enseñando lo que ya hay en cada hueco (se sustituye).
 - Hoja `ui/recetas/HojaPonerEnMenu.kt`: borde azul en las franjas que encajan con el momento de la receta y amarillo donde ya está. Se puede deshacer, y al deshacer también se descuenta el uso de la receta (igual en el menú).
+
+### 11. Aviso de versión nueva ✅ hecho
+La v1 avisaba de las versiones nuevas de Play y la v2 lo había perdido. Vuelve con la actualización **flexible** de Google Play (`Actualizaciones.kt`, librería `play:app-update`): al abrir, Google pregunta si actualizar (una vez por versión), se descarga en segundo plano y al terminar sale la franja «Versión nueva descargada · REINICIAR». Funciona a partir de la 2.2.3 y solo con la app instalada desde Play.
