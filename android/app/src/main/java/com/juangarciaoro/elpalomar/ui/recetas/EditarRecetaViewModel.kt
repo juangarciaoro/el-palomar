@@ -1,6 +1,7 @@
 package com.juangarciaoro.elpalomar.ui.recetas
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,18 +91,35 @@ class EditarRecetaViewModel(
 
     // ─── foto ───
 
+    /** Foto recién elegida, pendiente de encuadrar (mientras no sea null se muestra la pantalla de encuadre). */
+    var fotoAEncuadrar by mutableStateOf<Bitmap?>(null)
+        private set
+
+    /** Carga la foto elegida (galería o cámara) y abre el encuadre. */
     fun elegirFoto(uri: Uri) {
         procesandoFoto = true
         viewModelScope.launch {
-            val preparada = withContext(Dispatchers.Default) { Fotos.preparar(app, uri) }
-            if (preparada == null) error = "No se pudo leer la foto."
-            else {
-                fotoNueva = preparada
-                fotoNuevaImagen = withContext(Dispatchers.Default) { decodificarBase64(preparada.foto) }
-            }
+            val imagen = withContext(Dispatchers.Default) { Fotos.cargar(app, uri) }
+            if (imagen == null) error = "No se pudo leer la foto."
+            else fotoAEncuadrar = imagen
             procesandoFoto = false
         }
     }
+
+    /** Recorta lo encuadrado y lo deja como foto nueva de la receta (se guarda al pulsar Guardar). */
+    fun usarEncuadre(recorte: Recorte) {
+        val imagen = fotoAEncuadrar ?: return
+        fotoAEncuadrar = null
+        procesandoFoto = true
+        viewModelScope.launch {
+            val preparada = withContext(Dispatchers.Default) { Fotos.preparar(imagen, recorte) }
+            fotoNueva = preparada
+            fotoNuevaImagen = withContext(Dispatchers.Default) { decodificarBase64(preparada.foto) }
+            procesandoFoto = false
+        }
+    }
+
+    fun cancelarEncuadre() { fotoAEncuadrar = null }
 
     // ─── ingredientes ───
 

@@ -91,6 +91,9 @@ fun EditarRecetaScreen(
     var uriCamara by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) uriCamara?.let(vm::elegirFoto) }
 
+    // Foto recién elegida: primero se encuadra.
+    vm.fotoAEncuadrar?.let { EncuadreFoto(it, onUsar = vm::usarEncuadre, onCancelar = vm::cancelarEncuadre) }
+
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
         Cabecera(
             titulo = if (recetaId == null) "Nueva receta" else "Editar",

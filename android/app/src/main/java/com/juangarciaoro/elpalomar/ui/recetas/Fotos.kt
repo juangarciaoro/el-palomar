@@ -28,14 +28,20 @@ object Fotos {
         return FileProvider.getUriForFile(context, "${context.packageName}.fotos", archivo)
     }
 
-    /** Lee, endereza y reduce la imagen. Devuelve null si no se puede leer. Llamar fuera del hilo principal. */
-    fun preparar(context: Context, uri: Uri): FotoPreparada? = runCatching {
+    /** Lado máximo de la imagen que se carga para encuadrar (suficiente para hacer zoom sin gastar mucha memoria). */
+    private const val LADO_ENCUADRE = 1600
+
+    /**
+     * Lee la imagen, la endereza según su EXIF y la reduce a ~1600 px para la pantalla de encuadre.
+     * Devuelve null si no se puede leer. Llamar fuera del hilo principal.
+     */
+    fun cargar(context: Context, uri: Uri): Bitmap? = runCatching {
         val resolver = context.contentResolver
         // 1. Tamaño original, para decodificar ya reducida y no gastar memoria.
         val opciones = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
         var muestra = 1
-        while (maxOf(opciones.outWidth, opciones.outHeight) / (muestra * 2) >= LADO_FOTO) muestra *= 2
+        while (maxOf(opciones.outWidth, opciones.outHeight) / (muestra * 2) >= LADO_ENCUADRE) muestra *= 2
         val leida = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = muestra })
         } ?: return null
@@ -49,14 +55,22 @@ object Fotos {
                 else -> 0f
             }
         } ?: 0f
-        val derecha = if (grados == 0f) leida
+        if (grados == 0f) leida
         else Bitmap.createBitmap(leida, 0, 0, leida.width, leida.height, Matrix().apply { postRotate(grados) }, true)
-
-        FotoPreparada(
-            foto = aBase64(reducir(derecha, LADO_FOTO), calidad = 80),
-            miniatura = aBase64(reducir(derecha, LADO_MINIATURA), calidad = 70),
-        )
     }.getOrNull()
+
+    /** Recorta la parte encuadrada (`recorte`, en píxeles de `imagen`) y prepara foto y miniatura. Fuera del hilo principal. */
+    fun preparar(imagen: Bitmap, recorte: Recorte): FotoPreparada {
+        val l = recorte.izquierda.coerceIn(0, imagen.width - 1)
+        val t = recorte.arriba.coerceIn(0, imagen.height - 1)
+        val r = recorte.derecha.coerceIn(l + 1, imagen.width)
+        val b = recorte.abajo.coerceIn(t + 1, imagen.height)
+        val recortada = Bitmap.createBitmap(imagen, l, t, r - l, b - t)
+        return FotoPreparada(
+            foto = aBase64(reducir(recortada, LADO_FOTO), calidad = 80),
+            miniatura = aBase64(reducir(recortada, LADO_MINIATURA), calidad = 70),
+        )
+    }
 
     private fun reducir(b: Bitmap, lado: Int): Bitmap {
         val escala = lado.toFloat() / maxOf(b.width, b.height)
