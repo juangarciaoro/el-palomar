@@ -53,7 +53,7 @@ fun TemporadaScreen(hogarId: String, onVolver: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal)) {
         Cabecera(
-            titulo = "De temporada",
+            titulo = "Temporada",
             subtitulo = "Compra",
             navegacion = {
                 Box(

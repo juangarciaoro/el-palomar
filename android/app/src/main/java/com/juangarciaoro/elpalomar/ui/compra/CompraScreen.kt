@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -254,6 +256,8 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
     Column(Modifier.fillMaxWidth().background(PalomarColors.Cal)) {
         if (texto.isNotBlank()) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
+            // Altura máxima con scroll: con el teclado abierto, la caja de texto nunca se queda sin sitio.
+            Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState())) {
             sugerencias.forEach { s ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -261,6 +265,8 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
                         .clickable(role = Role.Button) { vm.anadir(s.producto); texto = "" }
                         .padding(horizontal = 16.dp).height(48.dp),
                 ) {
+                    // Nombre + marca de temporada ocupan lo que sobra; la sección queda a la derecha.
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(s.producto.nombre, style = PalomarType.Cuerpo, color = PalomarColors.Tinta, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     // Marca de temporada: "en su punto" destaca más que el resto.
                     s.temporada?.let { t ->
@@ -272,7 +278,7 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
                             modifier = Modifier.padding(start = 8.dp).background(if (optimo) PalomarColors.Albero else PalomarColors.CobaltoClaro).padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
-                    Spacer(Modifier.weight(1f))
+                    }
                     if (s.enLista != null) Text("YA HAY ${s.enLista.unidades} · +1", style = PalomarType.Etiqueta, color = PalomarColors.Almagra)
                     else Text(s.seccion?.nombre?.uppercase().orEmpty(), style = PalomarType.Etiqueta, color = PalomarColors.Secundario)
                 }
@@ -288,6 +294,7 @@ private fun BarraAnadir(vm: CompraViewModel, secciones: List<Seccion>) {
                     secciones.forEach { s -> Opcion(s.nombre, seleccionada = false, onClick = { anadirTexto(s.id) }) }
                 }
                 Spacer(Modifier.height(6.dp))
+            }
             }
         }
         Box(Modifier.fillMaxWidth().height(3.dp).background(PalomarColors.Cobalto))
