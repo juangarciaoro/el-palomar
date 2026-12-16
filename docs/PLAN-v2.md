@@ -86,16 +86,15 @@ Notas:
 1. ✅ Hogar: crear, unirse con **código corto**, miembros (probado en emulador con usuarios de prueba: crear código → unirse → quitar miembro → anular).
 2. ✅ **Compra** (offline, catálogo con autocompletado, secciones con icono propio; probado en emulador también sin conexión). Pendiente para el punto 5: acceso a «De temporada» desde la cabecera y marca de temporada en el autocompletado.
 3. ✅ **Menú** semanal (receta / texto / fuera / sobras; añadir ingredientes a la compra; recetas ordenadas por uso en esa franja; «repite» si es la misma receta que el día anterior). Cada día es una tarjeta grande con comida y cena lado a lado y **foto grande** (se carga la foto de `fotos/`, con la miniatura mientras llega), como en la v1. Probado en emulador y aprobado por Juan. Pendiente: las notas de cada hueco se conservan pero aún no se muestran ni editan.
-4. **Recetas** (lista, detalle, alta/edición, foto, compartir enlace desde otras apps, categoría [Almuerzo, cena, ambos]).
+4. ✅ **Recetas**: rejilla con foto, buscador (nombre o ingrediente) y filtro almuerzo/cena; detalle con ingredientes → compra; alta/edición/borrado con foto (cámara o galería), aviso al salir sin guardar; **compartir** un enlace desde TikTok, Instagram… abre «Nueva receta» con el enlace puesto (también con la app cerrada). Probado en emulador (4dd4de0 · fe4534d · 7af0d56 · 0e2bafe).
 5. Catálogo, categorías y productos de temporada.
 6. Inicio (menú de hoy y mañana).
 7. Ajustes (perfil, hogar, cerrar sesión).
 
-#### ▶ Siguiente paso: 4. Recetas
-- ✅ (4dd4de0) Pantalla `ui/recetas/`: rejilla de 2 columnas con foto grande (como el Menú), buscador por nombre o ingrediente, filtro por momento (almuerzo / cena / ambos).
-- ✅ Detalle de receta: foto grande (`fotos/{id}`), ingredientes con cantidad, enlace, botón «añadir ingredientes a la compra» (reutilizar `MenuViewModel.anadirALaCompra`, conviene moverlo a un caso de uso común).
-- ✅ (fe4534d, 7af0d56; probado en emulador) Alta / edición / borrado, con aviso al salir con cambios sin guardar: nombre, momento, enlace, ingredientes (autocompletado del catálogo), foto desde cámara o galería → redimensionar a ~800 px (foto) y ~200 px (miniatura) en JPEG base64 → `RecetasRepository.guardarFoto`.
-- Compartir desde otras apps (TikTok, Instagram…): intent-filter `ACTION_SEND` text/plain en el manifiesto → abre el alta con el enlace relleno.
+#### ▶ Siguiente paso: 5. Catálogo, secciones y productos de temporada
+- Gestión del catálogo: ver, renombrar, cambiar de sección y borrar productos.
+- Gestión de secciones: crear, renombrar, ordenar, icono propio.
+- Productos de temporada: pantalla «De temporada» con acceso desde la cabecera de Compra, y marca de temporada en el autocompletado.
 - Probar en emulador con `node scripts/pruebas/entrar.js` (ventana visible) y dejar los datos como estaban.
 
 ### Fase 4 · Publicación y limpieza
