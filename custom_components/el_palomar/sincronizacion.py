@@ -29,6 +29,10 @@ GRACIA_APP = 60.0  # s que se espera a ver reflejado en la app lo que escribimos
 GRACIA_ALEXA = 180.0  # s para Alexa (medido: menos de 1 min; se deja margen)
 LIMITE_ALEXA = 100  # todo.get_items devuelve como mucho 100: con la lista llena no se deducen borrados
 OLVIDAR_ENVIO = 600.0  # s tras los que se olvida un envío a Alexa de algo ya borrado de la app
+# Si desaparecen de Alexa muchos emparejados a la vez (puede ser un fallo de lectura que la
+# devuelve vacía), no se borran de la app hasta que sigan sin aparecer este tiempo.
+ESPERA_DESAPARICION = 900.0
+MINIMO_DESAPARICION = 3  # «muchos»: al menos 3 y más de la mitad de las parejas
 
 
 # ─── lo que se lee de cada lado ───
@@ -119,6 +123,8 @@ class Memoria:
     parejas: dict[str, Pareja] = field(default_factory=dict)  # id de la app → pareja
     enviados: dict[str, Enviado] = field(default_factory=dict)  # id de la app → envío
     ignorar: dict[str, float] = field(default_factory=dict)  # "app:id" / "alexa:uid" → hasta cuándo
+    desaparicion: float | None = None  # desde cuándo faltan de golpe muchos emparejados en Alexa
+    aviso: str | None = None  # algo que conviene enseñar (lo enseña el interruptor)
 
     def a_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -131,6 +137,8 @@ class Memoria:
             parejas={k: Pareja(**v) for k, v in datos.get("parejas", {}).items()},
             enviados={k: Enviado(**v) for k, v in datos.get("enviados", {}).items()},
             ignorar=dict(datos.get("ignorar", {})),
+            desaparicion=datos.get("desaparicion"),
+            aviso=datos.get("aviso"),
         )
 
 
@@ -163,6 +171,27 @@ def decidir(
         m.ignorar[f"{lado}:{ident}"] = ahora + segundos
         (apps if lado == "app" else alexas).pop(ident, None)
 
+    # 0. ¿Han desaparecido de Alexa muchos emparejados de golpe? Puede ser un fallo de lectura:
+    #    entonces no se borra nada de la app hasta que pase ESPERA_DESAPARICION.
+    faltan = [
+        app_id
+        for app_id, p in m.parejas.items()
+        if app_id in apps and p.alexa_uid not in alexas and ahora >= p.espera_alexa
+    ]
+    m.aviso = None
+    borrar_desaparecidos = True
+    if len(faltan) >= MINIMO_DESAPARICION and len(faltan) * 2 > len(m.parejas):
+        m.desaparicion = m.desaparicion or ahora
+        if ahora - m.desaparicion < ESPERA_DESAPARICION:
+            borrar_desaparecidos = False
+            m.aviso = (
+                f"Han desaparecido de Alexa {len(faltan)} elementos a la vez. No se quitan de la app "
+                f"por si es un fallo al leer Alexa; si siguen sin aparecer, se quitarán a los "
+                f"{int(ESPERA_DESAPARICION // 60)} minutos."
+            )
+    else:
+        m.desaparicion = None
+
     # 1. Parejas conocidas: borrados y cambios de cogido.
     for app_id, p in list(m.parejas.items()):
         a = apps.get(app_id)
@@ -176,7 +205,7 @@ def decidir(
             ignorar("alexa", p.alexa_uid, GRACIA_ALEXA)
             del m.parejas[app_id]
         elif x is None:
-            if ahora < p.espera_alexa or not alexa_completa:
+            if ahora < p.espera_alexa or not alexa_completa or not borrar_desaparecidos:
                 continue
             acciones.append(QuitarDeApp(app_id, p.alexa_uid))
             ignorar("app", app_id, GRACIA_APP)
@@ -219,12 +248,23 @@ def decidir(
 
     # 4. Lo pendiente en Alexa sin pareja: a la app. Si ya está pendiente en la app
     #    (lo han dicho dos veces), se quita de Alexa. Lo completado viejo de Alexa no se toca.
+    #    Si su pareja en la app había perdido el elemento de Alexa (desaparecido, o Alexa lo
+    #    ha vuelto a crear con otro id), se empareja con este en vez de tomarlo por duplicado.
     ya_pendiente = {clave(a.nombre) for a in apps.values() if not a.cogido}
     ya_pendiente |= {e.clave for e in m.enviados.values() if not e.borrado}
+    huerfanos = {
+        clave(apps[app_id].nombre): app_id
+        for app_id, p in m.parejas.items()
+        if app_id in apps and not apps[app_id].cogido and p.alexa_uid not in alexas
+    }
     for x in libres:
         nombre = capitalizar(limpiar(x.nombre))
         k = clave(nombre)
         if not k:
+            continue
+        if k in huerfanos:
+            p = m.parejas[huerfanos.pop(k)]
+            p.alexa_uid, p.cogido, p.espera_app, p.espera_alexa = x.uid, False, 0.0, 0.0
             continue
         if k in ya_pendiente:
             acciones.append(QuitarDeAlexa(x.uid))

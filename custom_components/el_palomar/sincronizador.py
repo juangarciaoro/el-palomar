@@ -170,7 +170,9 @@ class Sincronizador:
         if acciones:
             await self._guardar()
         self.ultima = dt_util.utcnow()
-        self.ultimo_error = "; ".join(errores) or None
+        if self.memoria.aviso and self.memoria.aviso != self.ultimo_error:  # solo cuando cambia
+            _LOGGER.warning(self.memoria.aviso)
+        self.ultimo_error = "; ".join(errores) or self.memoria.aviso
 
     async def _leer_alexa(self) -> list[ElementoAlexa] | None:
         """Lista completa de Alexa, o None si la entidad no está disponible."""

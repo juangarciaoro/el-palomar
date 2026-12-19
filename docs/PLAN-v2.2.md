@@ -202,6 +202,7 @@ Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en 
 - **Cogido ⇄ completado**, en los dos sentidos. Si cambia a la vez en los dos lados, gana «cogido».
 - **Quitar** un elemento en la app, o **limpiar** lo cogido, lo borra también de Alexa. Lo borrado en la app de Alexa se quita de la app.
 - Las unidades y los cambios de sección se quedan solo en la app.
+- **Protección**: si desaparecen de Alexa de golpe 3 o más emparejados, y son más de la mitad, no se quitan de la app hasta que sigan sin aparecer 15 minutos. Podría ser un fallo al leer Alexa que la devuelve vacía. Mientras tanto, el interruptor lo avisa; si reaparecen, aunque sea con otro id, se vuelven a emparejar (versión 0.2.1).
 - **Primera vez**:
   - los pendientes de Alexa (ahora 4) entran en la app;
   - los pendientes de la app van a Alexa, sin duplicar los que ya coincidan;

@@ -9,6 +9,7 @@ import unittest
 
 import _ruta  # noqa: F401
 from el_palomar.sincronizacion import (
+    ESPERA_DESAPARICION,
     GRACIA_ALEXA,
     LIMITE_ALEXA,
     AnadirEnAlexa,
@@ -292,6 +293,57 @@ class DeAlexaALaApp(unittest.TestCase):
         m.voz("x9", "pasas")
         acciones = m.paso()
         self.assertEqual(acciones, [AnadirEnApp("nuevo1", "Pasas", "x9")])
+
+
+class AlexaVaciaDeGolpe(unittest.TestCase):
+    """Si la lista de Alexa llega vacía por un fallo, no se vacía la compra de la app."""
+
+    def mundo_emparejado(self):
+        m = Mundo(app=[App(f"a{i}", n) for i, n in enumerate(["Pan", "Sal", "Leche", "Huevos"])])
+        m.paso()  # se mandan a Alexa
+        m.paso()  # aparecen allí y se emparejan
+        self.assertEqual(len(m.memoria.parejas), 4)
+        return m
+
+    def test_no_se_borra_nada_y_se_avisa(self):
+        m = self.mundo_emparejado()
+        guardada = dict(m.alexa)
+        m.alexa.clear()
+        self.assertEqual(m.paso(), [])
+        self.assertIn("Han desaparecido de Alexa 4", m.memoria.aviso)
+        self.assertEqual(len(m.app), 4)
+        # Vuelve (era un fallo de lectura): todo sigue como estaba, sin aviso.
+        m.alexa.update(guardada)
+        self.assertEqual(m.paso(), [])
+        self.assertIsNone(m.memoria.aviso)
+        self.assertIsNone(m.memoria.desaparicion)
+
+    def test_si_sigue_vacia_se_borra_pasado_el_tiempo(self):
+        m = self.mundo_emparejado()
+        m.alexa.clear()
+        m.paso()
+        self.assertEqual(m.paso(avanzar=ESPERA_DESAPARICION / 2), [])
+        acciones = m.paso(avanzar=ESPERA_DESAPARICION)
+        self.assertEqual(sorted(tipos(acciones)), ["QuitarDeApp"] * 4)
+        self.assertEqual(m.app, {})
+
+    def test_si_alexa_los_vuelve_a_crear_con_otro_id_se_reemparejan(self):
+        m = self.mundo_emparejado()
+        nombres = [x.nombre for x in m.alexa.values()]
+        m.alexa.clear()
+        m.paso()
+        for i, n in enumerate(nombres):
+            m.voz(f"nuevo-uid{i}", n)
+        self.assertEqual(m.paso(), [])  # ni duplicados en la app ni borrados en Alexa
+        self.assertEqual(sorted(p.alexa_uid for p in m.memoria.parejas.values()), [f"nuevo-uid{i}" for i in range(4)])
+        m.alexa_completa("nuevo-uid0")
+        self.assertEqual(tipos(m.paso()), ["MarcarEnApp"])
+
+    def test_borrar_uno_o_dos_en_alexa_sigue_siendo_inmediato(self):
+        m = self.mundo_emparejado()
+        for uid in list(m.alexa)[:2]:
+            del m.alexa[uid]
+        self.assertEqual(sorted(tipos(m.paso())), ["QuitarDeApp", "QuitarDeApp"])
 
 
 class Fallos(unittest.TestCase):
