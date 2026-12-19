@@ -103,7 +103,7 @@ La v1 avisaba de las versiones nuevas de Play y la v2 lo había perdido. Vuelve 
 ## Sección Bebé (decidida por Juan el 19 dic 2026)
 Maqueta con el estilo actual: https://claude.ai/artifact/545bK9mPxrVVaSGkvvw4fY
 
-### 12. Sección Bebé ✅ hecho (19 dic 2026; falta publicar)
+### 12. Sección Bebé ✅ hecho (publicada en la 2.3, 19 dic 2026)
 Tomas de biberón, sueño y alimentos que va probando, compartidos al momento entre los miembros del hogar.
 
 **Activación y ajustes** (Ajustes → Secciones del hogar, solo admins)
@@ -156,4 +156,4 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 4. Sueño y sus widgets (sueño y combinado).
 5. Alimentos.
 6. Privacidad.
-7. Publicar en internal cuando Juan lo pida.
+7. Publicar: 2.3 en internal (versionCode 18) y alpha (versionCode 19), 19 dic 2026.
