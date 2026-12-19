@@ -131,10 +131,12 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 - Filtros: todos · le gusta · no le gusta · a vigilar. Lista **«por probar»**: alimentos apuntados sin probar todavía.
 - Ficha de cada alimento con su historial y «¿lo ha vuelto a probar hoy?». Se pueden borrar pruebas y alimentos.
 
-**Widget** (Glance, junto a los de compra y menú)
+**Widgets** (Glance, junto a los de compra y menú)
 - Al tocarlo **registra la toma directamente**, sin abrir la app. Muestra la hora de la última toma y las de hoy, nunca «hace X min»: Android no refresca los widgets lo bastante a menudo.
 - Tras tocar: «Apuntada 16:40 · DESHACER» durante 2 minutos. Un segundo toque en menos de 1 minuto se ignora.
 - Versión cuadrada y alargada (4 × 1). Si la sección está apagada, el widget lo dice y abre Ajustes.
+- **Widget del sueño**: «Duerme desde 15:10 · SE HA DESPERTADO» o «Despierto desde 16:40 · SE HA DORMIDO», con lo dormido hoy. Mismo deshacer de 2 minutos.
+- **Widget combinado** (4 × 2): última toma con «A COMER» y sueño con su botón, uno al lado del otro.
 
 **Datos**
 - Campo `bebe` del hogar: `{activo, nombre?, nacimiento? (yyyy-MM-dd), ml}`. Lo cambian los admins (regla nueva `bebeValido`).
@@ -149,8 +151,8 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 **Orden de trabajo** (commit y push tras cada parte):
 1. Ajustes, modelo y reglas.
 2. Tomas y la semana.
-3. Widget.
-4. Sueño.
+3. Widget de tomas.
+4. Sueño y sus widgets (sueño y combinado).
 5. Alimentos.
 6. Privacidad.
 7. Publicar en internal cuando Juan lo pida.
