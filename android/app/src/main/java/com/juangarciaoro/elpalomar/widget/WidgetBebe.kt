@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -28,7 +30,6 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
@@ -137,6 +138,9 @@ internal fun datosBebe(context: Context): Flow<DatosBebe> = flow {
 
 /** Clase base: escucha los datos mientras el widget está activo y pinta `Contenido`. */
 abstract class WidgetBebeBase : GlanceAppWidget() {
+    /** Tamaño real del widget, para encogerlo en launchers donde dos filas son bajas. */
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val flujo = datosBebe(context)
         val inicial = flujo.first()
@@ -226,6 +230,10 @@ private fun ColumnScope.BloqueSueno(d: DatosBebe.Ok, accion: AccionWidget?, cort
     }
 }
 
+/** El widget es bajo (en muchos móviles dos filas dan unos 140 dp): letra y botón más pequeños. */
+@Composable
+private fun bajo(): Boolean = LocalSize.current.height < 170.dp
+
 /** Fondo blanco con la franja cobalto de título (como la Cabecera de la app). Tocar el título abre la app. */
 @Composable
 private fun Marco(context: Context, titulo: String, destino: String, contenido: @Composable ColumnScope.() -> Unit) {
@@ -233,34 +241,40 @@ private fun Marco(context: Context, titulo: String, destino: String, contenido: 
         Box(GlanceModifier.fillMaxWidth().clickable(abrirApp(context, destino))) {
             CabeceraWidget { Text(titulo.uppercase(), style = estiloTitulo(), maxLines = 1) }
         }
-        Column(GlanceModifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) { contenido() }
+        Column(GlanceModifier.fillMaxSize().padding(horizontal = 10.dp, vertical = if (bajo()) 4.dp else 8.dp)) { contenido() }
     }
 }
 
+/** Ocupa el sitio que deja el botón: si falta altura, se recorta el texto, nunca el botón. */
 @Composable
-private fun Dato(etiqueta: String, grande: String, nota: String) {
-    Column(GlanceModifier.fillMaxWidth()) {
+private fun ColumnScope.Dato(etiqueta: String, grande: String, nota: String) {
+    Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
         Text(etiqueta.uppercase(), style = estiloEtiqueta(), maxLines = 1)
-        Text(grande, style = estiloTitulo(PalomarColors.Tinta, tam = 28), maxLines = 1)
+        Text(grande, style = estiloTitulo(PalomarColors.Tinta, tam = if (bajo()) 22 else 28), maxLines = 1)
         Text(nota, style = estiloTexto(PalomarColors.Secundario, tam = 12), maxLines = 1)
     }
 }
 
 @Composable
 private fun ColumnScope.BotonWidget(texto: String, fondo: Color, color: Color, accion: androidx.glance.action.Action) {
-    Spacer(GlanceModifier.defaultWeight())
+    // Textos largos («SE HA DESPERTADO») en medio widget estrecho: letra más pequeña para que quepan.
+    val ancho = LocalSize.current.width
+    val tam = when {
+        texto.length > 12 && ancho < 300.dp -> 13
+        bajo() -> 15
+        else -> 17
+    }
     Box(
-        GlanceModifier.fillMaxWidth().height(44.dp).background(fondo).clickable(accion),
+        GlanceModifier.fillMaxWidth().height(if (bajo()) 36.dp else 44.dp).background(fondo).clickable(accion),
         contentAlignment = Alignment.Center,
-    ) { Text(texto.uppercase(), style = estiloTitulo(color, tam = 17), maxLines = 1) }
+    ) { Text(texto.uppercase(), style = estiloTitulo(color, tam = tam), maxLines = 1) }
 }
 
 @Composable
 private fun ColumnScope.BotonDeshacer() {
-    Spacer(GlanceModifier.defaultWeight())
-    Box(GlanceModifier.fillMaxWidth().height(44.dp).background(PalomarColors.Tinta).padding(2.dp).clickable(actionRunCallback<DeshacerWidget>())) {
+    Box(GlanceModifier.fillMaxWidth().height(if (bajo()) 36.dp else 44.dp).background(PalomarColors.Tinta).padding(2.dp).clickable(actionRunCallback<DeshacerWidget>())) {
         Box(GlanceModifier.fillMaxSize().background(PalomarColors.Cal), contentAlignment = Alignment.Center) {
-            Text("DESHACER", style = estiloTitulo(PalomarColors.Tinta, tam = 17))
+            Text("DESHACER", style = estiloTitulo(PalomarColors.Tinta, tam = if (bajo()) 15 else 17))
         }
     }
 }
