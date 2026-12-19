@@ -32,6 +32,11 @@ import androidx.navigation.compose.rememberNavController
 import com.juangarciaoro.elpalomar.ui.AppViewModel
 import com.juangarciaoro.elpalomar.ui.EstadoApp
 import com.juangarciaoro.elpalomar.ui.ajustes.AjustesScreen
+import com.juangarciaoro.elpalomar.ui.bebe.AlimentoScreen
+import com.juangarciaoro.elpalomar.ui.bebe.Apartado
+import com.juangarciaoro.elpalomar.ui.bebe.BebeScreen
+import com.juangarciaoro.elpalomar.ui.bebe.SemanaSuenoScreen
+import com.juangarciaoro.elpalomar.ui.bebe.SemanaTomasScreen
 import com.juangarciaoro.elpalomar.ui.catalogo.CatalogoScreen
 import com.juangarciaoro.elpalomar.ui.compra.CompraScreen
 import com.juangarciaoro.elpalomar.ui.components.BarraPestanas
@@ -59,6 +64,10 @@ object Rutas {
     const val CATALOGO = "catalogo"
     const val AJUSTES = "ajustes"
     const val OTRO_HOGAR = "otro-hogar"
+    const val BEBE = "bebe"
+    const val BEBE_SEMANA_TOMAS = "bebe-semana-tomas"
+    const val BEBE_SEMANA_SUENO = "bebe-semana-sueno"
+    const val BEBE_ALIMENTO = "bebe-alimento" // bebe-alimento/{id}
 }
 
 private val PESTANAS = listOf(
@@ -76,6 +85,11 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
     val entrada by nav.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
     val cab = DatosCabecera.de(estado)
+    val bebe = estado.perfil.bebe
+    // La pestaña Bebé solo existe si el hogar tiene la sección encendida (Ajustes → Secciones del hogar).
+    val pestanas = if (bebe.activo) PESTANAS + Pestana(Rutas.BEBE, bebe.titulo.takeIf { it.length <= 8 } ?: "Bebé") else PESTANAS
+    // Apartado de Bebé pedido desde un widget (tomas o sueño).
+    var apartadoBebe by remember { mutableStateOf<Apartado?>(null) }
     // Cambiar de pestaña como lo hace la barra (sin apilar pantallas y recordando dónde se estaba).
     val irAPestana = { ruta: String ->
         nav.navigate(ruta) {
@@ -163,6 +177,21 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                         onBorrarCuenta = vm::borrarCuenta,
                     )
                 }
+                composable(Rutas.BEBE) {
+                    BebeScreen(
+                        cab, estado.hogarId, bebe,
+                        apartadoInicial = apartadoBebe,
+                        onApartadoAtendido = { apartadoBebe = null },
+                        onSemanaTomas = { nav.navigate(Rutas.BEBE_SEMANA_TOMAS) },
+                        onSemanaSueno = { nav.navigate(Rutas.BEBE_SEMANA_SUENO) },
+                        onAlimento = { id -> nav.navigate("${Rutas.BEBE_ALIMENTO}/$id") },
+                    )
+                }
+                composable(Rutas.BEBE_SEMANA_TOMAS) { SemanaTomasScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }) }
+                composable(Rutas.BEBE_SEMANA_SUENO) { SemanaSuenoScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }) }
+                composable("${Rutas.BEBE_ALIMENTO}/{id}") { entrada ->
+                    AlimentoScreen(estado.hogarId, entrada.arguments?.getString("id").orEmpty(), cab.nombreUsuario, onVolver = { nav.popBackStack() })
+                }
                 composable(Rutas.OTRO_HOGAR) {
                     SinHogarScreen(
                         nombreUsuario = cab.nombreUsuario,
@@ -176,7 +205,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
             }
         }
         // Con el teclado abierto se oculta la barra para dejar sitio a lo que se escribe.
-        val conBarra = PESTANAS.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible
+        val conBarra = pestanas.any { it.ruta == rutaActual } && !WindowInsets.isImeVisible
         // Sin red, una franja encima de la barra (o del borde inferior si no hay barra).
         val actualizacionLista by Actualizaciones.lista.collectAsStateWithLifecycle()
         if (actualizacionLista) {
@@ -191,7 +220,7 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
             )
         }
         if (conBarra) {
-            BarraPestanas(PESTANAS, rutaActual, onSeleccionar = { p -> irAPestana(p.ruta) })
+            BarraPestanas(pestanas, rutaActual, onSeleccionar = { p -> irAPestana(p.ruta) })
         }
     }
 
@@ -211,6 +240,14 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
             d == Destino.COMPRA -> irAPestana(Rutas.COMPRA)
             d == Destino.COMPRA_ANADIR -> { enfocarAnadir = true; irAPestana(Rutas.COMPRA) }
             d == Destino.MENU -> irAPestana(Rutas.MENU)
+            d == Destino.BEBE_TOMAS || d == Destino.BEBE_SUENO -> {
+                if (bebe.activo) {
+                    apartadoBebe = if (d == Destino.BEBE_SUENO) Apartado.SUENO else Apartado.TOMAS
+                    irAPestana(Rutas.BEBE)
+                } else {
+                    nav.navigate(Rutas.AJUSTES) // sección apagada: el widget lo dice y abre Ajustes
+                }
+            }
             d.startsWith("receta:") -> nav.navigate("${Rutas.RECETA}/${d.removePrefix("receta:")}")
             else -> irAPestana(Rutas.INICIO)
         }

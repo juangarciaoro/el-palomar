@@ -32,6 +32,16 @@ class AppContainer {
     fun datosDe(hogarId: String): DatosHogar =
         datos?.takeIf { it.hogarId == hogarId } ?: DatosHogar(db, hogarId) { auth.currentUser?.uid }.also { datos = it }
 
+    /** Nombre del usuario con sesión (para firmar lo que se apunta desde un widget). */
+    suspend fun nombreUsuario(): String {
+        val uid = auth.currentUser?.uid ?: return ""
+        return db.collection("users").document(uid).leer()?.getString("displayName")
+            ?: auth.currentUser?.displayName?.substringBefore(' ').orEmpty()
+    }
+
+    /** Documento de un hogar (los widgets leen de aquí los ajustes del bebé). */
+    fun hogarDoc(hogarId: String) = db.collection("hogares").document(hogarId)
+
     /** Hogar activo del usuario con sesión (para los widgets, que no tienen el AppViewModel). Null si no hay sesión u hogar. */
     suspend fun hogarActivo(): String? {
         val uid = auth.currentUser?.uid ?: return null

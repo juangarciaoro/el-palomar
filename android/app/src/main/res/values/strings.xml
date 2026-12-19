@@ -4,5 +4,11 @@
     <string name="widget_compra_nombre">Lista de la compra</string>
     <string name="widget_compra_descripcion">Lo que falta, por secciones. Toca un producto para marcarlo.</string>
     <string name="widget_menu_nombre">Menú de hoy</string>
+    <string name="widget_tomas_nombre">Bebé: tomas</string>
+    <string name="widget_tomas_descripcion">Última toma y botón «A comer» para apuntar otra sin abrir la app.</string>
+    <string name="widget_sueno_nombre">Bebé: sueño</string>
+    <string name="widget_sueno_descripcion">Si duerme o está despierto, con el botón para apuntar el cambio.</string>
+    <string name="widget_bebe_nombre">Bebé: tomas y sueño</string>
+    <string name="widget_bebe_descripcion">Última toma y sueño, cada uno con su botón.</string>
     <string name="widget_menu_descripcion">La comida y la cena de hoy (desde las diez de la noche, las de mañana).</string>
 </resources>

@@ -81,6 +81,8 @@ object Destino {
     const val COMPRA = "compra"
     const val COMPRA_ANADIR = "compra-anadir"
     const val MENU = "menu"
+    const val BEBE_TOMAS = "bebe-tomas"
+    const val BEBE_SUENO = "bebe-sueno"
     fun receta(id: String) = "receta:$id"
 }
 
@@ -92,8 +94,9 @@ internal fun abrirApp(context: Context, destino: String): Action = actionStartAc
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
 )
 
-/** Vuelve a pintar los dos widgets (la app lo llama al pasar a segundo plano, por si ha cambiado algo). */
+/** Vuelve a pintar todos los widgets (la app lo llama al pasar a segundo plano, por si ha cambiado algo). */
 suspend fun actualizarWidgets(context: Context) {
     runCatching { WidgetCompra().updateAll(context) }
     runCatching { WidgetMenu().updateAll(context) }
+    actualizarWidgetsBebe(context)
 }

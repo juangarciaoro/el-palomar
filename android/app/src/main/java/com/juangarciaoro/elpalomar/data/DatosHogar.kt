@@ -19,4 +19,5 @@ class DatosHogar(db: FirebaseFirestore, val hogarId: String, uidActual: () -> St
     )
     val recetas = RecetasRepository(hogar.collection("recetario"), hogar.collection("fotos"), uidActual)
     val menu = MenuRepository(hogar.collection("menu"), uidActual)
+    val bebe = BebeRepository(hogar.collection("bebeTomas"), hogar.collection("bebeSueno"), hogar.collection("bebeAlimentos"), uidActual)
 }

@@ -53,6 +53,40 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_menu" />
         </receiver>
+        <!-- Widgets de la sección Bebé: solo funcionan si el hogar la tiene encendida. -->
+        <receiver
+            android:name=".widget.ReceptorWidgetTomas"
+            android:exported="true"
+            android:label="@string/widget_tomas_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tomas" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetSueno"
+            android:exported="true"
+            android:label="@string/widget_sueno_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sueno" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetBebe"
+            android:exported="true"
+            android:label="@string/widget_bebe_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bebe" />
+        </receiver>
 
         <!-- Permite que la app de cámara guarde la foto de una receta en nuestra caché. -->
         <provider
