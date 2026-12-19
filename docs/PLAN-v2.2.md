@@ -103,7 +103,7 @@ La v1 avisaba de las versiones nuevas de Play y la v2 lo había perdido. Vuelve 
 ## Sección Bebé (decidida por Juan el 19 dic 2026)
 Maqueta con el estilo actual: https://claude.ai/artifact/545bK9mPxrVVaSGkvvw4fY
 
-### 12. Sección Bebé
+### 12. Sección Bebé ✅ hecho (19 dic 2026; falta publicar)
 Tomas de biberón, sueño y alimentos que va probando, compartidos al momento entre los miembros del hogar.
 
 **Activación y ajustes** (Ajustes → Secciones del hogar, solo admins)
@@ -134,8 +134,8 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 
 **Widgets** (Glance, junto a los de compra y menú)
 - Al tocarlo **registra la toma directamente**, sin abrir la app. Muestra la hora de la última toma y las de hoy, nunca «hace X min»: Android no refresca los widgets lo bastante a menudo.
-- Tras tocar: «Apuntada 16:40 · DESHACER» durante 2 minutos. Un segundo toque en menos de 1 minuto se ignora.
-- Versión cuadrada y alargada (4 × 1). Si la sección está apagada, el widget lo dice y abre Ajustes.
+- Tras tocar: «Apuntada 16:40 · DESHACER» durante 2 minutos. Un segundo toque en menos de 1 minuto se ignora, y «DESHACER» no hace caso a toques en el primer segundo y medio (sería un doble toque sin querer).
+- Tomas y sueño son widgets de 2 × 2. Si la sección está apagada, el widget lo dice y abre Ajustes.
 - **Widget del sueño**: «Duerme desde 15:10 · SE HA DESPERTADO» o «Despierto desde 16:40 · SE HA DORMIDO», con lo dormido hoy. Mismo deshacer de 2 minutos.
 - **Widget combinado** (4 × 2): última toma con «A COMER» y sueño con su botón, uno al lado del otro.
 
@@ -147,7 +147,7 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
   - `bebeAlimentos`: `{nombre, nombreNorm, alergeno, porProbar, pruebas: [{fecha, cara, reaccion, nota?}]}`.
 - Las leen y escriben los miembros, con validación de tipos. Se prueban con `reglas.test.js`, y el **despliegue de reglas se hace con permiso de Juan**.
 - Lógica pura en `data/modelo/Bebe.kt` (estadísticas por día, reparto del sueño a medianoche, intervalos, alérgenos), con pruebas JUnit.
-- Política de privacidad (`www/privacy.html`): añadir los datos del bebé.
+- Política de privacidad (`www/privacy.html`): datos del bebé añadidos.
 
 **Orden de trabajo** (commit y push tras cada parte):
 1. Ajustes, modelo y reglas.

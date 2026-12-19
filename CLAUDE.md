@@ -12,7 +12,7 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 |---|---|
 | `android/` | **App v2** nativa (Kotlin + Jetpack Compose). Es lo que se desarrolla. |
 | `www/privacy.html` | Política de privacidad. GitHub Pages publica `www/` al subir a `main` (https://juangarciaoro.github.io/el-palomar/privacy.html; Play la exige, y `#borrar-cuenta` es la URL de eliminación de cuentas). |
-| `firestore.rules` | Reglas de la v2, desplegadas (16 dic 2026). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
+| `firestore.rules` | Reglas de la v2, desplegadas (última vez 19 dic 2026, con la sección Bebé). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
 | `scripts/migracion-v2/normalizacion.js` | Normalización de nombres en JS (+ test); debe coincidir con la de Kotlin. La migración v1 → v2 ya se hizo (16 dic 2026) y su script se retiró (está en el historial de git). |
 | `scripts/pruebas/` | `entrar.js` (usuarios de prueba, que se mantienen) y `reglas.test.js` (reglas en el emulador). |
 | `package.json` | Solo dependencias de los scripts Node (Admin SDK). Usan la service account local, fuera de git. |
@@ -54,7 +54,7 @@ ui/navigation/       NavHost, rutas, barra de pestañas, datos de cabecera
 ui/<pantalla>/       Una carpeta por pantalla: XxxScreen.kt (+ XxxViewModel.kt cuando tenga estado)
 ui/components/       Piezas reutilizables con la identidad visual (Cabecera, Botones, BarraPestanas…)
 ui/theme/            PalomarColors, PalomarType, PalomarTheme
-widget/              Widgets de inicio con Glance (compra y menú de hoy); abren la app con el extra `destino`
+widget/              Widgets de inicio con Glance (compra, menú de hoy y bebé: tomas, sueño y combinado); abren la app con el extra `destino`
 ```
 
 Convenciones:
@@ -84,4 +84,5 @@ Convenciones:
 - **Semana del menú configurable por hogar** (Ajustes → Semana del menú; campo `semana: {dia, franja}` del hogar, `InicioSemana` en `data/modelo/Semana.kt`). Solo se elige el inicio; el final es la franja anterior al siguiente inicio. Por defecto martes cena: 8 días, el primer martes solo cena y el último solo comida.
 - Un hueco del menú puede ser receta, texto libre, "fuera de casa" o "sobras" (el puchero se repite muchas cenas seguidas).
 - Lo cogido en la compra se marca y se tacha, no desaparece hasta limpiar.
+- **Sección Bebé** (tomas, sueño, alimentos) activable por hogar en Ajustes (campo `bebe` del hogar; colecciones `bebeTomas`, `bebeSueno`, `bebeAlimentos`). Encendida solo en El Palomar. Lógica en `data/modelo/Bebe.kt`.
 - Multi-hogar: cada usuario tiene `activeHogarId`; los datos cuelgan de `hogares/{hogarId}/...`.

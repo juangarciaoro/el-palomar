@@ -21,7 +21,7 @@
 <body>
 <div class="wrap">
   <h1>Política de Privacidad</h1>
-  <p class="sub">Aplicación <strong>El Palomar</strong> &nbsp;·&nbsp; Última actualización: 16 de diciembre de 2026</p>
+  <p class="sub">Aplicación <strong>El Palomar</strong> &nbsp;·&nbsp; Última actualización: 19 de diciembre de 2026</p>
 
   <h2>1. Responsable del tratamiento</h2>
   <p>El Palomar es una aplicación de gestión doméstica desarrollada por <strong>El Palomar</strong>. Para cualquier consulta relacionada con la privacidad puedes escribir a través de la página de soporte de la aplicación.</p>
@@ -31,6 +31,7 @@
     <li><strong>Cuenta de Google:</strong> nombre, dirección de correo electrónico y foto de perfil, obtenidos al iniciar sesión con Google (Firebase Authentication).</li>
     <li><strong>Contenido del hogar:</strong> menús semanales, lista de la compra, catálogo de productos, secciones y recetas que tú y los miembros de tu hogar introducís voluntariamente.</li>
     <li><strong>Fotos de recetas:</strong> si haces o eliges una foto para una receta, la aplicación la reduce y la guarda en Firebase Firestore junto a la receta. La cámara solo se usa cuando tú la abres para eso.</li>
+    <li><strong>Sección Bebé (opcional):</strong> solo si un administrador del hogar la activa en Ajustes. Guarda el nombre y la fecha de nacimiento del bebé (si se indican), la hora de las tomas (y la cantidad, si se activa), las horas de sueño y los alimentos que ha probado con la reacción y las notas que escribáis. Lo ven solo los miembros del hogar.</li>
     <li><strong>Identificadores técnicos:</strong> ID de usuario y ID de hogar, almacenados en Firebase Firestore para asociar los datos a la cuenta correcta.</li>
   </ul>
 
@@ -53,7 +54,7 @@
   <p>Desde la aplicación: <strong>Inicio → tu inicial (arriba a la derecha) → Ajustes → Borrar mi cuenta</strong>. Te pedirá tu cuenta de Google para confirmar y, al aceptar, se borra al momento:</p>
   <ul>
     <li>Tu cuenta, tu perfil (nombre, correo y foto) y tu pertenencia a cada hogar.</li>
-    <li>Los hogares en los que eras la única persona, con todo su contenido (compra, catálogo, menú, recetas y fotos).</li>
+    <li>Los hogares en los que eras la única persona, con todo su contenido (compra, catálogo, menú, recetas, fotos y datos del bebé).</li>
   </ul>
   <p>El contenido de los hogares que compartes con otras personas no se borra, porque también es suyo; si eras el dueño, el hogar pasa a otro miembro. No se guarda ninguna copia de los datos borrados.</p>
 
@@ -64,7 +65,7 @@
   <p>El acceso a los datos está protegido mediante las reglas de seguridad de Firebase Firestore: cada usuario solo puede leer y escribir los datos del hogar al que pertenece. La comunicación se realiza siempre mediante HTTPS/TLS.</p>
 
   <h2>9. Menores</h2>
-  <p>La aplicación no está dirigida a menores de 13 años ni recopila conscientemente datos de menores.</p>
+  <p>La aplicación no está dirigida a menores de 13 años ni recopila conscientemente datos de menores como usuarios. La sección Bebé guarda datos sobre un bebé que introducen sus padres o cuidadores, miembros adultos del hogar; se pueden borrar en cualquier momento desde la aplicación o borrando el hogar.</p>
 
   <h2>10. Cambios en esta política</h2>
   <p>Cualquier modificación relevante se comunicará dentro de la aplicación. La fecha de «Última actualización» refleja siempre la versión vigente.</p>
