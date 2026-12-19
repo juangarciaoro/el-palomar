@@ -27,7 +27,7 @@ class CuentaRepository(
     private val sesion: SesionRepository,
 ) {
     /** Colecciones v2 de cada hogar (las de la v1 se borran aparte, en la Fase 4). */
-    private val colecciones = listOf("lista", "catalogo", "secciones", "menu", "fotos", "recetario")
+    private val colecciones = listOf("lista", "catalogo", "secciones", "menu", "fotos", "recetario", "bebeTomas", "bebeSueno", "bebeAlimentos")
 
     suspend fun borrarCuenta(context: Context, hogarIds: List<String>) {
         val usuario = auth.currentUser ?: error("No hay sesión.")

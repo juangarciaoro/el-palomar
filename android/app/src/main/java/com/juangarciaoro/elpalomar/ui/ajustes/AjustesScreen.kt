@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juangarciaoro.elpalomar.data.Invitacion
 import com.juangarciaoro.elpalomar.data.Miembro
+import com.juangarciaoro.elpalomar.data.modelo.ConfigBebe
 import com.juangarciaoro.elpalomar.data.modelo.Franja
 import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.ui.EstadoApp
@@ -59,12 +60,25 @@ import com.juangarciaoro.elpalomar.ui.hogar.HogarViewModel
 import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
 import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Política de privacidad publicada en GitHub Pages (Play la exige). */
 private const val URL_PRIVACIDAD = "https://juangarciaoro.github.io/el-palomar/privacy.html"
+
+private val FORMATO_NACIMIENTO = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", DatosCabecera.ES)
 
 private val FORMATO_CADUCA = DateTimeFormatter.ofPattern("EEEE d 'a las' HH:mm", DatosCabecera.ES)
 
@@ -95,6 +109,8 @@ fun AjustesScreen(
     var editandoMiNombre by remember { mutableStateOf(false) }
     var editandoHogar by remember { mutableStateOf(false) }
     var editandoSemana by remember { mutableStateOf(false) }
+    var editandoNombreBebe by remember { mutableStateOf(false) }
+    var editandoNacimiento by remember { mutableStateOf(false) }
     var quitando by remember { mutableStateOf<Miembro?>(null) }
     var confirmarSalir by remember { mutableStateOf(false) }
     var confirmarCerrarSesion by remember { mutableStateOf(false) }
@@ -157,6 +173,35 @@ fun AjustesScreen(
                 error?.let { Text(it, style = PalomarType.Nota, color = PalomarColors.Almagra, modifier = Modifier.padding(top = 8.dp)) }
             }
 
+            // Secciones opcionales del hogar (de momento, solo Bebé). Apagadas por defecto.
+            TituloSeccion("Secciones del hogar")
+            val bebe = perfil.bebe
+            FilaInterruptor(
+                "Bebé",
+                "Tomas de biberón, sueño y alimentos que va probando. Añade una pestaña y sus widgets.",
+                activo = bebe.activo, habilitado = perfil.esAdmin,
+            ) { vm.cambiarBebe(bebe.copy(activo = it)) }
+            if (bebe.activo) {
+                Fila("Nombre", bebe.nombre ?: "Sin poner (se verá «Bebé»)", accion = if (perfil.esAdmin) "Cambiar" else null) { editandoNombreBebe = true }
+                Fila(
+                    "Fecha de nacimiento",
+                    bebe.nacimiento?.let { n ->
+                        n.format(FORMATO_NACIMIENTO) + (ConfigBebe.edad(n, java.time.LocalDate.now())?.let { " · $it" } ?: "")
+                    } ?: "Sin poner",
+                    accion = if (perfil.esAdmin) "Cambiar" else null,
+                ) { editandoNacimiento = true }
+                FilaInterruptor(
+                    "Apuntar cantidad (ml)",
+                    "Tras «A comer», botones rápidos para apuntar los ml del biberón.",
+                    activo = bebe.ml, habilitado = perfil.esAdmin,
+                ) { vm.cambiarBebe(bebe.copy(ml = it)) }
+            }
+            if (!perfil.esAdmin) {
+                Text("Solo los administradores del hogar pueden cambiarlo.", style = PalomarType.Nota, color = PalomarColors.Secundario, modifier = Modifier.padding(top = 8.dp))
+            } else {
+                Text("Al apagarla no se borra nada: los datos vuelven al encenderla.", style = PalomarType.Nota, color = PalomarColors.Secundario, modifier = Modifier.padding(top = 8.dp))
+            }
+
             // Mantenimiento: el catálogo se toca poco, por eso vive aquí y no en la Compra.
             TituloSeccion("Compra")
             Fila("", "Catálogo de productos y secciones", accion = "Abrir") { onCatalogo() }
@@ -199,6 +244,16 @@ fun AjustesScreen(
     }
     if (editandoSemana) {
         DialogoInicioSemana(perfil.inicioSemana, vm::cambiarInicioSemana) { editandoSemana = false }
+    }
+    if (editandoNombreBebe) {
+        DialogoTexto("Nombre del bebé", perfil.bebe.nombre.orEmpty(), "Nombre", { vm.cambiarBebe(perfil.bebe.copy(nombre = it.trim())) }) { editandoNombreBebe = false }
+    }
+    if (editandoNacimiento) {
+        DialogoFecha(
+            perfil.bebe.nacimiento,
+            onGuardar = { vm.cambiarBebe(perfil.bebe.copy(nacimiento = it)) },
+            onCancelar = { editandoNacimiento = false },
+        )
     }
     quitando?.let { m ->
         DialogoConfirmar(
@@ -336,4 +391,77 @@ private fun DialogoInicioSemana(actual: InicioSemana, onGuardar: (InicioSemana) 
             TextButton(onClick = onCancelar) { Text("CANCELAR", style = PalomarType.Boton, color = PalomarColors.Secundario) }
         },
     )
+}
+
+/** Fila con un interruptor a la derecha (cuadrado, como el resto de la app). Toda la fila lo cambia. */
+@Composable
+private fun FilaInterruptor(titulo: String, nota: String, activo: Boolean, habilitado: Boolean, onCambio: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+            .then(if (habilitado) Modifier.toggleable(value = activo, role = Role.Switch, onValueChange = onCambio) else Modifier)
+            .padding(vertical = 12.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(titulo, style = PalomarType.Cuerpo, color = PalomarColors.Tinta)
+            Text(nota, style = PalomarType.Nota, color = PalomarColors.Secundario)
+        }
+        Interruptor(activo, habilitado)
+    }
+    Separador()
+}
+
+/** Interruptor cuadrado: cobalto con la baldosa a la derecha si está encendido. */
+@Composable
+private fun Interruptor(activo: Boolean, habilitado: Boolean) {
+    val fondo = if (activo) PalomarColors.Cobalto else PalomarColors.Linea
+    Box(
+        contentAlignment = if (activo) Alignment.CenterEnd else Alignment.CenterStart,
+        modifier = Modifier.size(width = 52.dp, height = 30.dp)
+            .background(if (habilitado) fondo else fondo.copy(alpha = 0.45f))
+            .then(if (activo) Modifier else Modifier.border(2.dp, PalomarColors.Apagado))
+            .padding(4.dp),
+    ) {
+        Box(Modifier.size(if (activo) 22.dp else 18.dp).background(if (activo) PalomarColors.Cal else PalomarColors.Apagado))
+    }
+}
+
+/** Calendario para elegir una fecha pasada (o quitarla). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DialogoFecha(inicial: LocalDate?, onGuardar: (LocalDate?) -> Unit, onCancelar: () -> Unit) {
+    val hoyUtc = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val estado = rememberDatePickerState(
+        initialSelectedDateMillis = inicial?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= hoyUtc
+        },
+    )
+    val colores = DatePickerDefaults.colors(
+        containerColor = PalomarColors.Cal,
+        selectedDayContainerColor = PalomarColors.Cobalto,
+        todayDateBorderColor = PalomarColors.Cobalto,
+        todayContentColor = PalomarColors.Cobalto,
+    )
+    DatePickerDialog(
+        onDismissRequest = onCancelar,
+        shape = RectangleShape,
+        colors = colores,
+        confirmButton = {
+            TextButton(onClick = {
+                estado.selectedDateMillis?.let { onGuardar(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                onCancelar()
+            }) { Text("GUARDAR", style = PalomarType.Boton, color = PalomarColors.Cobalto) }
+        },
+        dismissButton = {
+            Row {
+                if (inicial != null) {
+                    TextButton(onClick = { onGuardar(null); onCancelar() }) { Text("QUITAR", style = PalomarType.Boton, color = PalomarColors.Almagra) }
+                }
+                TextButton(onClick = onCancelar) { Text("CANCELAR", style = PalomarType.Boton, color = PalomarColors.Secundario) }
+            }
+        },
+    ) {
+        DatePicker(state = estado, colors = colores, showModeToggle = false)
+    }
 }

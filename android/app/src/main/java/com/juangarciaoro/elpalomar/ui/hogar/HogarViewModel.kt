@@ -1,5 +1,6 @@
 package com.juangarciaoro.elpalomar.ui.hogar
 
+import com.juangarciaoro.elpalomar.data.modelo.ConfigBebe
 import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -66,6 +67,7 @@ class HogarViewModel(
     fun revocar(codigo: String) = repo.revocar(codigo)
     fun renombrar(nombre: String) { if (nombre.isNotBlank()) repo.renombrar(hogarId, nombre) }
     fun cambiarInicioSemana(inicio: InicioSemana) = repo.cambiarInicioSemana(hogarId, inicio)
+    fun cambiarBebe(config: ConfigBebe) = repo.cambiarBebe(hogarId, config)
     fun expulsar(miembro: Miembro) = repo.expulsar(hogarId, miembro.uid)
 
     companion object {

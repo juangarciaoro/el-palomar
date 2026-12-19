@@ -111,6 +111,29 @@ async function caso(nombre, debe, promesa) {
   console.log('Colecciones de la v1');
   await caso('leer compra v1', false, juan.collection(`hogares/${H}/compra`).get());
 
+  console.log('Bebé');
+  const ts = () => firebase.firestore.Timestamp.now();
+  const ajeno = como('ajeno');
+  await caso('admin enciende la sección', true, laura.doc(`hogares/${H}`).update({ bebe: { activo: true, nombre: 'Lucía', nacimiento: '2026-06-10', ml: false } }));
+  await caso('admin la configura sin nombre ni fecha', true, laura.doc(`hogares/${H}`).update({ bebe: { activo: true, nombre: null, nacimiento: null, ml: true } }));
+  await caso('miembro normal no la enciende', false, mario.doc(`hogares/${H}`).update({ bebe: { activo: true, ml: false } }));
+  await caso('fecha con formato raro', false, laura.doc(`hogares/${H}`).update({ bebe: { activo: true, nacimiento: '10/06/2026', ml: false } }));
+  await caso('campo desconocido en bebe', false, laura.doc(`hogares/${H}`).update({ bebe: { activo: true, ml: false, otro: 1 } }));
+  await caso('miembro apunta una toma', true, mario.doc(`hogares/${H}/bebeTomas/t1`).set({ hora: ts(), uid: 'mario', quien: 'Mario', ml: null }));
+  await caso('toma con ml', true, mario.doc(`hogares/${H}/bebeTomas/t2`).set({ hora: ts(), uid: 'mario', quien: 'Mario', ml: 120 }));
+  await caso('otro miembro corrige la hora', true, juan.doc(`hogares/${H}/bebeTomas/t1`).update({ hora: ts() }));
+  await caso('toma sin hora', false, mario.doc(`hogares/${H}/bebeTomas/t3`).set({ uid: 'mario', quien: 'Mario' }));
+  await caso('toma con ml absurdos', false, mario.doc(`hogares/${H}/bebeTomas/t3`).set({ hora: ts(), uid: 'mario', quien: 'Mario', ml: 5000 }));
+  await caso('ajeno no lee las tomas', false, ajeno.collection(`hogares/${H}/bebeTomas`).get());
+  await caso('borrar una toma', true, juan.doc(`hogares/${H}/bebeTomas/t2`).delete());
+  await caso('se duerme', true, laura.doc(`hogares/${H}/bebeSueno/s1`).set({ inicio: ts(), fin: null, uid: 'laura', quien: 'Laura' }));
+  await caso('se despierta', true, juan.doc(`hogares/${H}/bebeSueno/s1`).update({ fin: ts() }));
+  await caso('sueño con fin de texto', false, laura.doc(`hogares/${H}/bebeSueno/s2`).set({ inicio: ts(), fin: 'luego', uid: 'laura', quien: 'Laura' }));
+  await caso('alimento probado', true, laura.doc(`hogares/${H}/bebeAlimentos/huevo`).set({ nombre: 'Huevo', nombreNorm: 'huevo', alergeno: true, pruebas: [{ id: 'a', fecha: '2026-12-19', cara: 'alegre', reaccion: false, nota: null }], creado: ahora() }));
+  await caso('alimento por probar', true, mario.doc(`hogares/${H}/bebeAlimentos/mango`).set({ nombre: 'Mango', nombreNorm: 'mango', alergeno: false, pruebas: [] }));
+  await caso('alimento sin nombre', false, mario.doc(`hogares/${H}/bebeAlimentos/x`).set({ nombre: '', nombreNorm: '', alergeno: false, pruebas: [] }));
+  await caso('ajeno no escribe alimentos', false, ajeno.doc(`hogares/${H}/bebeAlimentos/y`).set({ nombre: 'Pera', nombreNorm: 'pera', alergeno: false, pruebas: [] }));
+
   console.log('Ajustes');
   await caso('admin renombra el hogar', true, laura.doc(`hogares/${H}`).update({ nombre: 'El Palomar 2' }));
   await caso('miembro no renombra el hogar', false, mario.doc(`hogares/${H}`).update({ nombre: 'Mío' }));

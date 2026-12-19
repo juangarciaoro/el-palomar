@@ -37,6 +37,18 @@ service cloud.firestore {
             && d.semana.franja in ['comida', 'cena']);
     }
 
+    // Sección Bebé del hogar (opcional): {activo, nombre?, nacimiento? (yyyy-MM-dd), ml}.
+    function bebeValido(d) {
+      return !('bebe' in d)
+        || (d.bebe is map && d.bebe.keys().hasOnly(['activo', 'nombre', 'nacimiento', 'ml'])
+            && d.bebe.get('activo', false) is bool
+            && d.bebe.get('ml', false) is bool
+            && textoOpcional(d.bebe.get('nombre', null), 40)
+            && (d.bebe.get('nacimiento', null) == null
+                || (d.bebe.nacimiento is string && d.bebe.nacimiento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))));
+    }
+    function quienValido(d) { return d.uid is string && textoEntre(d.quien, 0, 40); }
+
     // ─── Perfiles ────────────────────────────────────────────────────────────────
     // Lectura abierta a usuarios autenticados para mostrar nombres de los miembros.
     // TODO: restringir a quienes compartan hogar copiando el nombre en members/{uid}.
@@ -75,12 +87,14 @@ service cloud.firestore {
       allow read: if miembro(hogarId);
       allow create: if autenticado() && request.resource.data.ownerId == uid()
                     && textoEntre(request.resource.data.nombre, 1, 40)
-                    && semanaValida(request.resource.data);
+                    && semanaValida(request.resource.data)
+                    && bebeValido(request.resource.data);
       // El dueño no cambia, salvo que el propio dueño traspase el hogar a otro miembro
       // (lo hace la app al borrar su cuenta si en el hogar queda más gente).
       allow update: if admin(hogarId)
                     && textoEntre(request.resource.data.nombre, 1, 40)
                     && semanaValida(request.resource.data)
+                    && bebeValido(request.resource.data)
                     && (request.resource.data.ownerId == resource.data.ownerId
                         || (resource.data.ownerId == uid()
                             && exists(/databases/$(database)/documents/hogares/$(hogarId)/members/$(request.resource.data.ownerId))));
@@ -150,6 +164,40 @@ service cloud.firestore {
         allow create, update: if miembro(hogarId)
           && request.resource.data.datos is string
           && request.resource.data.datos.size() < 1000000;
+      }
+
+      // ─── Sección Bebé ──────────────────────────────────────────────────────────
+      // Tomas de biberón: {hora, uid, quien, ml?}. Cualquier miembro puede corregir la hora o borrarla.
+      match /bebeTomas/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && soloCampos(['hora', 'uid', 'quien', 'ml'])
+          && request.resource.data.hora is timestamp
+          && quienValido(request.resource.data)
+          && (request.resource.data.get('ml', null) == null
+              || (request.resource.data.ml is int && request.resource.data.ml >= 0 && request.resource.data.ml <= 999));
+      }
+
+      // Ratos dormido: {inicio, fin?, uid, quien}. Sin fin = está durmiendo.
+      match /bebeSueno/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && soloCampos(['inicio', 'fin', 'uid', 'quien'])
+          && request.resource.data.inicio is timestamp
+          && (request.resource.data.get('fin', null) == null || request.resource.data.fin is timestamp)
+          && quienValido(request.resource.data);
+      }
+
+      // Alimentos que va probando: {nombre, nombreNorm, alergeno, pruebas: [{id, fecha, cara, reaccion, nota?}]}.
+      match /bebeAlimentos/{id} {
+        allow read, delete: if miembro(hogarId);
+        allow create, update: if miembro(hogarId)
+          && soloCampos(['nombre', 'nombreNorm', 'alergeno', 'pruebas', 'creado'])
+          && textoEntre(request.resource.data.nombre, 1, 60)
+          && request.resource.data.nombreNorm is string
+          && request.resource.data.alergeno is bool
+          && request.resource.data.pruebas is list
+          && request.resource.data.pruebas.size() <= 300;
       }
 
       function huecoValido(h) {

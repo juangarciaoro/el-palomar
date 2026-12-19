@@ -7,6 +7,7 @@ import com.google.firebase.firestore.SetOptions
 import com.juangarciaoro.elpalomar.data.firestore.aInstant
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
+import com.juangarciaoro.elpalomar.data.modelo.ConfigBebe
 import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -149,6 +150,10 @@ class HogarRepository(private val db: FirebaseFirestore) {
     /** Cambia el día y la franja en que empieza la semana del menú (solo admins, ver reglas). */
     fun cambiarInicioSemana(hogarId: String, inicio: InicioSemana) =
         hogares.document(hogarId).update("semana", inicio.aMapa()).sinEsperar("inicio de semana")
+
+    /** Ajustes de la sección Bebé (solo admins, ver reglas: bebeValido). */
+    fun cambiarBebe(hogarId: String, config: ConfigBebe) =
+        hogares.document(hogarId).update("bebe", config.aMapa()).sinEsperar("ajustes del bebé")
 
     fun expulsar(hogarId: String, uid: String) =
         hogares.document(hogarId).collection("members").document(uid).delete().sinEsperar("expulsar $uid")

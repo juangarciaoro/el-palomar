@@ -4,6 +4,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
 import com.juangarciaoro.elpalomar.data.firestore.snapshots
+import com.juangarciaoro.elpalomar.data.modelo.ConfigBebe
 import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +29,8 @@ data class Perfil(
     val hogarIds: List<String> = emptyList(),
     /** Cuándo empieza la semana del menú en el hogar activo. */
     val inicioSemana: InicioSemana = InicioSemana.PREDETERMINADA,
+    /** Sección Bebé del hogar activo (apagada por defecto). */
+    val bebe: ConfigBebe = ConfigBebe(),
 )
 
 class PerfilRepository(private val db: FirebaseFirestore) {
@@ -57,6 +60,7 @@ class PerfilRepository(private val db: FirebaseFirestore) {
                             esAdmin = m.getString("role") == "admin",
                             hogarIds = (ids + hogarId).distinct(),
                             inicioSemana = InicioSemana.desdeMapa(h?.get("semana") as? Map<*, *>),
+                            bebe = ConfigBebe.desdeMapa(h?.get("bebe") as? Map<*, *>),
                         )
                     }.catch { emit(Perfil(nombre, null, null, hogarIds = ids - hogarId)) }
                 }
