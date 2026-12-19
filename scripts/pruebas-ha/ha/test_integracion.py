@@ -16,12 +16,10 @@ from custom_components.el_palomar import palomar
 from custom_components.el_palomar.const import DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 ALEXA = "todo.alexa"
-COMPRA = "todo.el_palomar_compra"
-SENSOR = "sensor.el_palomar_compra_pendiente"
-INTERRUPTOR = "switch.el_palomar_sincronizar_con_alexa"
 
 
 class Vigilancia:
@@ -157,6 +155,14 @@ async def test_sincronizacion_completa(
     assert await hass.config_entries.async_setup(entrada.entry_id)
     await hass.async_block_till_done()
     assert entrada.state is ConfigEntryState.LOADED
+
+    # Las entidades, por su unique_id (el entity_id depende del nombre traducido).
+    registro = er.async_get(hass)
+    SENSOR = registro.async_get_entity_id("sensor", DOMAIN, f"{entrada.entry_id}_compra_pendiente")
+    COMPRA = registro.async_get_entity_id("todo", DOMAIN, f"{entrada.entry_id}_compra")
+    INTERRUPTOR = registro.async_get_entity_id("switch", DOMAIN, f"{entrada.entry_id}_sincronizar")
+    print("Entidades:", SENSOR, COMPRA, INTERRUPTOR)
+    assert SENSOR and COMPRA and INTERRUPTOR
 
     # Entidades: sensor, lista «Compra» e interruptor (apagado).
     assert hass.states.get(SENSOR).state == "1"
