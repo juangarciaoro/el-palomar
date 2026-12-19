@@ -15,7 +15,7 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 | `firestore.rules` | Reglas de la v2, desplegadas (última vez 19 dic 2026, con la sección Bebé). Probarlas con `scripts/pruebas/reglas.test.js` antes de cada despliegue. La v1 ya no funciona con ellas. |
 | `scripts/migracion-v2/normalizacion.js` | Normalización de nombres en JS (+ test); debe coincidir con la de Kotlin. La migración v1 → v2 ya se hizo (16 dic 2026) y su script se retiró (está en el historial de git). |
 | `scripts/pruebas/` | `entrar.js` (usuarios de prueba, que se mantienen) y `reglas.test.js` (reglas en el emulador). |
-| `custom_components/el_palomar/` + `hacs.json` | Integración de Home Assistant (Python) para sincronizar la compra con Alexa (plan v2.2, punto 13). Se instala desde HACS como repositorio personalizado; ver su README. |
+| `custom_components/el_palomar/` + `hacs.json` | Integración de Home Assistant (Python) para sincronizar la compra con Alexa (plan v2.2, punto 13). Se instala desde HACS como repositorio personalizado: HACS coge la **última release** de GitHub (etiquetas `ha-vX.Y.Z`), así que cada cambio necesita release nueva; ver su README. |
 | `package.json` | Solo dependencias de los scripts Node (Admin SDK). Usan la service account local, fuera de git. |
 
 ## Compilar

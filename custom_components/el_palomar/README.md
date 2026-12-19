@@ -25,3 +25,12 @@ La primera vez, Home Assistant instala la librería `google-cloud-firestore` y t
 ## Desarrollo
 
 `palomar.py` no depende de Home Assistant y se puede probar suelto con Python y `google-cloud-firestore`.
+
+## Publicar una versión nueva
+
+HACS instala la **última release de GitHub**, no la rama `main`. Para cada cambio de la integración:
+1. sube `version` en `manifest.json`;
+2. haz commit y push;
+3. publica una release desde `main` con la etiqueta `ha-vX.Y.Z` (la misma versión), marcada como «Latest».
+
+Las releases de este repo son solo de la integración. La app se publica en Google Play, sin releases de GitHub. Si algún día se crea otra release, HACS intentará instalarla.
