@@ -99,3 +99,58 @@ En la ficha de una receta, un botón que deja elegir día (de hoy a dos semanas)
 
 ### 11. Aviso de versión nueva ✅ hecho
 La v1 avisaba de las versiones nuevas de Play y la v2 lo había perdido. Vuelve con la actualización **flexible** de Google Play (`Actualizaciones.kt`, librería `play:app-update`): al abrir, Google pregunta si actualizar (una vez por versión), se descarga en segundo plano y al terminar sale la franja «Versión nueva descargada · REINICIAR». Funciona a partir de la 2.2.3 y solo con la app instalada desde Play.
+
+## Sección Bebé (decidida por Juan el 19 dic 2026)
+Maqueta con el estilo actual: https://claude.ai/artifact/545bK9mPxrVVaSGkvvw4fY
+
+### 12. Sección Bebé
+Tomas de biberón, sueño y alimentos que va probando, compartidos al momento entre los miembros del hogar.
+
+**Activación y ajustes** (Ajustes → Secciones del hogar, solo admins)
+- Interruptor «Bebé»: **apagado por defecto en todos los hogares**. En El Palomar lo enciende Claude al desplegar. Apagarlo no borra nada.
+- Encendida, aparece una 5.ª pestaña **«Bebé»** con tres apartados: **Tomas · Sueño · Alimentos**.
+- **Nombre y fecha de nacimiento**, opcionales. Sin nombre, la cabecera dice «Bebé». Con fecha, el subtítulo muestra la edad («6 meses»).
+- **Apuntar cantidad (ml)**: opcional, apagado por defecto. Encendido, tras «A comer» salen botones rápidos (90 · 120 · 150 ml y «otra»).
+
+**Tomas**
+- Botón grande **«A COMER»** fijo abajo: guarda la hora y quién la apuntó, con «Deshacer».
+- Arriba, «Última toma hace 2 h 40 min · a las 14:00 · la dio Laura».
+- Cifras del día: tomas de hoy, media entre tomas y la más larga. Lista de hoy con papelera en cada toma (con deshacer). Pulsación larga para **cambiar la hora**.
+- **«La semana»**: barras de tomas por día y tabla día a día (tomas, media, más larga).
+- Los días van **de medianoche a medianoche**. El intervalo de la primera toma del día se cuenta desde la última de la víspera.
+
+**Sueño**
+- Un botón que alterna **«SE HA DORMIDO» / «SE HA DESPERTADO»**. Mientras duerme: «Dormido desde las 15:10 · 1 h 30».
+- Cifras del día: horas dormidas en total, número de siestas y el sueño más largo. Lista con borrar (con deshacer) y cambiar las horas de inicio y fin.
+- Un sueño que cruza la medianoche se reparte entre los dos días.
+
+**Alimentos** (alimentación complementaria)
+- «¿Qué ha probado?» + tres caras (**le gusta · ni fu ni fa · no le gusta**): un toque lo apunta.
+- Se guarda **cada vez que lo prueba**. La lista enseña la última cara, cuántas veces y la fecha de la última.
+- Marca de **alérgeno**, que viene puesta sola para huevo, leche, pescado, marisco, gluten/trigo, frutos secos, cacahuete, soja y sésamo, y se puede cambiar. Casilla **«le ha sentado mal»** con nota → etiqueta «vigilar».
+- Filtros: todos · le gusta · no le gusta · a vigilar. Lista **«por probar»**: alimentos apuntados sin probar todavía.
+- Ficha de cada alimento con su historial y «¿lo ha vuelto a probar hoy?». Se pueden borrar pruebas y alimentos.
+
+**Widget** (Glance, junto a los de compra y menú)
+- Al tocarlo **registra la toma directamente**, sin abrir la app. Muestra la hora de la última toma y las de hoy, nunca «hace X min»: Android no refresca los widgets lo bastante a menudo.
+- Tras tocar: «Apuntada 16:40 · DESHACER» durante 2 minutos. Un segundo toque en menos de 1 minuto se ignora.
+- Versión cuadrada y alargada (4 × 1). Si la sección está apagada, el widget lo dice y abre Ajustes.
+
+**Datos**
+- Campo `bebe` del hogar: `{activo, nombre?, nacimiento? (yyyy-MM-dd), ml}`. Lo cambian los admins (regla nueva `bebeValido`).
+- Colecciones nuevas bajo `hogares/{id}`:
+  - `bebeTomas`: `{hora, uid, quien, ml?}`;
+  - `bebeSueno`: `{inicio, fin?, uid, quien}`;
+  - `bebeAlimentos`: `{nombre, nombreNorm, alergeno, porProbar, pruebas: [{fecha, cara, reaccion, nota?}]}`.
+- Las leen y escriben los miembros, con validación de tipos. Se prueban con `reglas.test.js`, y el **despliegue de reglas se hace con permiso de Juan**.
+- Lógica pura en `data/modelo/Bebe.kt` (estadísticas por día, reparto del sueño a medianoche, intervalos, alérgenos), con pruebas JUnit.
+- Política de privacidad (`www/privacy.html`): añadir los datos del bebé.
+
+**Orden de trabajo** (commit y push tras cada parte):
+1. Ajustes, modelo y reglas.
+2. Tomas y la semana.
+3. Widget.
+4. Sueño.
+5. Alimentos.
+6. Privacidad.
+7. Publicar en internal cuando Juan lo pida.
