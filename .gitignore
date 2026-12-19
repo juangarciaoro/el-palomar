@@ -21,3 +21,7 @@ android/keystore.properties
 
 # Preferencias personales del editor
 .vscode/
+
+# Python (integración de Home Assistant)
+__pycache__/
+*.pyc

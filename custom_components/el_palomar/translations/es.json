@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con El Palomar",
+        "description": "Pega la clave JSON de la cuenta de servicio de Firebase creada para Home Assistant (rol «Cloud Datastore User»). Se guarda solo en este Home Assistant.",
+        "data": {
+          "clave": "Clave JSON de la cuenta de servicio"
+        }
+      },
+      "hogar": {
+        "title": "Elegir hogar",
+        "description": "Hogar cuya lista de la compra se usará y lista de Alexa con la que se sincronizará más adelante.",
+        "data": {
+          "hogar": "Hogar",
+          "lista_alexa": "Lista de la compra de Alexa"
+        }
+      }
+    },
+    "error": {
+      "clave_no_valida": "Eso no parece la clave JSON de una cuenta de servicio.",
+      "sin_conexion": "No se pudo leer Firestore con esa clave. Revisa el registro de Home Assistant.",
+      "sin_hogares": "La clave funciona, pero no se ve ningún hogar."
+    },
+    "abort": {
+      "already_configured": "Ese hogar ya está configurado."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "compra_pendiente": {
+        "name": "Compra pendiente"
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to El Palomar",
+        "description": "Paste the JSON key of the Firebase service account created for Home Assistant (role \"Cloud Datastore User\"). It is stored only in this Home Assistant.",
+        "data": {
+          "clave": "Service account JSON key"
+        }
+      },
+      "hogar": {
+        "title": "Choose household",
+        "description": "Household whose shopping list will be used, and the Alexa list it will be synced with later.",
+        "data": {
+          "hogar": "Household",
+          "lista_alexa": "Alexa shopping list"
+        }
+      }
+    },
+    "error": {
+      "clave_no_valida": "That does not look like a service account JSON key.",
+      "sin_conexion": "Could not read Firestore with that key. Check the Home Assistant log.",
+      "sin_hogares": "The key works, but no household is visible."
+    },
+    "abort": {
+      "already_configured": "That household is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "compra_pendiente": {
+        "name": "Pending shopping"
+      }
+    }
+  }
+}
