@@ -321,6 +321,8 @@ class AlternarSueno : ActionCallback {
 class DeshacerWidget : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val a = AccionWidget.leer(context)
+        // «DESHACER» aparece justo donde estaba el botón: un doble toque sin querer no debe deshacer lo recién apuntado.
+        if (a != null && System.currentTimeMillis() - a.cuando < DOBLE_TOQUE_MS) return
         if (a != null && a.vigente) {
             val container = (context.applicationContext as PalomarApp).container
             container.hogarActivo()?.let { hogarId ->
@@ -336,6 +338,9 @@ class DeshacerWidget : ActionCallback {
         actualizarWidgetsBebe(context)
     }
 }
+
+/** Toques en «DESHACER» antes de este tiempo se toman por un doble toque y se ignoran. */
+private const val DOBLE_TOQUE_MS = 1_500L
 
 /** Repinta y programa otro repintado al cerrarse la ventana de «DESHACER». */
 private suspend fun trasAccion(context: Context) {

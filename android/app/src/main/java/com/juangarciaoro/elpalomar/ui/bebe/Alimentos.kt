@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -132,6 +133,7 @@ private enum class Filtro(val texto: String) { TODOS("Todos"), GUSTA("Le gusta")
 fun ApartadoAlimentos(e: EstadoBebe, vm: BebeViewModel, onAlimento: (String) -> Unit) {
     var texto by rememberSaveable { mutableStateOf("") }
     var filtro by rememberSaveable { mutableStateOf(Filtro.TODOS) }
+    val foco = LocalFocusManager.current
     val probados = e.alimentos.filter { !it.porProbar }
         .sortedWith(compareByDescending<Alimento> { it.ultima?.fecha }.thenBy { it.nombre })
     val porProbar = e.alimentos.filter { it.porProbar }.sortedBy { it.nombre }
@@ -149,11 +151,11 @@ fun ApartadoAlimentos(e: EstadoBebe, vm: BebeViewModel, onAlimento: (String) -> 
                 Spacer(Modifier.height(10.dp))
                 Text("¿QUÉ CARA HA PUESTO?", style = PalomarType.Etiqueta, color = PalomarColors.Secundario)
                 Spacer(Modifier.height(6.dp))
-                BotonesCara { c -> if (vm.probar(texto, c)) texto = "" }
+                BotonesCara { c -> if (vm.probar(texto, c)) { texto = ""; foco.clearFocus() } }
                 if (texto.isNotBlank() && e.alimentos.none { com.juangarciaoro.elpalomar.data.modelo.Normalizacion.clave(it.nombre) == com.juangarciaoro.elpalomar.data.modelo.Normalizacion.clave(texto) }) {
                     Text(
                         "AÚN NO LO HA PROBADO: GUARDAR EN «POR PROBAR»", style = PalomarType.Etiqueta, color = PalomarColors.Cobalto,
-                        modifier = Modifier.clickable(role = Role.Button) { if (vm.anadirPorProbar(texto)) texto = "" }.padding(vertical = 12.dp),
+                        modifier = Modifier.clickable(role = Role.Button) { if (vm.anadirPorProbar(texto)) { texto = ""; foco.clearFocus() } }.padding(vertical = 12.dp),
                     )
                 }
             }
@@ -260,7 +262,7 @@ fun AlimentoScreen(hogarId: String, alimentoId: String, quien: String, onVolver:
             }
             item(key = "alergeno") {
                 Row(
-                    Modifier.fillMaxWidth().toggleable(value = a.alergeno, role = Role.Checkbox) { vm.cambiarAlergeno(a, it) }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().toggleable(value = a.alergeno, role = Role.Checkbox) { vm.cambiarAlergeno(a, it) }.padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(checked = a.alergeno, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = PalomarColors.Cobalto), modifier = Modifier.padding(8.dp))
@@ -281,19 +283,21 @@ fun AlimentoScreen(hogarId: String, alimentoId: String, quien: String, onVolver:
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                     Text(if (a.porProbar) "¿LO HA PROBADO HOY?" else "¿LO HA VUELTO A PROBAR HOY?", style = PalomarType.Etiqueta, color = PalomarColors.Secundario)
                     Spacer(Modifier.height(6.dp))
-                    BotonesCara { c ->
-                        vm.probarOtraVez(a, c, reaccion, nota.takeIf { reaccion })
-                        reaccion = false
-                        nota = ""
-                    }
+                    // Primero la casilla y la nota: la cara es la que guarda.
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(value = reaccion, role = Role.Checkbox) { reaccion = it },
+                        Modifier.fillMaxWidth().toggleable(value = reaccion, role = Role.Checkbox) { reaccion = it },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = reaccion, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = PalomarColors.Almagra), modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp))
                         Text("Le ha sentado mal (rojeces, vómito…)", style = PalomarType.Cuerpo.copy(fontSize = 15.sp), color = PalomarColors.Tinta)
                     }
                     if (reaccion) CampoTexto(nota, { nota = it.take(200) }, "¿Qué ha pasado? (opcional)")
+                    Spacer(Modifier.height(10.dp))
+                    BotonesCara { c ->
+                        vm.probarOtraVez(a, c, reaccion, nota.takeIf { reaccion })
+                        reaccion = false
+                        nota = ""
+                    }
                 }
             }
             item(key = "borrar") {

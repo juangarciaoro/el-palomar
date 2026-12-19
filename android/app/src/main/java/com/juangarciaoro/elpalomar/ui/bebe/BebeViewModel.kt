@@ -25,10 +25,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -79,15 +79,19 @@ class BebeViewModel(
     private val desde: Instant = LocalDate.now().minusDays(8).atStartOfDay(ZoneId.systemDefault()).toInstant()
 
     val estado: StateFlow<EstadoBebe> = combine(
-        repo.observarTomas(desde).onStart { emit(emptyList()) }.catch { emit(emptyList()) },
-        repo.observarSuenos(desde).onStart { emit(emptyList()) }.catch { emit(emptyList()) },
-        repo.observarAlimentos().onStart { emit(emptyList()) }.catch { emit(emptyList()) },
+        repo.observarTomas(desde).reintentar(),
+        repo.observarSuenos(desde).reintentar(),
+        repo.observarAlimentos().reintentar(),
         reloj,
     ) { tomas, suenos, alimentos, ahora ->
         EstadoBebe(false, ahora, ahora.atZone(ZoneId.systemDefault()).toLocalDate(), tomas, suenos, alimentos)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoBebe())
 
     val deshacer = Deshacer()
+
+    /** Si una escucha falla (sin permiso un momento, red rara…), vuelve a intentarlo cada 10 s en vez de quedarse vacía para siempre. */
+    private fun <T> Flow<List<T>>.reintentar(): Flow<List<T>> =
+        onStart { emit(emptyList()) }.retryWhen { _, _ -> delay(10_000); true }
 
     /** Toma recién apuntada a la que se le pueden poner los ml (si el hogar los pide). */
     private val _tomaSinMl = MutableStateFlow<String?>(null)

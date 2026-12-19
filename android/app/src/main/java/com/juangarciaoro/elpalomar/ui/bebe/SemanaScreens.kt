@@ -103,7 +103,7 @@ fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit) {
             (mejorNoche?.noche?.duracion(e.ahora)?.toMinutes()?.let(::formatoDuracion) ?: "—") to ("Mejor noche" + (mejorNoche?.let { " · ${letra(it.fecha)}" } ?: "")),
         ),
         tituloBarras = "Horas dormido por día",
-        barras = semana.map { Barra(letra(it.fecha), it.total.toFloat(), "${it.total / 60}:${(it.total % 60).toString().padStart(2, '0')}", it.fecha == e.hoy) },
+        barras = semana.map { Barra(letra(it.fecha), it.total.toFloat(), "${it.total / 60}h${(it.total % 60).toString().padStart(2, '0')}", it.fecha == e.hoy) },
         cabeceraTabla = listOf("Dormido", "Siestas", "Noche"),
         filas = semana.reversed().map { d ->
             FilaTabla(
