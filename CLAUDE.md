@@ -87,3 +87,4 @@ Convenciones:
 - Lo cogido en la compra se marca y se tacha, no desaparece hasta limpiar.
 - **Sección Bebé** (tomas, sueño, alimentos) activable por hogar en Ajustes (campo `bebe` del hogar; colecciones `bebeTomas`, `bebeSueno`, `bebeAlimentos`). Encendida solo en El Palomar. Lógica en `data/modelo/Bebe.kt`.
 - Multi-hogar: cada usuario tiene `activeHogarId`; los datos cuelgan de `hogares/{hogarId}/...`.
+- **Compra ⇄ Alexa** (solo El Palomar), sin tocar la app: la integración de Home Assistant de Juan escribe en `lista` y `catalogo` con su propia cuenta de servicio (`home-assistant@…`, rol Cloud Datastore User). Lo que llega de Alexa lleva `anadidoPor: "alexa"`, y lo añadido desde Home Assistant, `"homeassistant"`. **Si cambia cómo guarda la app la lista** (campos de `lista`, normalización, `anadir`), hay que cambiar también `custom_components/el_palomar/palomar.py` y `normalizacion.py`, y publicar una release `ha-vX.Y.Z`.

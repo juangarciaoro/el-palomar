@@ -15,12 +15,18 @@ Cómo sincroniza: ver `sincronizacion.py` y docs/PLAN-v2.2.md, punto 13. A Alexa
    1. IAM y administración → Cuentas de servicio → Crear. Nombre: `home-assistant`.
    2. Rol: **Cloud Datastore User**.
    3. En la cuenta creada: Claves → Agregar clave → JSON. Se descarga un archivo. Guárdalo fuera del repo y no lo compartas.
-2. **HACS** (Marketplace) → ⋮ → Repositorios personalizados → `https://github.com/juangarciaoro/el-palomar`, tipo **Integración**. Luego busca «El Palomar», descárgalo y reinicia Home Assistant.
+2. **HACS** (Marketplace) → ⋮ → Repositorios personalizados → `https://github.com/juangarciaoro/el-palomar`, tipo **Integración**. Luego busca «El Palomar», descárgalo y reinicia Home Assistant. (El Marketplace abre la configuración nada más instalar: mejor cerrarla, reiniciar y configurar después.)
 3. Ajustes → Dispositivos y servicios → Añadir integración → **El Palomar**:
    1. pega el contenido del archivo JSON;
    2. elige el hogar y la lista de la compra de Alexa (`todo.…_lista_de_la_compra` de Alexa Devices).
 
+4. Enciende el interruptor **«Sincronizar con Alexa»**. En unos segundos, lo pendiente de cada lado aparece en el otro.
+
 La primera vez, Home Assistant instala la librería `google-cloud-firestore` y tarda un poco más.
+
+**Actualizar**: HACS → El Palomar → actualizar y reiniciar. Si no ofrece la versión nueva, usa ⋮ → «Actualizar información». La memoria de parejas y el interruptor se conservan.
+
+**Si algo va mal**: apaga el interruptor y la integración deja de tocar las dos listas al momento.
 
 ## Ver qué hace
 

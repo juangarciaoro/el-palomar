@@ -160,7 +160,7 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 
 ## Alexa ⇄ compra (planteado por Juan el 19 dic 2026)
 
-### 13. Lista de la compra sincronizada con Alexa, a través de Home Assistant
+### 13. Lista de la compra sincronizada con Alexa, a través de Home Assistant ✅ hecho (en marcha en casa desde el 20 dic 2026, versión 0.2.1)
 Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en la compra de la app. Lo que se apunta en la app aparece en la lista de Alexa. Lo cogido se marca en los dos sitios.
 
 **Por qué así**
@@ -220,5 +220,5 @@ Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en 
 2. ✅ Normalización en Python (`normalizacion.py`), con los casos de Kotlin y JS. Da lo mismo que JS en los 253 nombres reales del catálogo y la lista.
 3. ✅ Lógica de sincronización (`sincronizacion.py`) y sus pruebas (`scripts/pruebas-ha`, en CI con `home-assistant.yml`). Incluye una prueba con 300 historias al azar en los dos lados, con Alexa retrasada y fallos: siempre acaban iguales y quietas. Se empareja solo por nombre normalizado exacto: una búsqueda «parecida» confundiría «pasas» con «pasta».
 4. ✅ Conectado (`sincronizador.py`, versión 0.2.0): rondas al cambiar la compra o Alexa y cada 30 s; memoria de parejas en `.storage`; escrituras como la app (producto, sección y usos, comprobadas en un hogar temporal); interruptor «Sincronizar con Alexa», apagado al instalar; lista de tareas «Compra». Prueba de la integración entera en un Home Assistant de pruebas, en CI.
-5. Primera sincronización y limpieza de Alexa con Juan; prueba completa.
-6. Guía de instalación en `custom_components/el_palomar/README.md` y una línea en `CLAUDE.md`.
+5. ✅ Primera sincronización con Juan (20 dic 2026, versión 0.2.1). La lista de Alexa ya estaba vacía, así que no hizo falta limpiarla. Los 4 pendientes de la app se emparejaron en 4,5 s. Retrasos medidos: de voz a la app, 1–2 s; de la app a Alexa, unos 4 s; al marcar, quitar y limpiar, de 3 a 5 s en los dos sentidos. Sin errores. La sincronización queda encendida.
+6. ✅ Guía de instalación y actualización en `custom_components/el_palomar/README.md`, y `CLAUDE.md` al día.
