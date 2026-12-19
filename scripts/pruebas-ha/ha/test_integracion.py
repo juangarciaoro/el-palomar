@@ -127,8 +127,13 @@ async def todo(hass, servicio, entidad, **datos):
     await hass.services.async_call("todo", servicio, datos, target={"entity_id": entidad}, blocking=True)
 
 
-async def test_sincronizacion_completa(hass: HomeAssistant, firestore: FalsaFirestore, hass_storage) -> None:
+async def test_sincronizacion_completa(
+    hass: HomeAssistant, firestore: FalsaFirestore, hass_storage, tmp_path
+) -> None:
     reloj = Reloj(hass)
+    # Local To-do guarda su lista en un archivo: que sea en una carpeta temporal.
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / ".storage").mkdir()
 
     # «Alexa»: una lista de Local To-do con «pan» pendiente y algo viejo completado.
     entrada_alexa = MockConfigEntry(domain="local_todo", data={"todo_list_name": "Alexa", "storage_key": "alexa"})
