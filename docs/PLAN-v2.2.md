@@ -157,3 +157,67 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 5. Alimentos.
 6. Privacidad.
 7. Publicar: 2.3 en internal (versionCode 18) y alpha (versionCode 19), 19 dic 2026.
+
+## Alexa ⇄ compra (planteado por Juan el 19 dic 2026)
+
+### 13. Lista de la compra sincronizada con Alexa, a través de Home Assistant
+Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en la compra de la app. Lo que se apunta en la app aparece en la lista de Alexa. Lo cogido se marca en los dos sitios.
+
+**Por qué así**
+- Desde julio de 2024 Amazon ya no deja a otras apps leer ni escribir su lista de la compra.
+- Una skill propia obligaría a decir «Alexa, dile a El Palomar…»: Juan la descarta porque es menos usable.
+- Juan tiene **Home Assistant** en casa, y su integración oficial **Alexa Devices** ya expone la lista de Alexa como una lista de tareas. Lo comprobó Claude Desktop el 19 dic 2026:
+  - Home Assistant OS 18.5 en una Raspberry Pi 5, Core 2026.12.3, Python 3.14.
+  - Lista: `todo.juangarciaoro_gmail_com_lista_de_la_compra` (amazon.es). Se puede leer, añadir, completar y borrar desde Home Assistant, sin errores.
+  - Retrasos: de Alexa a Home Assistant, menos de 30 s; de Home Assistant a la app de Alexa, menos de 1 min.
+  - Cada elemento tiene `{summary, uid, status}`. Alexa cambia las mayúsculas («Prueba Palomar» vuelve como «Prueba palomar»), así que se compara por nombre normalizado y se identifica por `uid`.
+  - Solo devuelve 100 elementos, y ahora hay 96 completados.
+  - La lista de Alexa Media Player (HACS) no se usa: pasa todo a minúsculas y va más lenta.
+- **Sin cantidades**: a Alexa solo va el nombre. Lo que llega de Alexa entra con 1 unidad.
+- **Sin cambios en la app ni en las reglas.** Todo vive en Home Assistant, que escribe en Firestore con una cuenta de servicio. Las cuentas de servicio no pasan por las reglas.
+
+**Qué se construye**: una integración personalizada de Home Assistant, «El Palomar»
+- Está escrita en Python, en `custom_components/el_palomar/` en la raíz del repo, con `hacs.json`.
+- Se instala y se actualiza desde HACS («Marketplace») como repositorio personalizado. Así no hay que copiar archivos con File editor en cada cambio.
+- **Configuración desde la interfaz** de Home Assistant:
+  - se pega la clave JSON de una **cuenta de servicio nueva y solo para esto**, con el rol «Cloud Datastore User», no la de administración;
+  - se elige el hogar (El Palomar);
+  - se elige la lista de Alexa.
+  - La clave se guarda en Home Assistant y nunca en git. La crea y la pega Juan.
+- **Lectura de la app en tiempo real**:
+  - Usa un *listener* de Firestore sobre `hogares/{id}/lista` con la librería oficial `google-cloud-firestore`, la misma vía que usa la app.
+  - Solo gasta lecturas cuando algo cambia, porque el plan Spark tiene 50 000 al día.
+  - Si esa librería no se instala en la Raspberry, el plan B es consultar Firestore por REST cada 5 min. Eso supone unos 8 600 lecturas al día y hasta 5 min de retraso de la app a Alexa.
+- **Lectura de Alexa**: el estado de la entidad de Alexa Devices, que ya consulta Amazon por su cuenta. No gasta nada.
+- **Extra**: la compra de la app aparece también como lista de tareas en Home Assistant, para verla en sus paneles.
+
+**Reglas de la sincronización**
+- Home Assistant guarda una tabla de parejas (id del elemento en la app ⇄ `uid` en Alexa) y el último estado visto de cada uno. Con eso sabe qué ha cambiado y en qué lado, y no entra en bucle.
+- **Nuevo en Alexa → app**:
+  - el nombre se limpia y normaliza igual que en la app (se pasa a Python `Normalizacion`, con los mismos casos de prueba que Kotlin y JS);
+  - si ya está pendiente en la app, solo se emparejan y no se duplica;
+  - si no, se añade con la sección de su producto en el catálogo, o en «Varios» si es nuevo. Como en la app, el producto se da de alta en el catálogo y suma un uso para «lo de siempre»;
+  - el campo `anadidoPor` se pone a `"alexa"`.
+- **Nuevo en la app → Alexa**: se añade con su nombre y se empareja al verlo aparecer en la lista de Alexa, comparando el nombre normalizado.
+- **Cogido ⇄ completado**, en los dos sentidos. Si cambia a la vez en los dos lados, gana «cogido».
+- **Quitar** un elemento en la app, o **limpiar** lo cogido, lo borra también de Alexa. Lo borrado en la app de Alexa se quita de la app.
+- Las unidades y los cambios de sección se quedan solo en la app.
+- **Primera vez**:
+  - los pendientes de Alexa (ahora 4) entran en la app;
+  - los pendientes de la app van a Alexa, sin duplicar los que ya coincidan;
+  - los completados viejos de Alexa no se importan.
+  - Con permiso de Juan, se borran una sola vez los 96 completados de Alexa para no rozar el límite de 100. Después, «limpiar» en la app la mantiene ordenada.
+
+**Pruebas**
+- La lógica de emparejar y decidir acciones va en un módulo de Python puro, sin Home Assistant, con pruebas (pytest).
+- Las pruebas de normalización comparten casos con las de Kotlin y JS. CI las pasa junto a las demás.
+- Prueba real en casa con Juan: añadir por voz, desde la app, marcar, quitar y limpiar.
+- Queda por confirmar que un borrado desde Home Assistant se ve en la app de Alexa.
+
+**Orden de trabajo** (commit y push tras cada parte):
+1. Prueba de conexión: una integración mínima instalada desde HACS, con la configuración y el listener, que solo registra en el log lo que ve. Sirve para comprobar que `google-cloud-firestore` se instala en la Raspberry; si no, se pasa al plan B.
+2. Normalización en Python, con los casos compartidos.
+3. Lógica de sincronización y sus pruebas.
+4. Conectarlo todo: la tabla de parejas guardada en Home Assistant, las escrituras en los dos lados y la lista de tareas «El Palomar».
+5. Primera sincronización y limpieza de Alexa con Juan; prueba completa.
+6. Guía de instalación en `custom_components/el_palomar/README.md` y una línea en `CLAUDE.md`.
