@@ -2,7 +2,12 @@
 
 Integración personalizada que conecta Home Assistant con la lista de la compra de la app El Palomar (Firestore). Plan: [docs/PLAN-v2.2.md](../../docs/PLAN-v2.2.md), punto 13.
 
-**Estado: paso 1.** Escucha la compra del hogar en tiempo real y la enseña en el sensor «Compra pendiente»: el valor es el número de cosas sin coger, y los atributos `pendientes` y `cogidos` llevan los nombres. Todavía no sincroniza con Alexa.
+**Qué hace** (paso 4 del plan):
+- **Sensor «Compra pendiente»**: número de cosas sin coger; atributos `pendientes` y `cogidos` con los nombres.
+- **Lista de tareas «Compra»**: la compra de la app en Home Assistant. Añadir aquí es como añadir en la app (con el producto y la sección del catálogo), marcar es coger y borrar es quitar.
+- **Interruptor «Sincronizar con Alexa»** (apagado al instalar): encendido, mantiene igual la compra de la app y la lista de Alexa elegida. Sus atributos dicen la última sincronización, el último error y cuántos elementos están emparejados.
+
+Cómo sincroniza: ver `sincronizacion.py` y docs/PLAN-v2.2.md, punto 13. A Alexa solo va el nombre; lo de Alexa entra con 1 unidad y en la sección de su producto del catálogo, o en «Varios».
 
 ## Instalar
 
@@ -19,12 +24,15 @@ La primera vez, Home Assistant instala la librería `google-cloud-firestore` y t
 
 ## Ver qué hace
 
-- Sensor `sensor.…_compra_pendiente`.
-- Registro: Ajustes → Sistema → Registros, buscando `el_palomar`. Para ver cada cambio de la compra, activa en la integración «Habilitar el registro de depuración», o pon `custom_components.el_palomar: info` en `logger`.
+- Atributos del interruptor «Sincronizar con Alexa».
+- Registro: Ajustes → Sistema → Registros, buscando `el_palomar`. Cada acción sale como «Alexa → app: añadir «Leche»» o «App → Alexa: …» con nivel INFO; para verlas, activa en la integración «Habilitar el registro de depuración» (que además enseña cada cambio de la compra), o pon `custom_components.el_palomar: info` en `logger`.
+- La memoria de parejas está en `/config/.storage/el_palomar.<id de la entrada>`.
 
 ## Desarrollo
 
-`palomar.py` no depende de Home Assistant y se puede probar suelto con Python y `google-cloud-firestore`.
+- `normalizacion.py`, `sincronizacion.py` y `palomar.py` no dependen de Home Assistant.
+- Pruebas de la lógica: `python -m unittest discover -s scripts/pruebas-ha`.
+- Prueba de la integración entera en un Home Assistant de pruebas (Firestore simulado, Local To-do como Alexa): `scripts/pruebas-ha/ha`, con pytest y `pytest-homeassistant-custom-component`. Home Assistant no funciona en Windows: corre en CI (`.github/workflows/home-assistant.yml`).
 
 ## Publicar una versión nueva
 
