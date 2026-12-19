@@ -4,7 +4,8 @@ import java.text.Normalizer
 
 /**
  * Normalización de nombres. Debe dar los mismos resultados que
- * scripts/migracion-v2/normalizacion.js para que los datos migrados y los nuevos casen.
+ * scripts/migracion-v2/normalizacion.js (y que custom_components/el_palomar/normalizacion.py, la
+ * de la integración de Home Assistant) para que los datos migrados, los nuevos y los de Alexa casen.
  */
 object Normalizacion {
     private val EMOJI = Regex("[\\p{So}\\p{Cs}\\uFE0F\\u200B-\\u200D\\u2060]")

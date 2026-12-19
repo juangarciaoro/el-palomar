@@ -62,8 +62,8 @@ Convenciones:
 - **Flujo de datos**: Firestore → repositorio (`Flow` con snapshot listeners) → ViewModel (`StateFlow`, `stateIn`) → Composable (`collectAsStateWithLifecycle`). Los Composables no llaman a Firebase.
 - **Escrituras sin esperar** al servidor: usar `.sinEsperar("qué")` (data/firestore/Firestore.kt), nunca `await()` en escrituras de la UI; offline se bloquearía.
 - **Datos del hogar**: `container.datosDe(hogarId)` → `DatosHogar` con `compra`, `recetas`, `menu`. Colecciones v2: `secciones`, `catalogo`, `lista`, `recetario`, `fotos`, `menu` (nombres distintos de la v1 a propósito: conviven hasta publicar).
-- **Normalización** de nombres en `data/modelo/Normalizacion.kt`: debe dar lo mismo que `scripts/migracion-v2/normalizacion.js` (los tests de ambos lados tienen los mismos casos).
-- **Pruebas**: `./gradlew testDebugUnitTest` (JUnit, lógica pura en `data/modelo`) y `node scripts/migracion-v2/normalizacion.test.js`.
+- **Normalización** de nombres en `data/modelo/Normalizacion.kt`: debe dar lo mismo que `scripts/migracion-v2/normalizacion.js` y `custom_components/el_palomar/normalizacion.py` (los tests de los tres tienen los mismos casos).
+- **Pruebas**: `./gradlew testDebugUnitTest` (JUnit, lógica pura en `data/modelo`), `node scripts/migracion-v2/normalizacion.test.js` y, para la integración de Home Assistant, `python -m unittest discover -s scripts/pruebas-ha` (CI: `.github/workflows/home-assistant.yml`).
 - **ViewModels** con `Factory` en su `companion object` que toma los repositorios de `PalomarApp.container` (ver `AppViewModel`). Sin Hilt.
 - **Offline**: la caché persistente de Firestore está activa por defecto. Las escrituras no deben esperar a red para actualizar la UI (los listeners reflejan la escritura local al instante).
 - **Nombres** de dominio en español (Receta, Compra, Menú…); código técnico estándar en inglés donde es convención (ViewModel, Repository, Screen).

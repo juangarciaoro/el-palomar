@@ -2,6 +2,7 @@
 /**
  * Funciones puras de limpieza de nombres para la migración v1 → v2.
  * Sin dependencias de Firebase: se pueden probar con `node scripts/migracion-v2/normalizacion.test.js`.
+ * La app (Normalizacion.kt) y la integración de Home Assistant (normalizacion.py) tienen copias que deben coincidir.
  */
 
 // Emojis, selectores de variación, modificadores de tono y caracteres de ancho cero.

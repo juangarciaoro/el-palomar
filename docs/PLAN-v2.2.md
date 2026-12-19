@@ -215,9 +215,9 @@ Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en 
 - Queda por confirmar que un borrado desde Home Assistant se ve en la app de Alexa.
 
 **Orden de trabajo** (commit y push tras cada parte):
-1. Prueba de conexión: una integración mínima instalada desde HACS, con la configuración y el listener, que solo registra en el log lo que ve. Sirve para comprobar que `google-cloud-firestore` se instala en la Raspberry; si no, se pasa al plan B.
-2. Normalización en Python, con los casos compartidos.
-3. Lógica de sincronización y sus pruebas.
+1. ✅ Prueba de conexión: integración mínima desde HACS, con la configuración, el listener y el sensor «Compra pendiente». Probada en casa el 19 dic 2026: cambios de la app en el sensor en unos segundos, sobrevive a reinicios, sin errores. `google-cloud-firestore` se instala bien, así que no hace falta el plan B. HACS instala la última release de GitHub: cada versión de la integración se publica con la etiqueta `ha-vX.Y.Z`.
+2. ✅ Normalización en Python (`normalizacion.py`), con los casos de Kotlin y JS. Da lo mismo que JS en los 253 nombres reales del catálogo y la lista.
+3. ✅ Lógica de sincronización (`sincronizacion.py`) y sus pruebas (`scripts/pruebas-ha`, en CI con `home-assistant.yml`). Incluye una prueba con 300 historias al azar en los dos lados, con Alexa retrasada y fallos: siempre acaban iguales y quietas. Se empareja solo por nombre normalizado exacto: una búsqueda «parecida» confundiría «pasas» con «pasta».
 4. Conectarlo todo: la tabla de parejas guardada en Home Assistant, las escrituras en los dos lados y la lista de tareas «El Palomar».
 5. Primera sincronización y limpieza de Alexa con Juan; prueba completa.
 6. Guía de instalación en `custom_components/el_palomar/README.md` y una línea en `CLAUDE.md`.

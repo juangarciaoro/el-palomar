@@ -1,0 +1,32 @@
+# CI de la integración de Home Assistant (custom_components/el_palomar): pruebas de la lógica pura
+# (normalización y sincronización con Alexa). No carga Home Assistant ni toca Firestore.
+name: Home Assistant · pruebas
+
+on:
+  push:
+    branches: [main]
+    paths: ['custom_components/**', 'scripts/pruebas-ha/**', '.github/workflows/home-assistant.yml']
+  pull_request:
+    paths: ['custom_components/**', 'scripts/pruebas-ha/**', '.github/workflows/home-assistant.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'  # la de Home Assistant 2026.12
+
+      - name: Normalización y sincronización
+        run: python -m unittest discover -s scripts/pruebas-ha -v
+
+      - name: Los JSON de la integración son válidos
+        run: |
+          for f in hacs.json custom_components/el_palomar/manifest.json custom_components/el_palomar/translations/*.json; do
+            python -m json.tool "$f" > /dev/null && echo "ok $f"
+          done

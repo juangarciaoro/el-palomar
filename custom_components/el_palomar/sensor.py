@@ -33,7 +33,7 @@ class SensorCompraPendiente(SensorEntity):
         self._attr_unique_id = f"{entry.entry_id}_compra_pendiente"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=f"El Palomar · {entry.data.get(CONF_NOMBRE_HOGAR, '')}".strip(" ·"),
+            name=entry.data.get(CONF_NOMBRE_HOGAR) or "El Palomar",  # el sensor añade «Compra pendiente»
             manufacturer="El Palomar",
             entry_type=DeviceEntryType.SERVICE,
         )
