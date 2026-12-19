@@ -123,6 +123,7 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 - Un botón que alterna **«SE HA DORMIDO» / «SE HA DESPERTADO»**. Mientras duerme: «Dormido desde las 15:10 · 1 h 30».
 - Cifras del día: horas dormidas en total, número de siestas y el sueño más largo. Lista con borrar (con deshacer) y cambiar las horas de inicio y fin.
 - Un sueño que cruza la medianoche se reparte entre los dos días.
+- **«La semana» del sueño**, como la de las tomas: dormido al día, siestas al día y la mejor noche; barras de horas dormido por día; tabla día a día (dormido, siestas, noche). «Noche» es el sueño largo que acaba esa mañana, contado entero.
 
 **Alimentos** (alimentación complementaria)
 - «¿Qué ha probado?» + tres caras (**le gusta · ni fu ni fa · no le gusta**): un toque lo apunta.
