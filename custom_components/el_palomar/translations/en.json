@@ -10,7 +10,7 @@
       },
       "hogar": {
         "title": "Choose household",
-        "description": "Household whose shopping list will be used, and the Alexa list it will be synced with later.",
+        "description": "Household whose shopping list will be used and the Alexa list to sync with (the Alexa Devices one). Sync starts off: turn it on with the \"Sync with Alexa\" switch.",
         "data": {
           "hogar": "Household",
           "lista_alexa": "Alexa shopping list"
@@ -30,6 +30,16 @@
     "sensor": {
       "compra_pendiente": {
         "name": "Pending shopping"
+      }
+    },
+    "switch": {
+      "sincronizar": {
+        "name": "Sync with Alexa"
+      }
+    },
+    "todo": {
+      "compra": {
+        "name": "Shopping"
       }
     }
   }

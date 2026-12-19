@@ -30,3 +30,20 @@ jobs:
           for f in hacs.json custom_components/el_palomar/manifest.json custom_components/el_palomar/translations/*.json; do
             python -m json.tool "$f" > /dev/null && echo "ok $f"
           done
+
+  # La integración entera dentro de un Home Assistant de pruebas, con Firestore simulado y
+  # Local To-do haciendo de Alexa. Home Assistant no funciona en Windows: por eso va aquí.
+  integracion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Instalar Home Assistant de pruebas
+        run: pip install pytest-homeassistant-custom-component==0.13.375 ical
+
+      - name: Integración en Home Assistant
+        run: python -m pytest scripts/pruebas-ha/ha -v -p no:cacheprovider

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PalomarConfigEntry
-from .const import CONF_NOMBRE_HOGAR, DOMAIN, senal_compra
+from .const import senal_compra
+from .entidad import info_dispositivo
 
 
 async def async_setup_entry(
@@ -31,12 +31,7 @@ class SensorCompraPendiente(SensorEntity):
     def __init__(self, entry: PalomarConfigEntry) -> None:
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_compra_pendiente"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.data.get(CONF_NOMBRE_HOGAR) or "El Palomar",  # el sensor añade «Compra pendiente»
-            manufacturer="El Palomar",
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_device_info = info_dispositivo(entry)
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
