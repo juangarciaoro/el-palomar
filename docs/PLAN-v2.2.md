@@ -158,6 +158,44 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 6. Privacidad.
 7. Publicar: 2.3 en internal (versionCode 18) y alpha (versionCode 19), 19 dic 2026.
 
+### 14. Bebé: días y semanas anteriores, y noche de 22:00 a 9:00 (decidido por Juan el 21 dic 2026)
+**Vista del día (tomas y sueño)**
+- Debajo de las cifras, una fila **‹ JUEVES 17 ›** con flechas de 48 dp, para ir hasta **6 días atrás** (los 7 días de «La semana»). La flecha › se apaga en hoy. El título de la lista pasa de «Hoy» al día elegido («Ayer», «Jueves 17»).
+- Con el día cambian:
+  - las cifras;
+  - la franja de 0 a 24 h del sueño;
+  - la lista, donde se puede seguir borrando y corrigiendo.
+- No cambian:
+  - el bloque de arriba («Última toma hace…», «Duerme desde…»);
+  - los botones «A COMER» y «SE HA DORMIDO», que siempre apuntan ahora.
+- Cada apartado recuerda su día mientras se está en la pantalla.
+- En «La semana», tocar un día de la tabla de la semana actual abre ese día.
+- Cifras del sueño: **Dormido · Siestas · Noche**. Noche es la suma de la noche que acabó esa mañana; sustituye a «El más largo».
+
+**«La semana»**
+- **‹ Del 15 al 21 ›** en la cabecera, para ir hasta **3 semanas atrás** (4 en total).
+- Las semanas son bloques de 7 días que acaban hoy (la actual: hoy y los 6 anteriores).
+- El color de «hoy» y la nota «hoy va en curso» solo salen en la semana actual.
+- La app carga 29 días en lugar de 8 (unas 400 lecturas al abrir la sección).
+
+**Noche y siestas**
+- **Noche**: todo sueño que toque la franja de **22:00 a 9:00**, empiece y acabe cuando sea. Por ejemplo, de 20:30 a 23:00 o de 8:30 a 10:15. Tocarla «por poco» también cuenta: de 21:50 a 22:05 es noche.
+- **Siesta**: lo que no toca la franja. Acabar justo a las 22:00 o empezar justo a las 9:00 no la toca.
+- **La noche se apunta al día en que acaba por la mañana** (la del domingo al lunes va en el lunes).
+- **Su duración es la suma de sus sueños enteros**, sin los ratos despierto: despertarse a las 3:00 y volver a dormirse es una sola noche. Si un sueño tocara dos franjas, cuenta en la primera.
+- El sueño en curso ya cuenta, hasta ahora.
+- Se quita la regla anterior (al menos 3 h y acabar antes de mediodía).
+- «Mejor noche» es la de más suma.
+- En la lista del día, cada sueño dice «Noche» o «Siesta».
+- «Dormido» sigue contando de medianoche a medianoche.
+
+**Orden de trabajo** (commit y push tras cada parte):
+1. Regla de la noche en `Bebe.kt` y sus pruebas JUnit.
+2. Días anteriores en la vista del día y abrir un día desde la tabla.
+3. Semanas anteriores en «La semana».
+4. Prueba en el emulador con 4 semanas de datos de prueba, que luego se borran sin tocar los reales.
+5. Publicar solo cuando lo pida Juan.
+
 ## Alexa ⇄ compra (planteado por Juan el 19 dic 2026)
 
 ### 13. Lista de la compra sincronizada con Alexa, a través de Home Assistant ✅ hecho (en marcha en casa desde el 20 dic 2026, versión 0.2.1)
