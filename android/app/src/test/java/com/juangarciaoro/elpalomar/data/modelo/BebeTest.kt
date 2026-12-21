@@ -98,20 +98,61 @@ class BebeTest {
         val d = EstadisticasSueno.dia(hoy, suenos, ahora, zona)
         // 7 h 10 (desde las 00:00) + 45 min + 1 h 20 + 1 h 30 en curso = 10 h 45
         assertEquals(645L, d.total)
-        assertEquals("noche", d.noche?.id)
         assertEquals(570L, d.masLargo) // la noche entera: 9 h 30
-        assertEquals(3, d.siestas) // la noche no cuenta como siesta
+        // s1 (8:30–9:15) toca la franja de noche: es noche, no siesta. Siestas: s2 y la que está en curso.
+        assertEquals(2, d.siestas)
+        assertEquals(setOf("noche", "s1"), d.nocturnos)
+        assertEquals(listOf("noche", "s1"), d.noche?.suenos?.map { it.id })
+        assertEquals(570L + 45L, d.noche?.minutos) // la suma de sus sueños enteros
     }
 
     @Test fun laNocheQueEmpiezaHoyCuentaParaMananaYNoEsSiesta() {
         val conNoche = suenos.map { if (it.id == "curso") it.copy(fin = a("16:00")) else it } +
             sueno("nocheHoy", a("21:00"), a("06:30", 1))
         val hoyD = EstadisticasSueno.dia(hoy, conNoche, a("12:00", 1), zona)
-        assertEquals(3, hoyD.siestas)
+        assertEquals(2, hoyD.siestas) // s2 y la de las 15:10; ni la noche de ayer, ni s1, ni la de esta noche
+        assertTrue("nocheHoy" in hoyD.nocturnos)
         assertEquals(645L - 40 + 180, hoyD.total) // la siesta acabó a las 16:00 y de 21:00 a 24:00 son 3 h
         val manana = EstadisticasSueno.dia(hoy.plusDays(1), conNoche, a("12:00", 1), zona)
-        assertEquals("nocheHoy", manana.noche?.id)
+        assertEquals(listOf("nocheHoy"), manana.noche?.suenos?.map { it.id })
+        assertEquals(570L, manana.noche?.minutos)
         assertEquals(0, manana.siestas)
+    }
+
+    @Test fun franjaDeNocheDe22A9() {
+        fun deNoche(ini: Instant, fin: Instant) = EstadisticasSueno.nocheDe(sueno("x", ini, fin), ahora, zona)
+        assertNull(deNoche(a("21:00"), a("21:55"))) // no llega a las 22:00
+        assertNull(deNoche(a("21:00"), a("22:00"))) // acabar justo a las 22:00 no la toca
+        assertEquals(hoy.plusDays(1), deNoche(a("21:30"), a("22:10"))) // la toca por poco: noche de mañana
+        assertEquals(hoy.plusDays(1), deNoche(a("21:50"), a("22:05")))
+        assertEquals(hoy, deNoche(a("08:59"), a("10:00"))) // empieza antes de las 9:00
+        assertNull(deNoche(a("09:00"), a("10:00"))) // empezar justo a las 9:00 no la toca
+        assertEquals(hoy, deNoche(a("03:10"), a("04:00"))) // un despertar en mitad de la noche
+        assertEquals(hoy.plusDays(1), deNoche(a("20:30"), a("23:00"))) // empiece cuando empiece
+        assertNull(deNoche(a("13:00"), a("15:00")))
+    }
+
+    @Test fun variosTrozosSonUnaSolaNoche() {
+        val trozos = listOf(
+            sueno("a", a("20:45", -1), a("02:00")), // 5 h 15
+            sueno("b", a("02:40"), a("06:10")), // 3 h 30
+            sueno("c", a("06:50"), a("08:15")), // 1 h 25
+            sueno("siesta", a("10:00"), a("11:00")),
+        )
+        val n = EstadisticasSueno.noche(hoy, trozos, ahora, zona)
+        assertEquals(listOf("a", "b", "c"), n?.suenos?.map { it.id })
+        assertEquals(315L + 210L + 85L, n?.minutos) // sin los ratos despierto
+        assertEquals(1, EstadisticasSueno.dia(hoy, trozos, ahora, zona).siestas)
+    }
+
+    @Test fun elSuenoEnCursoDeNocheYaCuenta() {
+        val enCurso = listOf(sueno("curso", a("21:30"), null))
+        val ahoraNoche = a("23:00")
+        assertEquals(hoy.plusDays(1), EstadisticasSueno.nocheDe(enCurso[0], ahoraNoche, zona))
+        assertEquals(90L, EstadisticasSueno.noche(hoy.plusDays(1), enCurso, ahoraNoche, zona)?.minutos)
+        assertEquals(0, EstadisticasSueno.dia(hoy, enCurso, ahoraNoche, zona).siestas)
+        // A las 21:45 aún no ha tocado la franja: de momento, siesta.
+        assertNull(EstadisticasSueno.nocheDe(enCurso[0], a("21:45"), zona))
     }
 
     @Test fun unaSiestaLargaAMediodiaNoEsNoche() {

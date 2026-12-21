@@ -211,7 +211,7 @@ private fun LazyListScope.sueno(e: EstadoBebe, onSemana: () -> Unit, onBorrar: (
             listOf(
                 formatoDuracion(dia.total) to "Dormido hoy",
                 dia.siestas.toString() to "Siestas",
-                (dia.masLargo?.let(::formatoDuracion) ?: "—") to "El más largo",
+                (dia.noche?.minutos?.let(::formatoDuracion) ?: "—") to "Noche",
             ),
         )
         FranjaDia(dia.suenos, e)
@@ -228,11 +228,10 @@ private fun LazyListScope.sueno(e: EstadoBebe, onSemana: () -> Unit, onBorrar: (
         FilaHora(
             grande = (if (desdeAyer) "00:00" else hora(s.inicio)) + " – " + (s.fin?.let(::hora) ?: "ahora"),
             titulo = null,
-            nota = when {
-                desdeAyer -> "Empezó ayer a las ${hora(s.inicio)} · ${formatoDuracion(s.duracion(e.ahora).toMinutes())} en total"
-                s.fin == null -> "En curso · lo apuntó ${s.quien.ifBlank { "alguien" }}"
-                s.id == dia.noche?.id -> "Noche"
-                else -> "Siesta"
+            nota = (if (s.id in dia.nocturnos) "Noche" else "Siesta") + when {
+                desdeAyer -> " · empezó la víspera a las ${hora(s.inicio)} · ${formatoDuracion(s.duracion(e.ahora).toMinutes())} en total"
+                s.fin == null -> " en curso · lo apuntó ${s.quien.ifBlank { "alguien" }}"
+                else -> ""
             },
             derecha = formatoDuracion(minHoy),
             derechaColor = if (s.fin == null) PalomarColors.Cobalto else PalomarColors.Tinta,

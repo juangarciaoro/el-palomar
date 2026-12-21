@@ -3,6 +3,7 @@ package com.juangarciaoro.elpalomar.data.modelo
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.Period
 import java.time.ZoneId
 
@@ -187,6 +188,13 @@ object EstadisticasTomas {
     }
 }
 
+/**
+ * Una noche: los sueños que tocan la franja de 22:00 a 9:00 que acaba la mañana de `fecha`
+ * (la del domingo al lunes es la del lunes). Su duración es la suma de esos sueños enteros,
+ * sin los ratos despierto entre medias; el que está en curso cuenta hasta ahora.
+ */
+data class Noche(val fecha: LocalDate, val suenos: List<Sueno>, val minutos: Long)
+
 /** Resumen de un día de sueño. Las duraciones en minutos. */
 data class DiaSueno(
     val fecha: LocalDate,
@@ -194,17 +202,37 @@ data class DiaSueno(
     val suenos: List<Sueno>,
     /** Minutos dormido dentro del día (de medianoche a medianoche; el sueño en curso cuenta hasta ahora). */
     val total: Long,
-    /** Siestas: sueños que empiezan este día y no son la noche de hoy ni la de mañana. */
+    /** Siestas: sueños que empiezan este día y no tocan la franja de noche (22:00 a 9:00). */
     val siestas: Int,
-    /** La noche que acaba esta mañana, entera aunque empezara la víspera. */
-    val noche: Sueno?,
+    /** La noche que acaba esta mañana. */
+    val noche: Noche?,
     /** El sueño más largo de los que tocan el día (entero). */
     val masLargo: Long?,
+    /** Ids de los sueños del día que son de noche (para poner «Noche» o «Siesta» en la lista). */
+    val nocturnos: Set<String>,
 )
 
 object EstadisticasSueno {
-    /** Una noche es un sueño de al menos 3 h que acaba entre medianoche y mediodía. */
-    private const val NOCHE_MINIMA_MIN = 3 * 60L
+    /** La franja de noche va de las 22:00 de la víspera a las 9:00 del día. */
+    private val EMPIEZA_NOCHE: LocalTime = LocalTime.of(22, 0)
+    private val ACABA_NOCHE: LocalTime = LocalTime.of(9, 0)
+
+    /** Inicio y fin de la franja de noche que acaba la mañana de `fecha`. */
+    fun franjaNoche(fecha: LocalDate, zona: ZoneId): Pair<Instant, Instant> =
+        fecha.minusDays(1).atTime(EMPIEZA_NOCHE).atZone(zona).toInstant() to fecha.atTime(ACABA_NOCHE).atZone(zona).toInstant()
+
+    /**
+     * La mañana de la noche a la que pertenece el sueño, o null si es siesta. Es noche todo sueño
+     * que toque la franja de 22:00 a 9:00, empiece y acabe cuando sea (acabar justo a las 22:00 o
+     * empezar justo a las 9:00 no la toca). Si tocara dos franjas, cuenta en la primera.
+     */
+    fun nocheDe(s: Sueno, ahora: Instant, zona: ZoneId): LocalDate? {
+        val inicio = s.inicio.atZone(zona)
+        // La primera franja que puede tocar: la de esta mañana si empieza antes de las 9:00; si no, la de esta noche.
+        val manana = if (inicio.toLocalTime().isBefore(ACABA_NOCHE)) inicio.toLocalDate() else inicio.toLocalDate().plusDays(1)
+        val (desde, hasta) = franjaNoche(manana, zona)
+        return manana.takeIf { s.inicio.isBefore(hasta) && s.finO(ahora).isAfter(desde) }
+    }
 
     fun dia(fecha: LocalDate, todos: List<Sueno>, ahora: Instant, zona: ZoneId): DiaSueno {
         val desde = fecha.atStartOfDay(zona).toInstant()
@@ -215,22 +243,16 @@ object EstadisticasSueno {
             val fin = minOf(s.finO(ahora), hasta)
             if (fin.isAfter(ini)) Duration.between(ini, fin).toMinutes() else 0L
         }
-        val noche = noche(fecha, todos, ahora, zona)
-        val nocheManana = noche(fecha.plusDays(1), todos, ahora, zona)
-        val siestas = todos.count { s ->
-            !s.inicio.isBefore(desde) && s.inicio.isBefore(hasta) && s.id != noche?.id && s.id != nocheManana?.id
-        }
-        return DiaSueno(fecha, tocan, total, siestas, noche, tocan.maxOfOrNull { it.duracion(ahora).toMinutes() })
+        val nocturnos = tocan.filter { nocheDe(it, ahora, zona) != null }.map { it.id }.toSet()
+        val siestas = tocan.count { !it.inicio.isBefore(desde) && it.id !in nocturnos }
+        return DiaSueno(fecha, tocan, total, siestas, noche(fecha, todos, ahora, zona), tocan.maxOfOrNull { it.duracion(ahora).toMinutes() }, nocturnos)
     }
 
-    /** La noche que acaba el día `fecha` por la mañana (la más larga si hubiera varias). */
-    fun noche(fecha: LocalDate, todos: List<Sueno>, ahora: Instant, zona: ZoneId): Sueno? {
-        val desde = fecha.atStartOfDay(zona).toInstant()
-        val mediodia = fecha.atTime(12, 0).atZone(zona).toInstant()
-        return todos.filter { s ->
-            val fin = s.fin ?: return@filter false // la que está en curso aún no ha acabado
-            !fin.isBefore(desde) && !fin.isAfter(mediodia) && s.duracion(ahora).toMinutes() >= NOCHE_MINIMA_MIN
-        }.maxByOrNull { it.duracion(ahora) }
+    /** La noche que acaba el día `fecha` por la mañana, o null si no se durmió en esa franja. */
+    fun noche(fecha: LocalDate, todos: List<Sueno>, ahora: Instant, zona: ZoneId): Noche? {
+        val suyos = todos.filter { nocheDe(it, ahora, zona) == fecha }.sortedBy { it.inicio }
+        if (suyos.isEmpty()) return null
+        return Noche(fecha, suyos, suyos.sumOf { it.duracion(ahora).toMinutes() })
     }
 
     fun semana(hasta: LocalDate, todos: List<Sueno>, ahora: Instant, zona: ZoneId, dias: Int = 7): List<DiaSueno> =
