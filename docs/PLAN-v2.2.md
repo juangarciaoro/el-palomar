@@ -190,10 +190,10 @@ Tomas de biberón, sueño y alimentos que va probando, compartidos al momento en
 - «Dormido» sigue contando de medianoche a medianoche.
 
 **Orden de trabajo** (commit y push tras cada parte):
-1. Regla de la noche en `Bebe.kt` y sus pruebas JUnit.
-2. Días anteriores en la vista del día y abrir un día desde la tabla.
-3. Semanas anteriores en «La semana».
-4. Prueba en el emulador con 4 semanas de datos de prueba, que luego se borran sin tocar los reales.
+1. ✔ Regla de la noche en `Bebe.kt` y sus pruebas JUnit.
+2. ✔ Días anteriores en la vista del día y abrir un día desde la tabla.
+3. ✔ Semanas anteriores en «La semana».
+4. ✔ Prueba en el emulador con 4 semanas de datos de prueba en un hogar temporal, ya borrado (22 dic 2026). Bien: selector de días con límites, cambio de día a medianoche, casos de 21:50–22:05 y 20:30–23:00, 4 semanas y abrir un día desde la tabla.
 5. Publicar solo cuando lo pida Juan.
 
 ## Alexa ⇄ compra (planteado por Juan el 19 dic 2026)
