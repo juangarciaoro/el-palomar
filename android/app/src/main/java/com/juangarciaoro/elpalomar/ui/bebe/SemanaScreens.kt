@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -51,22 +55,40 @@ private fun letra(d: LocalDate) = when (d.dayOfWeek) {
     DayOfWeek.FRIDAY -> "V"; DayOfWeek.SATURDAY -> "S"; DayOfWeek.SUNDAY -> "D"
 }
 
-private fun nombreDia(d: LocalDate, hoy: LocalDate) = if (d == hoy) "Hoy" else d.format(DIA_TABLA).replaceFirstChar { it.uppercase() }
+/** «Hoy», «Ayer» o «Jueves 17». */
+internal fun nombreDia(d: LocalDate, hoy: LocalDate) = when (d) {
+    hoy -> "Hoy"
+    hoy.minusDays(1) -> "Ayer"
+    else -> d.format(DIA_TABLA).replaceFirstChar { it.uppercase() }
+}
 
 /** Una fila de la tabla «día a día». */
-private data class FilaTabla(val dia: String, val columnas: List<String>)
+private data class FilaTabla(val dia: String, val columnas: List<String>, val fecha: LocalDate? = null)
+
+/** «Esta semana», «La semana pasada», «Hace 2 semanas». */
+private fun nombreSemana(atras: Int) = when (atras) {
+    0 -> "Esta semana"
+    1 -> "La semana pasada"
+    else -> "Hace $atras semanas"
+}
 
 @Composable
-fun SemanaTomasScreen(hogarId: String, quien: String, onVolver: () -> Unit) {
+fun SemanaTomasScreen(hogarId: String, quien: String, onVolver: () -> Unit, onVerDia: (LocalDate) -> Unit) {
     val vm: BebeViewModel = viewModel(key = "bebe-$hogarId", factory = BebeViewModel.factory(hogarId, quien))
     val e by vm.estado.collectAsStateWithLifecycle()
-    val semana = e.semanaTomas
+    var atras by rememberSaveable { mutableIntStateOf(0) }
+    val actual = atras == 0
+    val semana = e.semanaTomas(atras)
     // Las medias de la semana, sin contar hoy (que va en curso).
-    val cerrados = semana.dropLast(1).filter { it.numero > 0 }
+    val cerrados = (if (actual) semana.dropLast(1) else semana).filter { it.numero > 0 }
     val porDia = if (cerrados.isEmpty()) "—" else "%.1f".format(DatosCabecera.ES, cerrados.sumOf { it.numero }.toDouble() / cerrados.size)
     val mejor = semana.filter { it.masLarga != null }.maxByOrNull { it.masLarga!! }
     PantallaSemana(
-        subtitulo = "Del ${semana.first().fecha.format(DIA_TITULO)} al ${semana.last().fecha.format(DIA_TITULO)}",
+        subtitulo = nombreSemana(atras),
+        rango = "Del ${semana.first().fecha.format(DIA_TITULO)} al ${semana.last().fecha.format(DIA_TITULO)}",
+        atras = atras,
+        onAtras = { atras = it },
+        onVerDia = if (actual) onVerDia else null,
         volverA = "Bebé",
         onVolver = onVolver,
         cifras = listOf(
@@ -78,23 +100,29 @@ fun SemanaTomasScreen(hogarId: String, quien: String, onVolver: () -> Unit) {
         barras = semana.map { Barra(letra(it.fecha), it.numero.toFloat(), it.numero.toString(), it.fecha == e.hoy) },
         cabeceraTabla = listOf("Tomas", "Media", "Más larga"),
         filas = semana.reversed().map { d ->
-            FilaTabla(nombreDia(d.fecha, e.hoy), listOf(d.numero.toString(), d.media?.let(::formatoDuracion) ?: "—", d.masLarga?.let(::formatoDuracion) ?: "—"))
+            FilaTabla(nombreDia(d.fecha, e.hoy), listOf(d.numero.toString(), d.media?.let(::formatoDuracion) ?: "—", d.masLarga?.let(::formatoDuracion) ?: "—"), d.fecha)
         },
-        nota = "Cada día cuenta de medianoche a medianoche. Hoy va en curso.",
+        nota = "Cada día cuenta de medianoche a medianoche." + if (actual) " Hoy va en curso. Toca un día para verlo." else "",
     )
 }
 
 @Composable
-fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit) {
+fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit, onVerDia: (LocalDate) -> Unit) {
     val vm: BebeViewModel = viewModel(key = "bebe-$hogarId", factory = BebeViewModel.factory(hogarId, quien))
     val e by vm.estado.collectAsStateWithLifecycle()
-    val semana = e.semanaSueno
-    val cerrados = semana.dropLast(1).filter { it.total > 0 }
+    var atras by rememberSaveable { mutableIntStateOf(0) }
+    val actual = atras == 0
+    val semana = e.semanaSueno(atras)
+    val cerrados = (if (actual) semana.dropLast(1) else semana).filter { it.total > 0 }
     val mediaDia = if (cerrados.isEmpty()) null else cerrados.sumOf { it.total } / cerrados.size
     val siestasDia = if (cerrados.isEmpty()) "—" else "%.1f".format(DatosCabecera.ES, cerrados.sumOf { it.siestas }.toDouble() / cerrados.size)
     val mejorNoche = semana.filter { it.noche != null }.maxByOrNull { it.noche!!.minutos }
     PantallaSemana(
-        subtitulo = "Del ${semana.first().fecha.format(DIA_TITULO)} al ${semana.last().fecha.format(DIA_TITULO)}",
+        subtitulo = nombreSemana(atras),
+        rango = "Del ${semana.first().fecha.format(DIA_TITULO)} al ${semana.last().fecha.format(DIA_TITULO)}",
+        atras = atras,
+        onAtras = { atras = it },
+        onVerDia = if (actual) onVerDia else null,
         volverA = "Sueño",
         onVolver = onVolver,
         cifras = listOf(
@@ -109,9 +137,10 @@ fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit) {
             FilaTabla(
                 nombreDia(d.fecha, e.hoy),
                 listOf(formatoDuracion(d.total), d.siestas.toString(), d.noche?.minutos?.let(::formatoDuracion) ?: "—"),
+                d.fecha,
             )
         },
-        nota = "«Dormido» cuenta de medianoche a medianoche. «Noche» suma los sueños que tocan la franja de 22:00 a 9:00 que acaba esa mañana, enteros y sin los ratos despierto; lo demás son siestas. Hoy va en curso.",
+        nota = "«Dormido» cuenta de medianoche a medianoche. «Noche» suma los sueños que tocan la franja de 22:00 a 9:00 que acaba esa mañana, enteros y sin los ratos despierto; lo demás son siestas." + if (actual) " Hoy va en curso. Toca un día para verlo." else "",
     )
 }
 
@@ -120,6 +149,12 @@ private data class Barra(val letra: String, val valor: Float, val texto: String,
 @Composable
 private fun PantallaSemana(
     subtitulo: String,
+    /** «Del lunes 15 al domingo 21», en el selector de semanas. */
+    rango: String,
+    atras: Int,
+    onAtras: (Int) -> Unit,
+    /** Abrir un día de la tabla (solo en la semana actual). */
+    onVerDia: ((LocalDate) -> Unit)?,
     volverA: String,
     onVolver: () -> Unit,
     cifras: List<Pair<String, String>>,
@@ -139,12 +174,13 @@ private fun PantallaSemana(
                 }
             },
         )
+        SelectorPaso(rango, atras, BebeViewModel.SEMANAS_ATRAS, "Semana anterior", "Semana siguiente", onAtras)
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Cifras(cifras)
             TituloSeccion(tituloBarras, Modifier.padding(horizontal = 16.dp))
             Barras(barras)
             TituloSeccion("Día a día", Modifier.padding(horizontal = 16.dp))
-            Tabla(cabeceraTabla, filas)
+            Tabla(cabeceraTabla, filas, onVerDia)
             Text(nota, style = PalomarType.Nota, color = PalomarColors.Secundario, modifier = Modifier.padding(16.dp))
         }
     }
@@ -173,14 +209,15 @@ private fun Barras(barras: List<Barra>) {
 }
 
 @Composable
-private fun Tabla(cabecera: List<String>, filas: List<FilaTabla>) {
+private fun Tabla(cabecera: List<String>, filas: List<FilaTabla>, onVerDia: ((LocalDate) -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Text("DÍA", style = PalomarType.Etiqueta, color = PalomarColors.Secundario, modifier = Modifier.weight(1.4f))
         cabecera.forEach { Text(it.uppercase(), style = PalomarType.Etiqueta, color = PalomarColors.Secundario, textAlign = TextAlign.End, modifier = Modifier.weight(1f)) }
     }
     filas.forEach { f ->
         Separador()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        val tocar = if (onVerDia != null && f.fecha != null) Modifier.clickable(role = Role.Button, onClickLabel = "Ver el día") { onVerDia(f.fecha) } else Modifier
+        Row(Modifier.fillMaxWidth().then(tocar).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(f.dia, style = PalomarType.Cuerpo.copy(fontSize = 15.sp), color = PalomarColors.Tinta, modifier = Modifier.weight(1.4f))
             f.columnas.forEach { Text(it, style = PalomarType.Cuerpo.copy(fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = PalomarColors.Tinta, textAlign = TextAlign.End, modifier = Modifier.weight(1f)) }
         }

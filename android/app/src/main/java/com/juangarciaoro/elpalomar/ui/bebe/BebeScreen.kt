@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,9 +24,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,7 +56,9 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /** Los tres apartados de la pestaña Bebé. */
 enum class Apartado(val texto: String) { TOMAS("Tomas"), SUENO("Sueño"), ALIMENTOS("Alimentos") }
@@ -74,6 +78,9 @@ fun BebeScreen(
     onSemanaTomas: () -> Unit,
     onSemanaSueno: () -> Unit,
     onAlimento: (String) -> Unit,
+    /** Día elegido en la tabla de «La semana» (al volver de ella), para enseñarlo. */
+    diaPedido: LocalDate? = null,
+    onDiaAtendido: () -> Unit = {},
 ) {
     val vm: BebeViewModel = viewModel(key = "bebe-$hogarId", factory = BebeViewModel.factory(hogarId, cab.nombreUsuario))
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -83,6 +90,17 @@ fun BebeScreen(
         if (apartadoInicial != null) {
             apartado = apartadoInicial
             onApartadoAtendido()
+        }
+    }
+
+    // Día que se ve en cada apartado, en días hacia atrás desde hoy (0 = hoy, hasta DIAS_ATRAS).
+    var atrasTomas by rememberSaveable { mutableIntStateOf(0) }
+    var atrasSueno by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(diaPedido) {
+        if (diaPedido != null) {
+            val atras = ChronoUnit.DAYS.between(diaPedido, LocalDate.now()).toInt().coerceIn(0, BebeViewModel.DIAS_ATRAS)
+            if (apartado == Apartado.SUENO) atrasSueno = atras else atrasTomas = atras
+            onDiaAtendido()
         }
     }
 
@@ -101,10 +119,10 @@ fun BebeScreen(
         Box(Modifier.weight(1f)) {
             when (apartado) {
                 Apartado.TOMAS -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    tomas(e, config.ml, onSemana = onSemanaTomas, onBorrar = vm::borrarToma, onCambiarHora = { cambiandoToma = it }, onCambiarMl = { mlDe = it })
+                    tomas(e, atrasTomas, { atrasTomas = it }, config.ml, onSemana = onSemanaTomas, onBorrar = vm::borrarToma, onCambiarHora = { cambiandoToma = it }, onCambiarMl = { mlDe = it })
                 }
                 Apartado.SUENO -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    sueno(e, onSemana = onSemanaSueno, onBorrar = vm::borrarSueno, onCambiar = { cambiandoSueno = it })
+                    sueno(e, atrasSueno, { atrasSueno = it }, onSemana = onSemanaSueno, onBorrar = vm::borrarSueno, onCambiar = { cambiandoSueno = it })
                 }
                 Apartado.ALIMENTOS -> ApartadoAlimentos(e, vm, onAlimento)
             }
@@ -139,6 +157,8 @@ fun BebeScreen(
 
 private fun LazyListScope.tomas(
     e: EstadoBebe,
+    atras: Int,
+    onAtras: (Int) -> Unit,
     conMl: Boolean,
     onSemana: () -> Unit,
     onBorrar: (Toma) -> Unit,
@@ -146,7 +166,9 @@ private fun LazyListScope.tomas(
     onCambiarMl: (Toma) -> Unit,
 ) {
     val ultima = e.ultimaToma
-    val hoy = e.tomasHoy
+    val fecha = e.hoy.minusDays(atras.toLong())
+    val esHoy = atras == 0
+    val dia = e.tomasDe(fecha)
     item(key = "estado") {
         Estado(
             etiqueta = "Última toma",
@@ -156,21 +178,24 @@ private fun LazyListScope.tomas(
         )
     }
     item(key = "cifras") {
+        SelectorDia(fecha, e.hoy, atras, onAtras)
         Cifras(
             listOf(
-                hoy.numero.toString() to "Tomas hoy",
-                (hoy.media?.let(::formatoDuracion) ?: "—") to "Media entre tomas",
-                (if (conMl && hoy.mlTotal > 0) "${hoy.mlTotal} ml" else hoy.masLarga?.let(::formatoDuracion) ?: "—") to
-                    (if (conMl && hoy.mlTotal > 0) "Hoy en total" else "La más larga"),
+                dia.numero.toString() to (if (esHoy) "Tomas hoy" else "Tomas"),
+                (dia.media?.let(::formatoDuracion) ?: "—") to "Media entre tomas",
+                (if (conMl && dia.mlTotal > 0) "${dia.mlTotal} ml" else dia.masLarga?.let(::formatoDuracion) ?: "—") to
+                    (if (conMl && dia.mlTotal > 0) "En total" else "La más larga"),
             ),
         )
         VerLaSemana(onSemana)
     }
-    item(key = "titulo") { TituloSeccion("Hoy", Modifier.padding(horizontal = 16.dp)) }
-    if (hoy.tomas.isEmpty()) {
-        item(key = "vacio") { Text("Aún no hay tomas hoy.", style = PalomarType.Cuerpo, color = PalomarColors.Secundario, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+    item(key = "titulo") { TituloSeccion(nombreDia(fecha, e.hoy), Modifier.padding(horizontal = 16.dp)) }
+    if (dia.tomas.isEmpty()) {
+        item(key = "vacio") {
+            Text(if (esHoy) "Aún no hay tomas hoy." else "No se apuntó ninguna toma.", style = PalomarType.Cuerpo, color = PalomarColors.Secundario, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
     }
-    val conIntervalo = hoy.tomas.mapIndexed { i, t -> t to intervaloDe(t, e.tomas) }.reversed()
+    val conIntervalo = dia.tomas.map { t -> t to intervaloDe(t, e.tomas) }.reversed()
     items(conIntervalo, key = { it.first.id }) { (t, intervalo) ->
         FilaHora(
             grande = hora(t.hora),
@@ -195,9 +220,18 @@ private fun intervaloDe(t: Toma, todas: List<Toma>): Long? {
 
 // ─── Sueño ───
 
-private fun LazyListScope.sueno(e: EstadoBebe, onSemana: () -> Unit, onBorrar: (Sueno) -> Unit, onCambiar: (Sueno) -> Unit) {
+private fun LazyListScope.sueno(
+    e: EstadoBebe,
+    atras: Int,
+    onAtras: (Int) -> Unit,
+    onSemana: () -> Unit,
+    onBorrar: (Sueno) -> Unit,
+    onCambiar: (Sueno) -> Unit,
+) {
     val enCurso = e.suenoEnCurso
-    val dia = e.suenoHoy
+    val fecha = e.hoy.minusDays(atras.toLong())
+    val esHoy = atras == 0
+    val dia = e.suenoDe(fecha)
     item(key = "estado") {
         val despertar = e.ultimoDespertar
         when {
@@ -207,33 +241,39 @@ private fun LazyListScope.sueno(e: EstadoBebe, onSemana: () -> Unit, onBorrar: (
         }
     }
     item(key = "cifras") {
+        SelectorDia(fecha, e.hoy, atras, onAtras)
         Cifras(
             listOf(
-                formatoDuracion(dia.total) to "Dormido hoy",
+                formatoDuracion(dia.total) to (if (esHoy) "Dormido hoy" else "Dormido"),
                 dia.siestas.toString() to "Siestas",
                 (dia.noche?.minutos?.let(::formatoDuracion) ?: "—") to "Noche",
             ),
         )
-        FranjaDia(dia.suenos, e)
+        FranjaDia(fecha, dia.suenos, e)
         VerLaSemana(onSemana)
     }
-    item(key = "titulo") { TituloSeccion("Hoy", Modifier.padding(horizontal = 16.dp)) }
+    item(key = "titulo") { TituloSeccion(nombreDia(fecha, e.hoy), Modifier.padding(horizontal = 16.dp)) }
     if (dia.suenos.isEmpty()) {
-        item(key = "vacio") { Text("Aún no hay sueños hoy.", style = PalomarType.Cuerpo, color = PalomarColors.Secundario, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+        item(key = "vacio") {
+            Text(if (esHoy) "Aún no hay sueños hoy." else "No se apuntó ningún sueño.", style = PalomarType.Cuerpo, color = PalomarColors.Secundario, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
     }
-    val inicioDia = e.hoy.atStartOfDay(e.zona).toInstant()
+    val inicioDia = fecha.atStartOfDay(e.zona).toInstant()
+    val finDia = fecha.plusDays(1).atStartOfDay(e.zona).toInstant()
     items(dia.suenos.reversed(), key = { it.id }) { s ->
-        val desdeAyer = s.inicio.isBefore(inicioDia)
-        val minHoy = Duration.between(maxOf(s.inicio, inicioDia), s.finO(e.ahora)).toMinutes()
+        val desdeAntes = s.inicio.isBefore(inicioDia)
+        val sigueDespues = s.finO(e.ahora).isAfter(finDia)
+        val minDia = Duration.between(maxOf(s.inicio, inicioDia), minOf(s.finO(e.ahora), finDia)).toMinutes()
         FilaHora(
-            grande = (if (desdeAyer) "00:00" else hora(s.inicio)) + " – " + (s.fin?.let(::hora) ?: "ahora"),
+            grande = (if (desdeAntes) "00:00" else hora(s.inicio)) + " – " + (if (sigueDespues) "24:00" else s.fin?.let(::hora) ?: "ahora"),
             titulo = null,
             nota = (if (s.id in dia.nocturnos) "Noche" else "Siesta") + when {
-                desdeAyer -> " · empezó la víspera a las ${hora(s.inicio)} · ${formatoDuracion(s.duracion(e.ahora).toMinutes())} en total"
+                desdeAntes -> " · empezó la víspera a las ${hora(s.inicio)} · ${formatoDuracion(s.duracion(e.ahora).toMinutes())} en total"
+                sigueDespues -> " · siguió hasta las ${s.fin?.let(::hora) ?: "ahora"} · ${formatoDuracion(s.duracion(e.ahora).toMinutes())} en total"
                 s.fin == null -> " en curso · lo apuntó ${s.quien.ifBlank { "alguien" }}"
                 else -> ""
             },
-            derecha = formatoDuracion(minHoy),
+            derecha = formatoDuracion(minDia),
             derechaColor = if (s.fin == null) PalomarColors.Cobalto else PalomarColors.Tinta,
             descripcionBorrar = "Borrar el sueño de las ${hora(s.inicio)}",
             onBorrar = { onBorrar(s) },
@@ -243,10 +283,41 @@ private fun LazyListScope.sueno(e: EstadoBebe, onSemana: () -> Unit, onBorrar: (
     item(key = "nota") { Nota("Mantén pulsado un sueño para corregir cuándo empezó o acabó.") }
 }
 
-/** Franja de 0 a 24 h con los ratos dormido de hoy (el que está en curso, en albero). */
+/** Fila «‹ JUEVES 17 ›» para ver los días anteriores (hasta DIAS_ATRAS). */
 @Composable
-private fun FranjaDia(suenos: List<Sueno>, e: EstadoBebe) {
-    val inicio = e.hoy.atStartOfDay(e.zona).toInstant()
+private fun SelectorDia(fecha: LocalDate, hoy: LocalDate, atras: Int, onAtras: (Int) -> Unit) =
+    SelectorPaso(nombreDia(fecha, hoy), atras, BebeViewModel.DIAS_ATRAS, "Día anterior", "Día siguiente", onAtras)
+
+/** «‹ TEXTO ›»: `atras` va de 0 (ahora) a `maximo`; ‹ suma uno y › resta uno. */
+@Composable
+internal fun SelectorPaso(texto: String, atras: Int, maximo: Int, descAnterior: String, descSiguiente: String, onAtras: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Flecha("‹", descAnterior, atras < maximo) { onAtras(atras + 1) }
+        Text(
+            texto.uppercase(),
+            style = PalomarType.Etiqueta.copy(fontSize = 17.sp),
+            color = PalomarColors.Tinta,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        Flecha("›", descSiguiente, atras > 0) { onAtras(atras - 1) }
+    }
+}
+
+@Composable
+private fun Flecha(simbolo: String, descripcion: String, activa: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clickable(enabled = activa, role = Role.Button, onClick = onClick).semantics { contentDescription = descripcion },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(simbolo, style = PalomarType.Numero.copy(fontSize = 30.sp), color = if (activa) PalomarColors.Cobalto else PalomarColors.Linea)
+    }
+}
+
+/** Franja de 0 a 24 h con los ratos dormido del día (el que está en curso, en albero). */
+@Composable
+private fun FranjaDia(fecha: LocalDate, suenos: List<Sueno>, e: EstadoBebe) {
+    val inicio = fecha.atStartOfDay(e.zona).toInstant()
     val dia = 24 * 60f
     fun pos(i: Instant) = (Duration.between(inicio, i).toMinutes().coerceIn(0, 24 * 60) / dia)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp).semantics { contentDescription = "Franja del día con los ratos dormido" }) {
@@ -262,12 +333,14 @@ private fun FranjaDia(suenos: List<Sueno>, e: EstadoBebe) {
                     }
                 }
             }
-            // Ahora
-            val p = pos(e.ahora)
-            Row(Modifier.fillMaxSize()) {
-                if (p > 0f) Spacer(Modifier.weight(p))
-                Box(Modifier.width(2.dp).fillMaxHeight().background(PalomarColors.Tinta))
-                if (p < 1f) Spacer(Modifier.weight(1f - p))
+            // Ahora (solo si se ve hoy)
+            if (fecha == e.hoy) {
+                val p = pos(e.ahora)
+                Row(Modifier.fillMaxSize()) {
+                    if (p > 0f) Spacer(Modifier.weight(p))
+                    Box(Modifier.width(2.dp).fillMaxHeight().background(PalomarColors.Tinta))
+                    if (p < 1f) Spacer(Modifier.weight(1f - p))
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {

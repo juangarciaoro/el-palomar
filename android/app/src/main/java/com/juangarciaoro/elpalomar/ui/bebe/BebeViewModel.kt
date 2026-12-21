@@ -48,11 +48,12 @@ data class EstadoBebe(
 ) {
     val zona: ZoneId get() = ZoneId.systemDefault()
     val ultimaToma: Toma? get() = tomas.maxByOrNull { it.hora }
-    val tomasHoy: DiaTomas get() = EstadisticasTomas.dia(hoy, tomas, zona)
-    val semanaTomas: List<DiaTomas> get() = EstadisticasTomas.semana(hoy, tomas, zona)
     val suenoEnCurso: Sueno? get() = EstadisticasSueno.enCurso(suenos)
-    val suenoHoy: DiaSueno get() = EstadisticasSueno.dia(hoy, suenos, ahora, zona)
-    val semanaSueno: List<DiaSueno> get() = EstadisticasSueno.semana(hoy, suenos, ahora, zona)
+    fun tomasDe(fecha: LocalDate): DiaTomas = EstadisticasTomas.dia(fecha, tomas, zona)
+    fun suenoDe(fecha: LocalDate): DiaSueno = EstadisticasSueno.dia(fecha, suenos, ahora, zona)
+    /** La semana que acaba `semanasAtras` semanas antes de hoy (0 = hoy y los 6 días anteriores). */
+    fun semanaTomas(semanasAtras: Int = 0): List<DiaTomas> = EstadisticasTomas.semana(hoy.minusWeeks(semanasAtras.toLong()), tomas, zona)
+    fun semanaSueno(semanasAtras: Int = 0): List<DiaSueno> = EstadisticasSueno.semana(hoy.minusWeeks(semanasAtras.toLong()), suenos, ahora, zona)
     /** Cuándo se despertó por última vez (si ahora está despierto). */
     val ultimoDespertar: Instant? get() = suenos.mapNotNull { it.fin }.maxOrNull()
 }
@@ -75,8 +76,11 @@ class BebeViewModel(
         }
     }
 
-    /** Ocho días atrás: hoy, la semana y la víspera de su primer día (para el primer intervalo). */
-    private val desde: Instant = LocalDate.now().minusDays(8).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    /**
+     * 29 días atrás: las 4 semanas de «La semana» (hoy y 27 días antes) y la víspera del primero,
+     * para su primer intervalo entre tomas y su noche.
+     */
+    private val desde: Instant = LocalDate.now().minusDays(DIAS_CARGADOS).atStartOfDay(ZoneId.systemDefault()).toInstant()
 
     val estado: StateFlow<EstadoBebe> = combine(
         repo.observarTomas(desde).reintentar(),
@@ -221,6 +225,11 @@ class BebeViewModel(
 
     companion object {
         val HORA: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        /** Días hacia atrás que se pueden ver en la vista del día (hoy y los 6 anteriores). */
+        const val DIAS_ATRAS = 6
+        /** Semanas hacia atrás en «La semana» (la actual y 3 más). */
+        const val SEMANAS_ATRAS = 3
+        private const val DIAS_CARGADOS = 7L * (SEMANAS_ATRAS + 1) + 1
         private val DIA = DateTimeFormatter.ofPattern("d/M")
 
         fun factory(hogarId: String, quien: String) = viewModelFactory {

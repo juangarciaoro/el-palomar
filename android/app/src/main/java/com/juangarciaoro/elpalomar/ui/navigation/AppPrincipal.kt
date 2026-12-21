@@ -177,7 +177,9 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                         onBorrarCuenta = vm::borrarCuenta,
                     )
                 }
-                composable(Rutas.BEBE) {
+                composable(Rutas.BEBE) { entrada ->
+                    // Día elegido en la tabla de «La semana» (lo deja allí al volver).
+                    val diaPedido by entrada.savedStateHandle.getStateFlow<Long?>(DIA_BEBE, null).collectAsStateWithLifecycle()
                     BebeScreen(
                         cab, estado.hogarId, bebe,
                         apartadoInicial = apartadoBebe,
@@ -185,10 +187,17 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
                         onSemanaTomas = { nav.navigate(Rutas.BEBE_SEMANA_TOMAS) },
                         onSemanaSueno = { nav.navigate(Rutas.BEBE_SEMANA_SUENO) },
                         onAlimento = { id -> nav.navigate("${Rutas.BEBE_ALIMENTO}/$id") },
+                        diaPedido = diaPedido?.let(java.time.LocalDate::ofEpochDay),
+                        onDiaAtendido = { entrada.savedStateHandle[DIA_BEBE] = null },
                     )
                 }
-                composable(Rutas.BEBE_SEMANA_TOMAS) { SemanaTomasScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }) }
-                composable(Rutas.BEBE_SEMANA_SUENO) { SemanaSuenoScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }) }
+                // Al tocar un día de la tabla, se lo deja a la pantalla del bebé y se vuelve a ella.
+                val verDiaBebe: (java.time.LocalDate) -> Unit = { dia ->
+                    nav.previousBackStackEntry?.savedStateHandle?.set(DIA_BEBE, dia.toEpochDay())
+                    nav.popBackStack()
+                }
+                composable(Rutas.BEBE_SEMANA_TOMAS) { SemanaTomasScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }, onVerDia = verDiaBebe) }
+                composable(Rutas.BEBE_SEMANA_SUENO) { SemanaSuenoScreen(estado.hogarId, cab.nombreUsuario, onVolver = { nav.popBackStack() }, onVerDia = verDiaBebe) }
                 composable("${Rutas.BEBE_ALIMENTO}/{id}") { entrada ->
                     AlimentoScreen(estado.hogarId, entrada.arguments?.getString("id").orEmpty(), cab.nombreUsuario, onVolver = { nav.popBackStack() })
                 }
@@ -254,3 +263,6 @@ fun AppPrincipal(estado: EstadoApp.ConHogar, vm: AppViewModel) {
         vm.destinoAtendido()
     }
 }
+
+/** Clave del savedStateHandle con el día (epochDay) que «La semana» pide enseñar en la pantalla del bebé. */
+private const val DIA_BEBE = "diaBebe"
