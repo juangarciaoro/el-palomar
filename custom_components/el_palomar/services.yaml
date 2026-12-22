@@ -1,0 +1,16 @@
+# Acciones de El Palomar (docs/PLAN-v2.2.md, puntos 19 y 20). Textos en translations/.
+toma:
+alternar_sueno:
+deshacer:
+preguntar:
+  fields:
+    pregunta:
+      required: true
+      example: cena
+      selector:
+        select:
+          translation_key: pregunta
+          options:
+            - comida
+            - cena
+            - toma

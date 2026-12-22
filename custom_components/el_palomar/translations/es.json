@@ -42,5 +42,38 @@
         "name": "Compra"
       }
     }
+  },
+  "services": {
+    "toma": {
+      "name": "Toma del bebé",
+      "description": "Apunta una toma ahora (como «Guardia nocturno»). Si estaba dormido, antes apunta que se ha despertado. Para la pulsación simple del botón."
+    },
+    "alternar_sueno": {
+      "name": "Dormido o despierto",
+      "description": "Si está dormido, apunta que se ha despertado; si no, que se ha dormido. Para la pulsación doble del botón."
+    },
+    "deshacer": {
+      "name": "Deshacer lo último del botón",
+      "description": "Deshace lo último que apuntaron estas acciones (se olvida al reiniciar Home Assistant). Para la pulsación larga del botón."
+    },
+    "preguntar": {
+      "name": "Preguntar a El Palomar",
+      "description": "Devuelve una frase para que la diga Alexa: qué hay de comida o de cena (hoy, o mañana si ya pasó), o cuándo toca la próxima toma.",
+      "fields": {
+        "pregunta": {
+          "name": "Pregunta",
+          "description": "comida, cena o toma."
+        }
+      }
+    }
+  },
+  "selector": {
+    "pregunta": {
+      "options": {
+        "comida": "¿Qué hay de comida?",
+        "cena": "¿Qué hay de cena?",
+        "toma": "¿Cuándo toca la toma?"
+      }
+    }
   }
 }

@@ -4,10 +4,14 @@ Escucha en tiempo real la compra y el catálogo del hogar en Firestore y, con el
 «Sincronizar con Alexa» encendido, mantiene igual la lista de la compra de Alexa (plan en
 docs/PLAN-v2.2.md, punto 13). Entidades: sensor «Compra pendiente», lista de tareas «Compra»
 e interruptor «Sincronizar con Alexa».
+
+Además (puntos 19 y 20), acciones para el botón Zigbee del bebé y para preguntar a Alexa por el
+menú o la próxima toma: ver servicios.py.
 """
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 import logging
 from typing import Any
@@ -18,7 +22,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
-from . import palomar
+from . import bebe, palomar, servicios
 from .const import CONF_CLAVE, CONF_HOGAR, senal_compra
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,6 +41,9 @@ class DatosPalomar:
     catalogo: list[palomar.Producto] = field(default_factory=list)
     catalogo_cargado: bool = False
     sincronizador: Any = None  # sincronizador.Sincronizador
+    bebe: Any = None  # bebe.FirestoreBebe: bebé y menú
+    boton: Any = None  # bebe.Boton: pulsaciones del botón Zigbee y su «deshacer»
+    cerrojo: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 type PalomarConfigEntry = ConfigEntry[DatosPalomar]
@@ -52,7 +59,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PalomarConfigEntry) -> b
         raise ConfigEntryNotReady(f"No se pudo conectar con Firestore: {err}") from err
 
     datos = DatosPalomar(cliente)
+    datos.bebe = bebe.FirestoreBebe(cliente, entry.data[CONF_HOGAR])
+    datos.boton = bebe.Boton(datos.bebe)
     entry.runtime_data = datos
+    servicios.registrar(hass)
     datos.sincronizador = Sincronizador(hass, entry, datos)
 
     @callback

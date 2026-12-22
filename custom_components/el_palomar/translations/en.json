@@ -42,5 +42,38 @@
         "name": "Shopping"
       }
     }
+  },
+  "services": {
+    "toma": {
+      "name": "Baby feed",
+      "description": "Logs a feed now (as «Guardia nocturno»). If the baby was asleep, logs the wake-up first. For the button's single press."
+    },
+    "alternar_sueno": {
+      "name": "Asleep or awake",
+      "description": "If asleep, logs the wake-up; otherwise logs falling asleep. For the button's double press."
+    },
+    "deshacer": {
+      "name": "Undo the button's last action",
+      "description": "Undoes the last thing these actions logged (forgotten when Home Assistant restarts). For the button's long press."
+    },
+    "preguntar": {
+      "name": "Ask El Palomar",
+      "description": "Returns a sentence (in Spanish) for Alexa to say: lunch or dinner on the menu, or when the next feed is due.",
+      "fields": {
+        "pregunta": {
+          "name": "Question",
+          "description": "comida, cena or toma."
+        }
+      }
+    }
+  },
+  "selector": {
+    "pregunta": {
+      "options": {
+        "comida": "Lunch",
+        "cena": "Dinner",
+        "toma": "Next feed"
+      }
+    }
   }
 }

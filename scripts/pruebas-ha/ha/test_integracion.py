@@ -235,3 +235,85 @@ async def test_sincronizacion_completa(
     assert await hass.config_entries.async_unload(entrada.entry_id)
     await hass.async_block_till_done()
     assert entrada.state is ConfigEntryState.NOT_LOADED
+
+
+class BebeFalso:
+    """Sustituye a bebe.FirestoreBebe: tomas, sueños y menú en memoria."""
+
+    def __init__(self, _cliente, _hogar):
+        self.tomas: dict[str, object] = {}
+        self.suenos: dict[str, list] = {}
+        self.menu = {"comida": {"tipo": "receta", "texto": "Lentejas"}, "cena": {"tipo": "sobras", "texto": "Puchero"}}
+        self._n = 0
+        BebeFalso.ultimo = self
+
+    def _id(self):
+        self._n += 1
+        return f"id{self._n}"
+
+    def tomas_desde(self, _desde):
+        from custom_components.el_palomar.bebe import Toma
+
+        return [Toma(i, h) for i, h in self.tomas.items()]
+
+    def sueno_en_curso(self):
+        from custom_components.el_palomar.bebe import Sueno
+
+        abiertos = [Sueno(i, s[0], None) for i, s in self.suenos.items() if s[1] is None]
+        return max(abiertos, key=lambda s: s.inicio, default=None)
+
+    def anadir_toma(self, hora):
+        i = self._id()
+        self.tomas[i] = hora
+        return i
+
+    def borrar_toma(self, i):
+        del self.tomas[i]
+
+    def dormir(self, inicio):
+        i = self._id()
+        self.suenos[i] = [inicio, None]
+        return i
+
+    def despertar(self, i, fin):
+        self.suenos[i][1] = fin
+
+    def reabrir_sueno(self, i):
+        self.suenos[i][1] = None
+
+    def borrar_sueno(self, i):
+        del self.suenos[i]
+
+    def menu_del_dia(self, _fecha):
+        return self.menu
+
+
+async def test_boton_y_preguntas(hass: HomeAssistant, firestore: FalsaFirestore, monkeypatch) -> None:
+    from custom_components.el_palomar import bebe
+
+    monkeypatch.setattr(bebe, "FirestoreBebe", BebeFalso)
+    entrada = MockConfigEntry(
+        domain=DOMAIN, unique_id="h1",
+        data={"clave": {"project_id": "p"}, "hogar": "h1", "nombre_hogar": "El Palomar", "lista_alexa": ALEXA},
+    )
+    entrada.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entrada.entry_id)
+    await hass.async_block_till_done()
+    falso = BebeFalso.ultimo
+
+    async def llamar(servicio, **datos):
+        r = await hass.services.async_call(DOMAIN, servicio, datos, blocking=True, return_response=True)
+        return r["frase"]
+
+    # Doble: se duerme. Simple: se despierta y toma. Larga: deshace (vuelve a dormir, sin toma).
+    assert await llamar("alternar_sueno") == "Se ha dormido"
+    assert await llamar("toma") == "Se ha despertado y toma apuntada"
+    assert len(falso.tomas) == 1 and falso.sueno_en_curso() is None
+    assert await llamar("deshacer") == "Deshecho"
+    assert falso.tomas == {} and falso.sueno_en_curso() is not None
+
+    # Preguntas.
+    assert (await llamar("preguntar", pregunta="cena")).endswith("de cena hay sobras de puchero.")
+    assert (await llamar("preguntar", pregunta="comida")).endswith("de comida hay lentejas.")
+    await llamar("toma")
+    assert (await llamar("preguntar", pregunta="toma")).startswith("La última toma fue a ")

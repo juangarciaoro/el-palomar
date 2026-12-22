@@ -7,6 +7,28 @@ Integración personalizada que conecta Home Assistant con la lista de la compra 
 - **Lista de tareas «Compra»**: la compra de la app en Home Assistant. Añadir aquí es como añadir en la app (con el producto y la sección del catálogo), marcar es coger y borrar es quitar.
 - **Interruptor «Sincronizar con Alexa»** (apagado al instalar): encendido, mantiene igual la compra de la app y la lista de Alexa elegida. Sus atributos dicen la última sincronización, el último error y cuántos elementos están emparejados.
 
+**Bebé y menú** (puntos 19 y 20 del plan; `bebe.py` y `servicios.py`), acciones para automatizaciones:
+- `el_palomar.toma`: apunta una toma ahora; si estaba dormido, antes «se ha despertado». Para la pulsación simple del botón Zigbee.
+- `el_palomar.alternar_sueno`: dormido ↔ despierto. Para la pulsación doble.
+- `el_palomar.deshacer`: deshace lo último que apuntaron esas dos acciones. Para la pulsación larga. (Se olvida al reiniciar Home Assistant.)
+- `el_palomar.preguntar` con `pregunta: comida | cena | toma`: devuelve `{frase: "..."}` para que la diga Alexa. Comida y cena: las de hoy (hasta las 16:00 y las 22:00) o las de mañana. Toma: la última, cada cuánto suele comer (media de los últimos 3 días) y cuándo tocaría la siguiente.
+
+Lo que apunta el botón sale en la app como «Guardia nocturno». Las tres primeras devuelven también una frase («Toma apuntada», «Se ha dormido»…), por si se quiere oír una confirmación.
+
+Ejemplo de script para Alexa (Alexa Devices da una entidad `notify.<echo>_speak` por Echo):
+
+```yaml
+sequence:
+  - action: el_palomar.preguntar
+    data: {pregunta: cena}
+    response_variable: respuesta
+  - action: notify.send_message
+    target: {entity_id: notify.echo_salon_speak}
+    data: {message: "{{ respuesta.frase }}"}
+```
+
+Para que Alexa lo lance al oír «Alexa, ¿qué hay de cena?»: el script se expone a Alexa con **Emulated Hue** (aparece como un dispositivo que se «enciende») y una **rutina de Alexa** con esa frase lo enciende.
+
 Cómo sincroniza: ver `sincronizacion.py` y docs/PLAN-v2.2.md, punto 13. A Alexa solo va el nombre; lo de Alexa entra con 1 unidad y en la sección de su producto del catálogo, o en «Varios».
 
 ## Instalar
@@ -36,7 +58,7 @@ La primera vez, Home Assistant instala la librería `google-cloud-firestore` y t
 
 ## Desarrollo
 
-- `normalizacion.py`, `sincronizacion.py` y `palomar.py` no dependen de Home Assistant.
+- `normalizacion.py`, `sincronizacion.py`, `palomar.py` y `bebe.py` no dependen de Home Assistant.
 - Pruebas de la lógica: `python -m unittest discover -s scripts/pruebas-ha`.
 - Prueba de la integración entera en un Home Assistant de pruebas (Firestore simulado, Local To-do como Alexa): `scripts/pruebas-ha/ha`, con pytest y `pytest-homeassistant-custom-component`. Home Assistant no funciona en Windows: corre en CI (`.github/workflows/home-assistant.yml`).
 

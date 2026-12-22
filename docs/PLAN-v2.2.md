@@ -286,18 +286,20 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - Si al principio del periodo no hay nada apuntado, empieza en el primer día con datos. Las medias solo cuentan los días con algo apuntado.
 - Dibujado por la app con `PdfDocument` (sin librerías), siempre con colores de día. Lee las tomas y sueños del periodo de una vez (pueden ser más que el mes que tiene cargado la pantalla). Código: `data/modelo/InformeBebe.kt` (cálculo, con pruebas) y `ui/bebe/InformePdf.kt` + `DialogoInforme.kt`.
 
-### 19. Botón Zigbee del bebé (Home Assistant)
+### 19. Botón Zigbee del bebé (Home Assistant) — integración 0.3.0 hecha; falta configurarlo en Home Assistant
 Juan ya tiene Zigbee y el botón.
-- **Una pulsación**: toma (con los ml por defecto del hogar); si estaba dormido, antes «se ha despertado».
+- **Una pulsación**: toma (sin ml: el hogar no tiene una cantidad por defecto; se pueden poner luego en la app); si estaba dormido, antes «se ha despertado».
 - **Doble**: alterna dormido ↔ despierto.
 - **Larga**: deshace lo último que apuntó el botón.
 - Lo apuntado lleva como quien **«Guardia nocturno»**.
-- La integración ofrece acciones (`el_palomar.toma`, `el_palomar.alternar_sueno`, `el_palomar.deshacer`); una automatización las une al botón (orden para Claude Desktop).
+- La integración ofrece acciones (`el_palomar.toma`, `el_palomar.alternar_sueno`, `el_palomar.deshacer`); una automatización las une al botón (orden para Claude Desktop). «Deshacer» recuerda las últimas 20 pulsaciones y se olvida al reiniciar Home Assistant. Código: `custom_components/el_palomar/bebe.py` (con pruebas en `scripts/pruebas-ha/test_bebe.py`) y `servicios.py`.
+- Los widgets del móvil no se enteran al momento de lo que apunta el botón (se refrescan al abrir la app o cada media hora); la app, sí.
 
-### 20. Preguntar a Alexa (Home Assistant)
+### 20. Preguntar a Alexa (Home Assistant) — integración 0.3.0 hecha; falta configurarlo en Home Assistant y Alexa
 Solo cuando se pregunta, nunca avisos solos.
-- «Alexa, ¿qué hay de cena?» (y de comida) → «Hoy de cena: lentejas».
-- «Alexa, ¿cuándo toca la toma?» → «La última fue a las 23:58; suele aguantar 3 h 10, hacia las 3:10» (media de los últimos 3 días, separando día y noche).
+- «Alexa, ¿qué hay de cena?» (y de comida) → «Hoy de cena hay lentejas.» (la de hoy hasta las 16:00 para la comida y las 22:00 para la cena; después, la de mañana). También «fuera de casa», «sobras de…» o «aún no está en el menú».
+- «Alexa, ¿cuándo toca la toma?» → «La última toma fue a las 16:55, hace 2 horas y 10 minutos. De día suele comer cada 3 horas y 55 minutos, así que la siguiente sería sobre las 20:50, dentro de 1 hora y 45 minutos.» (media de los últimos 3 días con los intervalos de la misma franja, día o noche; redondeado a 5 min). Si está dormido, lo dice.
+- La integración da `el_palomar.preguntar` (`comida`, `cena` o `toma`), que devuelve la frase; un script la manda al Echo con `notify.send_message`.
 - Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
 
 **Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
