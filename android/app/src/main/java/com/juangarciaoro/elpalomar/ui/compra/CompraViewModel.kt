@@ -31,6 +31,17 @@ import kotlinx.coroutines.flow.stateIn
 import com.juangarciaoro.elpalomar.data.modelo.LoDeSiempre
 import java.time.LocalDate
 
+/**
+ * Modo «en el súper»: cada sección solo con lo que falta (las que no tienen nada pendiente
+ * desaparecen) y, al final de todo, un bloque «Cogido» con lo ya cogido de todas.
+ */
+internal fun gruposEnSuper(grupos: List<GrupoCompra>): List<GrupoCompra> {
+    val faltan = grupos.map { g -> g.copy(items = g.items.filter { !it.cogido }) }.filter { it.items.isNotEmpty() }
+    val cogidos = grupos.flatMap { g -> g.items.filter { it.cogido } }
+    return if (cogidos.isEmpty()) faltan
+    else faltan + GrupoCompra(Seccion("_cogido", "Cogido", "varios", Int.MAX_VALUE), cogidos)
+}
+
 /** Una sección con sus elementos: primero lo pendiente, luego lo ya cogido. */
 data class GrupoCompra(val seccion: Seccion, val items: List<ItemLista>) {
     val pendientes: Int get() = items.count { !it.cogido }

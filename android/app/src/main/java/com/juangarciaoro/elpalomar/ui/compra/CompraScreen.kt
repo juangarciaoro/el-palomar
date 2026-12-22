@@ -4,6 +4,8 @@ import com.juangarciaoro.elpalomar.data.modelo.InicioSemana
 import com.juangarciaoro.elpalomar.data.modelo.PlatoDeCompra
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -89,6 +92,12 @@ fun CompraScreen(
     )
     val e by vm.estado.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<ItemLista?>(null) }
+    // Modo «en el súper»: se recuerda en el móvil hasta que se apaga con su botón.
+    val contexto = LocalContext.current
+    var enSuper by remember { mutableStateOf(ModoSuper.leer(contexto)) }
+    val cambiarSuper = { enSuper = !enSuper; ModoSuper.guardar(contexto, enSuper) }
+    // En el súper, lo cogido se va al final de toda la lista (bloque «Cogido») y arriba solo queda lo que falta.
+    val grupos = remember(e.grupos, enSuper) { if (enSuper) gruposEnSuper(e.grupos) else e.grupos }
 
     // En el súper: mientras la Compra está a la vista, la pantalla no se apaga sola.
     val vista = LocalView.current
@@ -103,19 +112,20 @@ fun CompraScreen(
             subtitulo = cab.subtitulo,
             accion = { if (e.pendientes > 0) ContadorPendientes(e.pendientes) },
         )
-        Accesos(onTemporada)
+        Accesos(onTemporada, enSuper, cambiarSuper)
 
         Box(Modifier.weight(1f)) {
             if (!e.cargando && e.items.isEmpty()) {
                 ListaVacia()
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)) {
-                    e.grupos.forEach { g ->
+                    grupos.forEach { g ->
                         item(key = "s-${g.seccion.id}") { CabeceraSeccion(g.seccion, g.pendientes) }
                         items(g.items, key = { it.id }) { item ->
                             FilaItem(
                                 item = item,
                                 platos = e.platos[item.id].orEmpty(),
+                                grande = enSuper,
                                 onAlternar = { vm.alternarCogido(item) },
                                 onEditar = { editando = item },
                             )
@@ -136,7 +146,8 @@ fun CompraScreen(
         }
 
         AvisoDeshacer(vm.deshacer)
-        BarraAnadir(vm, e.secciones, e.loDeSiempre, enfocarAnadir, onEnfocado)
+        // En el súper no se añade: sin la caja, hay más sitio para la lista.
+        if (!enSuper) BarraAnadir(vm, e.secciones, e.loDeSiempre, enfocarAnadir, onEnfocado)
     }
 
     editando?.let { original ->
@@ -147,15 +158,39 @@ fun CompraScreen(
     }
 }
 
-/** Tira bajo la cabecera con el acceso a «De temporada». (El catálogo está en Ajustes: es mantenimiento.) */
+/**
+ * Tira bajo la cabecera: «De temporada» y el botón del modo «en el súper».
+ * (El catálogo está en Ajustes: es mantenimiento.) En el súper, la tira es solo el botón para salir.
+ */
 @Composable
-private fun Accesos(onTemporada: () -> Unit) {
+private fun Accesos(onTemporada: () -> Unit, enSuper: Boolean, onSuper: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Acceso("De temporada", onTemporada, Modifier.weight(1f))
+            if (enSuper) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize().background(PalomarColors.Albero)
+                        .clickable(role = Role.Button, onClickLabel = "Salir del modo en el súper", onClick = onSuper)
+                        .padding(horizontal = 16.dp),
+                ) {
+                    Text("EN EL SÚPER", style = PalomarType.Etiqueta, color = PalomarColors.SobreAlbero, modifier = Modifier.weight(1f))
+                    Text("SALIR", style = PalomarType.Boton, color = PalomarColors.SobreAlbero)
+                }
+            } else {
+                Acceso("De temporada", onTemporada, Modifier.weight(1f))
+                Box(Modifier.width(1.dp).fillMaxHeight().background(PalomarColors.Linea))
+                Acceso("En el súper", onSuper, Modifier.weight(1f))
+            }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea))
     }
+}
+
+/** Modo «en el súper» (plan v2.2, punto 16): se guarda en el móvil, no en el hogar (es de cada uno). */
+private object ModoSuper {
+    private fun prefs(c: Context) = c.getSharedPreferences("compra", Context.MODE_PRIVATE)
+    fun leer(c: Context): Boolean = prefs(c).getBoolean("modoSuper", false)
+    fun guardar(c: Context, activo: Boolean) = prefs(c).edit().putBoolean("modoSuper", activo).apply()
 }
 
 @Composable
@@ -202,7 +237,7 @@ internal fun CabeceraSeccion(seccion: Seccion, pendientes: Int) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FilaItem(item: ItemLista, platos: List<PlatoDeCompra>, onAlternar: () -> Unit, onEditar: () -> Unit) {
+private fun FilaItem(item: ItemLista, platos: List<PlatoDeCompra>, grande: Boolean, onAlternar: () -> Unit, onEditar: () -> Unit) {
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -216,14 +251,18 @@ private fun FilaItem(item: ItemLista, platos: List<PlatoDeCompra>, onAlternar: (
                     onLongClick = onEditar,
                 )
                 .padding(start = 16.dp, end = 8.dp)
-                .heightIn(min = 56.dp),
+                .heightIn(min = if (grande) 72.dp else 56.dp),
         ) {
-            Casilla(item.cogido)
+            Casilla(item.cogido, if (grande) 34.dp else 26.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
                     item.nombre,
-                    style = PalomarType.Cuerpo.copy(textDecoration = if (item.cogido) TextDecoration.LineThrough else null),
+                    style = PalomarType.Cuerpo.copy(
+                        textDecoration = if (item.cogido) TextDecoration.LineThrough else null,
+                        fontSize = if (grande) 24.sp else PalomarType.Cuerpo.fontSize,
+                        lineHeight = if (grande) 28.sp else PalomarType.Cuerpo.lineHeight,
+                    ),
                     color = if (item.cogido) PalomarColors.Apagado else PalomarColors.Tinta,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -254,10 +293,10 @@ private fun FilaItem(item: ItemLista, platos: List<PlatoDeCompra>, onAlternar: (
 }
 
 @Composable
-private fun Casilla(marcada: Boolean) {
+private fun Casilla(marcada: Boolean, lado: androidx.compose.ui.unit.Dp) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.size(26.dp).then(
+        modifier = Modifier.size(lado).then(
             if (marcada) Modifier.background(PalomarColors.Almagra)
             else Modifier.background(PalomarColors.Cobalto).padding(2.5.dp).background(PalomarColors.Cal),
         ),

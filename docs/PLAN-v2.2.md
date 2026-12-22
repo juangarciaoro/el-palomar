@@ -270,9 +270,9 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - Paleta de noche (fondo azul casi negro, texto crema, ámbar apagado en vez de albero); los widgets se quedan como están.
 - Técnica: `PalomarColors` pasa a depender del modo (día/noche) en vez de ser constantes, para que todas las pantallas cambien sin tocarlas una a una; barras del sistema a juego.
 
-### 16. Modo «en el súper»
-- Un botón en Compra lo **enciende y el mismo botón lo apaga** (no se apaga solo).
-- Encendido: letra más grande, sin la caja de añadir y lo cogido al final de su sección. La pantalla encendida ya existe (punto 2).
+### 16. Modo «en el súper» ✅ hecho
+- «En el súper», junto a «De temporada», lo **enciende**; la tira amarilla «EN EL SÚPER · SALIR», en el mismo sitio, lo **apaga** (no se apaga solo; se recuerda en el móvil aunque se cierre la app).
+- Encendido: letra más grande y casillas mayores, sin la caja de añadir; arriba solo lo que falta, por secciones, y **lo cogido se va al final de toda la lista** en un bloque «Cogido» (lo cogido al final de su sección ya pasaba siempre). La pantalla encendida ya existe (punto 2).
 
 ### 17. Recetas desde un enlace con los ingredientes
 - Al compartir un enlace de una web de recetas (o pegarlo en «Nueva receta»), la app lee la página y rellena nombre, ingredientes (cantidad aparte: «200 g» · «garbanzos») y foto, si la página los trae en el formato estándar de recetas (schema.org `Recipe`). Se revisa antes de guardar.
@@ -299,7 +299,7 @@ Solo cuando se pregunta, nunca avisos solos.
 
 **Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
-2. Modo súper (16).
+2. ✔ Modo súper (16). Probado en el emulador (encender, cerrar la app y volver, salir); el bloque «Cogido», con pruebas JUnit para no marcar nada de la lista real.
 3. Recetas desde un enlace (17).
 4. Informe en PDF (18).
 5. Home Assistant: botón (19) y preguntas a Alexa (20), en una misma versión de la integración, con sus órdenes para Claude Desktop.
