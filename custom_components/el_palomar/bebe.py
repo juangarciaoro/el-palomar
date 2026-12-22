@@ -60,7 +60,13 @@ class FirestoreBebe:
     """Colecciones bebeTomas, bebeSueno y menu de un hogar."""
 
     def __init__(self, cliente: Any, hogar_id: str) -> None:
-        self._hogar = cliente.collection("hogares").document(hogar_id)
+        self._cliente = cliente
+        self._hogar_id = hogar_id
+
+    @property
+    def _hogar(self) -> Any:
+        """El documento del hogar (se pide al usarlo: crear esto no toca Firestore)."""
+        return self._cliente.collection("hogares").document(self._hogar_id)
 
     def _tomas(self) -> Any:
         return self._hogar.collection("bebeTomas")
