@@ -43,7 +43,8 @@ jobs:
           python-version: '3.14'
 
       - name: Instalar Home Assistant de pruebas
-        run: pip install pytest-homeassistant-custom-component==0.13.375 ical
+        # habluetooth fijo: la 10 quitó una función que el Home Assistant de pruebas 0.13.375 simula al arrancar.
+        run: pip install pytest-homeassistant-custom-component==0.13.375 ical "habluetooth==9.0.0"
 
       - name: Integración en Home Assistant
         run: python -m pytest scripts/pruebas-ha/ha -v -p no:cacheprovider
