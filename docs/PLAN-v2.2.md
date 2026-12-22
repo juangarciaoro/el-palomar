@@ -286,7 +286,8 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - Si al principio del periodo no hay nada apuntado, empieza en el primer día con datos. Las medias solo cuentan los días con algo apuntado.
 - Dibujado por la app con `PdfDocument` (sin librerías), siempre con colores de día. Lee las tomas y sueños del periodo de una vez (pueden ser más que el mes que tiene cargado la pantalla). Código: `data/modelo/InformeBebe.kt` (cálculo, con pruebas) y `ui/bebe/InformePdf.kt` + `DialogoInforme.kt`.
 
-### 19. Botón Zigbee del bebé (Home Assistant) — integración 0.3.0 hecha; falta configurarlo en Home Assistant
+### 19. Botón Zigbee del bebé (Home Assistant) ✅ hecho
+- ✅ En marcha (22 dic 2026, integración 0.3.0): botón «botón maestro» del salón (Sonoff SNZB-01P por ZHA) con la automatización «El Silve · botón» (`automation.el_silve_boton`, en cola): `remote_button_short_press` → toma, `double_press` → alternar sueño, `long_press` → deshacer. Probado con el botón de verdad (toma + deshacer, dormir + deshacer): menos de 1 s del botón a Firestore, todo deshecho. El otro SNZB-01P (dormitorio) sigue encendiendo su luz.
 Juan ya tiene Zigbee y el botón.
 - **Una pulsación**: toma (sin ml: el hogar no tiene una cantidad por defecto; se pueden poner luego en la app); si estaba dormido, antes «se ha despertado».
 - **Doble**: alterna dormido ↔ despierto.
