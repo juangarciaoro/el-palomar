@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Carpeta temporal donde la cámara deja la foto de una receta antes de procesarla. -->
+<!-- Carpetas temporales: la foto de la cámara para una receta y el informe del bebé en PDF para compartirlo. -->
 <paths>
     <cache-path name="fotos" path="fotos/" />
+    <cache-path name="informes" path="informes/" />
 </paths>

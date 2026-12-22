@@ -2,9 +2,11 @@ package com.juangarciaoro.elpalomar.data
 
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.Query
 import com.juangarciaoro.elpalomar.data.firestore.aInstant
+import com.juangarciaoro.elpalomar.data.firestore.leer
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
 import com.juangarciaoro.elpalomar.data.firestore.texto
@@ -32,11 +34,17 @@ class BebeRepository(
     // ─── tomas ───
 
     /** Tomas desde `desde` (para hoy y la semana basta con los últimos 8 días). */
-    fun observarTomas(desde: Instant): Flow<List<Toma>> =
-        tomas.whereGreaterThanOrEqualTo("hora", ts(desde)).orderBy("hora", Query.Direction.ASCENDING).observar { d ->
-            val hora = d.getTimestamp("hora").aInstant() ?: return@observar null
-            Toma(d.id, hora, d.texto("uid"), d.texto("quien"), d.getLong("ml")?.toInt())
-        }
+    fun observarTomas(desde: Instant): Flow<List<Toma>> = consultaTomas(desde).observar(::toma)
+
+    /** Tomas desde `desde`, leídas una vez (para el informe). */
+    suspend fun leerTomas(desde: Instant): List<Toma> = consultaTomas(desde).leer(::toma)
+
+    private fun consultaTomas(desde: Instant) = tomas.whereGreaterThanOrEqualTo("hora", ts(desde)).orderBy("hora", Query.Direction.ASCENDING)
+
+    private fun toma(d: DocumentSnapshot): Toma? {
+        val hora = d.getTimestamp("hora").aInstant() ?: return null
+        return Toma(d.id, hora, d.texto("uid"), d.texto("quien"), d.getLong("ml")?.toInt())
+    }
 
     /** Apunta una toma y devuelve su id (para deshacer o ponerle los ml). */
     fun anadirToma(hora: Instant, quien: String, ml: Int? = null): String {
@@ -56,11 +64,17 @@ class BebeRepository(
     // ─── sueño ───
 
     /** Sueños empezados desde `desde`. */
-    fun observarSuenos(desde: Instant): Flow<List<Sueno>> =
-        suenos.whereGreaterThanOrEqualTo("inicio", ts(desde)).orderBy("inicio", Query.Direction.ASCENDING).observar { d ->
-            val inicio = d.getTimestamp("inicio").aInstant() ?: return@observar null
-            Sueno(d.id, inicio, d.getTimestamp("fin").aInstant(), d.texto("uid"), d.texto("quien"))
-        }
+    fun observarSuenos(desde: Instant): Flow<List<Sueno>> = consultaSuenos(desde).observar(::sueno)
+
+    /** Sueños desde `desde`, leídos una vez (para el informe). */
+    suspend fun leerSuenos(desde: Instant): List<Sueno> = consultaSuenos(desde).leer(::sueno)
+
+    private fun consultaSuenos(desde: Instant) = suenos.whereGreaterThanOrEqualTo("inicio", ts(desde)).orderBy("inicio", Query.Direction.ASCENDING)
+
+    private fun sueno(d: DocumentSnapshot): Sueno? {
+        val inicio = d.getTimestamp("inicio").aInstant() ?: return null
+        return Sueno(d.id, inicio, d.getTimestamp("fin").aInstant(), d.texto("uid"), d.texto("quien"))
+    }
 
     /** Empieza un sueño (sin fin) y devuelve su id. */
     fun dormir(inicio: Instant, quien: String): String {

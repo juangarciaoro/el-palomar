@@ -107,6 +107,8 @@ fun BebeScreen(
     var cambiandoToma by remember { mutableStateOf<Toma?>(null) }
     var cambiandoSueno by remember { mutableStateOf<Sueno?>(null) }
     var mlDe by remember { mutableStateOf<Toma?>(null) }
+    var informe by remember { mutableStateOf(false) }
+    val estadoInforme by vm.informe.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().background(PalomarColors.Cal).imePadding()) {
         Cabecera(titulo = config.titulo, subtitulo = subtituloBebe(cab, config))
@@ -119,10 +121,10 @@ fun BebeScreen(
         Box(Modifier.weight(1f)) {
             when (apartado) {
                 Apartado.TOMAS -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    tomas(e, atrasTomas, { atrasTomas = it }, config.ml, onSemana = onSemanaTomas, onBorrar = vm::borrarToma, onCambiarHora = { cambiandoToma = it }, onCambiarMl = { mlDe = it })
+                    tomas(e, atrasTomas, { atrasTomas = it }, config.ml, onSemana = onSemanaTomas, onInforme = { informe = true }, onBorrar = vm::borrarToma, onCambiarHora = { cambiandoToma = it }, onCambiarMl = { mlDe = it })
                 }
                 Apartado.SUENO -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    sueno(e, atrasSueno, { atrasSueno = it }, onSemana = onSemanaSueno, onBorrar = vm::borrarSueno, onCambiar = { cambiandoSueno = it })
+                    sueno(e, atrasSueno, { atrasSueno = it }, onSemana = onSemanaSueno, onInforme = { informe = true }, onBorrar = vm::borrarSueno, onCambiar = { cambiandoSueno = it })
                 }
                 Apartado.ALIMENTOS -> ApartadoAlimentos(e, vm, onAlimento)
             }
@@ -151,6 +153,16 @@ fun BebeScreen(
     cambiandoSueno?.let { s ->
         DialogoSueno(s, onGuardar = { ini, fin -> vm.cambiarSueno(s, ini, fin) }, onCerrar = { cambiandoSueno = null })
     }
+    if (informe) {
+        DialogoInforme(
+            vm = vm,
+            titulo = config.titulo,
+            edad = config.nacimiento?.let { ConfigBebe.edad(it, LocalDate.now()) },
+            nacimiento = config.nacimiento,
+            estado = estadoInforme,
+            onCerrar = { informe = false },
+        )
+    }
 }
 
 // ─── Tomas ───
@@ -161,6 +173,7 @@ private fun LazyListScope.tomas(
     onAtras: (Int) -> Unit,
     conMl: Boolean,
     onSemana: () -> Unit,
+    onInforme: () -> Unit,
     onBorrar: (Toma) -> Unit,
     onCambiarHora: (Toma) -> Unit,
     onCambiarMl: (Toma) -> Unit,
@@ -188,6 +201,7 @@ private fun LazyListScope.tomas(
             ),
         )
         VerLaSemana(onSemana)
+        FilaEnlace("Informe en PDF", onInforme)
     }
     item(key = "titulo") { TituloSeccion(nombreDia(fecha, e.hoy), Modifier.padding(horizontal = 16.dp)) }
     if (dia.tomas.isEmpty()) {
@@ -225,6 +239,7 @@ private fun LazyListScope.sueno(
     atras: Int,
     onAtras: (Int) -> Unit,
     onSemana: () -> Unit,
+    onInforme: () -> Unit,
     onBorrar: (Sueno) -> Unit,
     onCambiar: (Sueno) -> Unit,
 ) {
@@ -251,6 +266,7 @@ private fun LazyListScope.sueno(
         )
         FranjaDia(fecha, dia.suenos, e)
         VerLaSemana(onSemana)
+        FilaEnlace("Informe en PDF", onInforme)
     }
     item(key = "titulo") { TituloSeccion(nombreDia(fecha, e.hoy), Modifier.padding(horizontal = 16.dp)) }
     if (dia.suenos.isEmpty()) {
@@ -393,12 +409,16 @@ internal fun Cifras(cifras: List<Pair<String, String>>) {
 }
 
 @Composable
-private fun VerLaSemana(onClick: () -> Unit) {
+private fun VerLaSemana(onClick: () -> Unit) = FilaEnlace("Ver la semana", onClick)
+
+/** Fila con texto en cobalto y «›» que lleva a otra cosa («Ver la semana», «Informe en PDF»). */
+@Composable
+private fun FilaEnlace(texto: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).height(48.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("VER LA SEMANA", style = PalomarType.Etiqueta.copy(fontSize = 15.sp), color = PalomarColors.Cobalto, modifier = Modifier.weight(1f))
+        Text(texto.uppercase(), style = PalomarType.Etiqueta.copy(fontSize = 15.sp), color = PalomarColors.Cobalto, modifier = Modifier.weight(1f))
         Text("›", style = PalomarType.Numero, color = PalomarColors.Cobalto)
     }
     Separador()

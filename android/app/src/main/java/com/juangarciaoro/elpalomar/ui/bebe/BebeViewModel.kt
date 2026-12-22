@@ -13,13 +13,16 @@ import com.juangarciaoro.elpalomar.data.modelo.DiaSueno
 import com.juangarciaoro.elpalomar.data.modelo.DiaTomas
 import com.juangarciaoro.elpalomar.data.modelo.EstadisticasSueno
 import com.juangarciaoro.elpalomar.data.modelo.EstadisticasTomas
+import com.juangarciaoro.elpalomar.data.modelo.InformeBebe
 import com.juangarciaoro.elpalomar.data.modelo.Normalizacion
 import com.juangarciaoro.elpalomar.data.modelo.Prueba
 import com.juangarciaoro.elpalomar.data.modelo.Sueno
 import com.juangarciaoro.elpalomar.data.modelo.Toma
 import com.juangarciaoro.elpalomar.ui.components.Deshacer
 import com.juangarciaoro.elpalomar.widget.actualizarWidgetsBebe
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +39,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+
+/** En qué va el informe en PDF. */
+sealed interface EstadoInforme {
+    data object Nada : EstadoInforme
+    data object Creando : EstadoInforme
+    data class Listo(val fichero: java.io.File) : EstadoInforme
+    data object Error : EstadoInforme
+}
 
 /** Lo que pintan las pantallas del bebé. */
 data class EstadoBebe(
@@ -170,6 +181,39 @@ class BebeViewModel(
         repo.cambiarSueno(s.id, inicio, fin)
         deshacer.ofrecer("Horas del sueño cambiadas") { repo.cambiarSueno(s.id, s.inicio, s.fin); refrescarWidgets() }
         refrescarWidgets()
+    }
+
+    // ─── informe en PDF ───
+
+    private val _informe = MutableStateFlow<EstadoInforme>(EstadoInforme.Nada)
+    val informe: StateFlow<EstadoInforme> = _informe.asStateFlow()
+
+    /**
+     * Crea el informe desde `desde` hasta hoy. Lee las tomas y sueños de esas fechas de una vez
+     * (pueden ser más de las que tiene cargadas la pantalla) y dibuja el PDF fuera del hilo de la pantalla.
+     */
+    fun crearInforme(desde: LocalDate, titulo: String, edad: String?) {
+        if (_informe.value == EstadoInforme.Creando) return
+        _informe.value = EstadoInforme.Creando
+        viewModelScope.launch {
+            val zona = ZoneId.systemDefault()
+            val hoy = LocalDate.now()
+            // La víspera también: para el primer intervalo entre tomas y la primera noche.
+            val inicio = desde.minusDays(1).atStartOfDay(zona).toInstant()
+            val fichero = runCatching {
+                val tomas = repo.leerTomas(inicio)
+                val suenos = repo.leerSuenos(inicio)
+                withContext(Dispatchers.Default) {
+                    val datos = InformeBebe.calcular(desde, hoy, tomas, suenos, estado.value.alimentos, Instant.now(), zona)
+                    InformePdf.crear(aplicacion, datos, titulo, edad)
+                }
+            }.onFailure { android.util.Log.w("Bebe", "No se pudo crear el informe", it) }.getOrNull()
+            _informe.value = fichero?.let { EstadoInforme.Listo(it) } ?: EstadoInforme.Error
+        }
+    }
+
+    fun informeAtendido() {
+        _informe.value = EstadoInforme.Nada
     }
 
     // ─── alimentos ───

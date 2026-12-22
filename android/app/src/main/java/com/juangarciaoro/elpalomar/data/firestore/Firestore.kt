@@ -58,3 +58,8 @@ private const val ESPERA_SERVIDOR_MS = 6_000L
 suspend fun DocumentReference.leer(): DocumentSnapshot? =
     (withTimeoutOrNull(ESPERA_SERVIDOR_MS) { runCatching { get().await() }.getOrNull() }
         ?: runCatching { get(Source.CACHE).await() }.getOrNull())?.takeIf { it.exists() }
+
+/** Lo mismo para una consulta (el informe del bebé, que puede pedir meses atrás). Si falla todo, lista vacía. */
+suspend fun <T : Any> Query.leer(mapear: (DocumentSnapshot) -> T?): List<T> =
+    (withTimeoutOrNull(ESPERA_SERVIDOR_MS * 2) { runCatching { get().await() }.getOrNull() }
+        ?: runCatching { get(Source.CACHE).await() }.getOrNull())?.documents?.mapNotNull(mapear).orEmpty()

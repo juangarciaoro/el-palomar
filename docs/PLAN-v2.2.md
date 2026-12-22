@@ -280,9 +280,11 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - TikTok, Instagram, YouTube, Facebook y Pinterest no se intentan; páginas sin ese formato: aviso y a mano.
 - Código: `data/modelo/RecetaWeb.kt` (lectura, con pruebas) y `data/DescargaRecetaWeb.kt` (descarga). Sin librerías nuevas en la app (`org.json` viene con Android; se añade solo para las pruebas en el ordenador).
 
-### 18. Informe del bebé en PDF
-- En Bebé, «Informe»: PDF con gráficas de las últimas 2 semanas (o desde la fecha elegida): tomas al día y media entre tomas; horas de sueño con noche y siestas; franja de cada día; alimentos nuevos y reacciones.
-- Se comparte (WhatsApp, correo…). Gráficas dibujadas por la app (`PdfDocument` de Android), sin librerías.
+### 18. Informe del bebé en PDF ✅ hecho
+- En Bebé (Tomas o Sueño), **«Informe en PDF»**: se elige desde cuándo (2 semanas, 1 mes, 3 meses u otra fecha en el calendario) y hasta hoy; se crea y se abre «Compartir» (WhatsApp, correo, Drive, imprimir…).
+- Página 1: cifras (tomas al día, media entre tomas, ml al día si se apuntan, sueño al día, la noche, siestas al día) y gráficas de tomas al día, media entre tomas y horas de sueño (noche y siestas apiladas). Después: la franja de 24 h de cada día (dormido y tomas) y los alimentos nuevos y reacciones del periodo.
+- Si al principio del periodo no hay nada apuntado, empieza en el primer día con datos. Las medias solo cuentan los días con algo apuntado.
+- Dibujado por la app con `PdfDocument` (sin librerías), siempre con colores de día. Lee las tomas y sueños del periodo de una vez (pueden ser más que el mes que tiene cargado la pantalla). Código: `data/modelo/InformeBebe.kt` (cálculo, con pruebas) y `ui/bebe/InformePdf.kt` + `DialogoInforme.kt`.
 
 ### 19. Botón Zigbee del bebé (Home Assistant)
 Juan ya tiene Zigbee y el botón.
@@ -302,5 +304,5 @@ Solo cuando se pregunta, nunca avisos solos.
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
 2. ✔ Modo súper (16). Probado en el emulador (encender, cerrar la app y volver, salir); el bloque «Cogido», con pruebas JUnit para no marcar nada de la lista real.
 3. ✔ Recetas desde un enlace (17). Probado en el emulador compartiendo una receta de Recetas de Rechupete (nombre, 9 ingredientes y foto); descartada sin guardar.
-4. Informe en PDF (18).
+4. ✔ Informe en PDF (18). Probado en el emulador con los datos de El Silve (2 semanas, otra fecha y 3 meses); solo lee, no escribe nada.
 5. Home Assistant: botón (19) y preguntas a Alexa (20), en una misma versión de la integración, con sus órdenes para Claude Desktop.
