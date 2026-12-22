@@ -260,3 +260,46 @@ Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en 
 4. ✅ Conectado (`sincronizador.py`, versión 0.2.0): rondas al cambiar la compra o Alexa y cada 30 s; memoria de parejas en `.storage`; escrituras como la app (producto, sección y usos, comprobadas en un hogar temporal); interruptor «Sincronizar con Alexa», apagado al instalar; lista de tareas «Compra». Prueba de la integración entera en un Home Assistant de pruebas, en CI.
 5. ✅ Primera sincronización con Juan (20 dic 2026, versión 0.2.1). La lista de Alexa ya estaba vacía, así que no hizo falta limpiarla. Los 4 pendientes de la app se emparejaron en 4,5 s. Retrasos medidos: de voz a la app, 1–2 s; de la app a Alexa, unos 4 s; al marcar, quitar y limpiar, de 3 a 5 s en los dos sentidos. Sin errores. La sincronización queda encendida.
 6. ✅ Guía de instalación y actualización en `custom_components/el_palomar/README.md`, y `CLAUDE.md` al día.
+
+## Ideas nuevas (elegidas por Juan el 22 dic 2026)
+Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» en la compra, avisos (notificaciones) y alérgenos.
+
+### 15. Modo noche
+- **De 22:00 a 9:00 en toda la app**, solo por la hora (sin interruptor). Al pasar la hora cambia sin reabrir.
+- **Solo cambian los colores**: mismos textos, tamaños y botones. Maqueta privada de Juan: https://claude.ai/artifact/AMdvBgKLPFnRuxhvMvKxys
+- Paleta de noche (fondo azul casi negro, texto crema, ámbar apagado en vez de albero); los widgets se quedan como están.
+- Técnica: `PalomarColors` pasa a depender del modo (día/noche) en vez de ser constantes, para que todas las pantallas cambien sin tocarlas una a una; barras del sistema a juego.
+
+### 16. Modo «en el súper»
+- Un botón en Compra lo **enciende y el mismo botón lo apaga** (no se apaga solo).
+- Encendido: letra más grande, sin la caja de añadir y lo cogido al final de su sección. La pantalla encendida ya existe (punto 2).
+
+### 17. Recetas desde un enlace con los ingredientes
+- Al compartir un enlace de una web de recetas (o pegarlo en «Nueva receta»), la app lee la página y rellena nombre, ingredientes (cantidad aparte: «200 g» · «garbanzos») y foto, si la página los trae en el formato estándar de recetas (schema.org `Recipe`). Se revisa antes de guardar.
+- TikTok, Instagram y páginas sin ese formato: como ahora, solo el enlace.
+- Sin librerías nuevas.
+
+### 18. Informe del bebé en PDF
+- En Bebé, «Informe»: PDF con gráficas de las últimas 2 semanas (o desde la fecha elegida): tomas al día y media entre tomas; horas de sueño con noche y siestas; franja de cada día; alimentos nuevos y reacciones.
+- Se comparte (WhatsApp, correo…). Gráficas dibujadas por la app (`PdfDocument` de Android), sin librerías.
+
+### 19. Botón Zigbee del bebé (Home Assistant)
+Juan ya tiene Zigbee y el botón.
+- **Una pulsación**: toma (con los ml por defecto del hogar); si estaba dormido, antes «se ha despertado».
+- **Doble**: alterna dormido ↔ despierto.
+- **Larga**: deshace lo último que apuntó el botón.
+- Lo apuntado lleva como quien **«Guardia nocturno»**.
+- La integración ofrece acciones (`el_palomar.toma`, `el_palomar.alternar_sueno`, `el_palomar.deshacer`); una automatización las une al botón (orden para Claude Desktop).
+
+### 20. Preguntar a Alexa (Home Assistant)
+Solo cuando se pregunta, nunca avisos solos.
+- «Alexa, ¿qué hay de cena?» (y de comida) → «Hoy de cena: lentejas».
+- «Alexa, ¿cuándo toca la toma?» → «La última fue a las 23:58; suele aguantar 3 h 10, hacia las 3:10» (media de los últimos 3 días, separando día y noche).
+- Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
+
+**Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
+1. Modo noche (15).
+2. Modo súper (16).
+3. Recetas desde un enlace (17).
+4. Informe en PDF (18).
+5. Home Assistant: botón (19) y preguntas a Alexa (20), en una misma versión de la integración, con sus órdenes para Claude Desktop.
