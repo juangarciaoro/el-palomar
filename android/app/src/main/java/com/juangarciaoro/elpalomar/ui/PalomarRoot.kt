@@ -27,7 +27,7 @@ fun PalomarRoot(vm: AppViewModel) {
     val estado by vm.estado.collectAsStateWithLifecycle()
     val context = LocalContext.current
     when (val e = estado) {
-        EstadoApp.Cargando -> Box(Modifier.fillMaxSize().background(PalomarColors.Cobalto))
+        EstadoApp.Cargando -> Box(Modifier.fillMaxSize().background(PalomarColors.Marca))
         EstadoApp.SinSesion -> LoginScreen(onEntrar = vm::entrarConGoogle)
         is EstadoApp.SinHogar -> {
             val ids = e.perfil?.hogarIds.orEmpty()

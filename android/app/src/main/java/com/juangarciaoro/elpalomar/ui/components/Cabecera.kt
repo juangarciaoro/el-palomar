@@ -48,7 +48,7 @@ fun Cabecera(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(PalomarColors.Cobalto)
+                .background(PalomarColors.Marca)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(start = 20.dp, end = 20.dp, top = if (navegacion != null) 4.dp else 22.dp, bottom = 16.dp),
         ) {
@@ -57,12 +57,12 @@ fun Cabecera(
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(subtitulo, style = PalomarType.Subtitulo, color = PalomarColors.CobaltoClaro)
+                    Text(subtitulo, style = PalomarType.Subtitulo, color = PalomarColors.SobreMarcaSuave)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         titulo.uppercase(),
                         style = PalomarType.TituloPantalla,
-                        color = PalomarColors.Cal,
+                        color = PalomarColors.SobreMarca,
                         modifier = Modifier.semantics { heading() },
                     )
                 }
@@ -132,7 +132,7 @@ fun Rombo(color: Color, modifier: Modifier = Modifier) {
         val path = androidx.compose.ui.graphics.Path().apply {
             moveTo(c, c - r); lineTo(c + r, c); lineTo(c, c + r); lineTo(c - r, c); close()
         }
-        drawPath(path, Color.White)
+        drawPath(path, PalomarColors.Cal)
     }
 }
 

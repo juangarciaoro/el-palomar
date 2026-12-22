@@ -81,7 +81,7 @@ fun CatalogoScreen(hogarId: String, onVolver: () -> Unit) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver" }
                         .clickable(role = Role.Button, onClick = onVolver),
-                ) { Iconos.Volver(PalomarColors.Cal) }
+                ) { Iconos.Volver(PalomarColors.SobreMarca) }
             },
             accion = {
                 if (!e.cargando) {
@@ -139,8 +139,8 @@ private fun Contador(n: Int, que: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.rotate(-2f).background(PalomarColors.Albero).padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text("$n", style = PalomarType.Numero.copy(fontSize = 38.sp, lineHeight = 36.sp), color = PalomarColors.Tinta)
-        Text(que, style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.Tinta)
+        Text("$n", style = PalomarType.Numero.copy(fontSize = 38.sp, lineHeight = 36.sp), color = PalomarColors.SobreAlbero)
+        Text(que, style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.SobreAlbero)
     }
 }
 

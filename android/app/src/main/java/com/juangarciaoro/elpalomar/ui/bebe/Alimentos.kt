@@ -211,7 +211,7 @@ private fun FilaAlimento(a: Alimento, onClick: () -> Unit) {
         if (a.vigilar) Marca("Vigilar", PalomarColors.Almagra, PalomarColors.Cal)
         if (a.alergeno) {
             Spacer(Modifier.width(6.dp))
-            Marca("Alérgeno", PalomarColors.Albero, PalomarColors.Tinta)
+            Marca("Alérgeno", PalomarColors.Albero, PalomarColors.SobreAlbero)
         }
     }
     Separador()
@@ -242,7 +242,7 @@ fun AlimentoScreen(hogarId: String, alimentoId: String, quien: String, onVolver:
             },
             navegacion = {
                 Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onVolver).semantics { contentDescription = "Volver" }, contentAlignment = Alignment.Center) {
-                    Iconos.Volver(PalomarColors.Cal)
+                    Iconos.Volver(PalomarColors.SobreMarca)
                 }
             },
         )

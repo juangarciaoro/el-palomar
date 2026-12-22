@@ -178,8 +178,8 @@ private fun ContadorPendientes(n: Int) {
             .background(PalomarColors.Albero)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text("$n", style = PalomarType.Numero.copy(fontSize = 38.sp, lineHeight = 36.sp), color = PalomarColors.Tinta)
-        Text("POR COGER", style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.Tinta)
+        Text("$n", style = PalomarType.Numero.copy(fontSize = 38.sp, lineHeight = 36.sp), color = PalomarColors.SobreAlbero)
+        Text("POR COGER", style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.SobreAlbero)
     }
 }
 
@@ -342,7 +342,7 @@ private fun BarraAnadir(
                         Text(
                             if (optimo) "EN SU PUNTO" else "DE TEMPORADA",
                             style = PalomarType.Etiqueta.copy(fontSize = 11.sp),
-                            color = PalomarColors.Tinta,
+                            color = if (optimo) PalomarColors.SobreAlbero else PalomarColors.Tinta,
                             modifier = Modifier.padding(start = 8.dp).background(if (optimo) PalomarColors.Albero else PalomarColors.CobaltoClaro).padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }

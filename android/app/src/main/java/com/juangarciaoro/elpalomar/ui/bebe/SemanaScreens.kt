@@ -170,7 +170,7 @@ private fun PantallaSemana(
             subtitulo = subtitulo,
             navegacion = {
                 Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onVolver).semantics { contentDescription = "Volver a $volverA" }, contentAlignment = Alignment.Center) {
-                    Iconos.Volver(PalomarColors.Cal)
+                    Iconos.Volver(PalomarColors.SobreMarca)
                 }
             },
         )

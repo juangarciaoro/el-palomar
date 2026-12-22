@@ -26,7 +26,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.juangarciaoro.elpalomar.MainActivity
-import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
+import com.juangarciaoro.elpalomar.ui.theme.ColoresDia
 
 /*
  * Piezas comunes de los widgets (Glance).
@@ -37,26 +37,26 @@ internal fun color(c: Color) = ColorProvider(c)
 
 private val CONDENSADA = FontFamily("sans-serif-condensed")
 
-internal fun estiloTitulo(c: Color = PalomarColors.Cal, tam: Int = 17) =
+internal fun estiloTitulo(c: Color = ColoresDia.Cal, tam: Int = 17) =
     TextStyle(color = color(c), fontSize = tam.sp, fontWeight = FontWeight.Bold, fontFamily = CONDENSADA)
 
-internal fun estiloEtiqueta(c: Color = PalomarColors.Secundario) =
+internal fun estiloEtiqueta(c: Color = ColoresDia.Secundario) =
     TextStyle(color = color(c), fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = CONDENSADA)
 
-internal fun estiloTexto(c: Color = PalomarColors.Tinta, tam: Int = 15) = TextStyle(color = color(c), fontSize = tam.sp)
+internal fun estiloTexto(c: Color = ColoresDia.Tinta, tam: Int = 15) = TextStyle(color = color(c), fontSize = tam.sp)
 
 /** Línea fina de separación. */
 @Composable
 internal fun Separador() {
-    Box(GlanceModifier.fillMaxWidth().height(1.dp).background(PalomarColors.Linea)) {}
+    Box(GlanceModifier.fillMaxWidth().height(1.dp).background(ColoresDia.Linea)) {}
 }
 
 /** Franja cobalto de arriba, como la Cabecera de la app. */
 @Composable
 internal fun CabeceraWidget(contenido: @Composable () -> Unit) {
     Column(GlanceModifier.fillMaxWidth()) {
-        Box(GlanceModifier.fillMaxWidth().background(PalomarColors.Cobalto).padding(horizontal = 12.dp, vertical = 8.dp)) { contenido() }
-        Box(GlanceModifier.fillMaxWidth().height(3.dp).background(PalomarColors.Albero)) {}
+        Box(GlanceModifier.fillMaxWidth().background(ColoresDia.Cobalto).padding(horizontal = 12.dp, vertical = 8.dp)) { contenido() }
+        Box(GlanceModifier.fillMaxWidth().height(3.dp).background(ColoresDia.Albero)) {}
     }
 }
 
@@ -64,10 +64,10 @@ internal fun CabeceraWidget(contenido: @Composable () -> Unit) {
 @Composable
 internal fun AbreLaApp(context: Context) {
     Box(
-        GlanceModifier.fillMaxSize().background(PalomarColors.Cal).padding(16.dp).clickable(abrirApp(context, Destino.INICIO)),
+        GlanceModifier.fillMaxSize().background(ColoresDia.Cal).padding(16.dp).clickable(abrirApp(context, Destino.INICIO)),
         contentAlignment = Alignment.Center,
     ) {
-        Text("Abre El Palomar para empezar", style = estiloTexto(PalomarColors.Secundario))
+        Text("Abre El Palomar para empezar", style = estiloTexto(ColoresDia.Secundario))
     }
 }
 

@@ -103,7 +103,7 @@ fun EditarRecetaScreen(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver sin guardar" }
                         .clickable(role = Role.Button, onClick = salir),
-                ) { Iconos.Volver(PalomarColors.Cal) }
+                ) { Iconos.Volver(PalomarColors.SobreMarca) }
             },
         )
         if (vm.cargando) {
@@ -119,7 +119,7 @@ fun EditarRecetaScreen(
                 else SinFoto(Modifier.fillMaxSize(), tamIcono = 44.dp)
                 if (vm.procesandoFoto) {
                     Text(
-                        "PREPARANDO FOTO…", style = PalomarType.Etiqueta, color = PalomarColors.Tinta,
+                        "PREPARANDO FOTO…", style = PalomarType.Etiqueta, color = PalomarColors.SobreAlbero,
                         modifier = Modifier.align(Alignment.Center).background(PalomarColors.Albero).padding(horizontal = 10.dp, vertical = 6.dp),
                     )
                 }

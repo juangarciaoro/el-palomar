@@ -94,7 +94,7 @@ fun SinHogarScreen(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver" }
                             .clickable(role = Role.Button, onClick = volver),
-                    ) { Iconos.Volver(PalomarColors.Cal) }
+                    ) { Iconos.Volver(PalomarColors.SobreMarca) }
                 }
             },
         )

@@ -69,7 +69,7 @@ fun RecetasScreen(cab: DatosCabecera, hogarId: String, onAbrir: (String) -> Unit
                     Text(
                         "${e.todas.size}",
                         style = PalomarType.Numero.copy(fontSize = 34.sp, lineHeight = 34.sp),
-                        color = PalomarColors.Tinta,
+                        color = PalomarColors.SobreAlbero,
                         modifier = Modifier.rotate(-2f).background(PalomarColors.Albero).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }

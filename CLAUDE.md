@@ -78,7 +78,7 @@ Convenciones:
 - Cada pantalla empieza con `Cabecera(...)` (cobalto + franja de azulejo). La barra inferior es `BarraPestanas`.
 - **Sin emojis ni Material Icons**: iconos de trazo propios en `ui/components/Iconos.kt`.
 - Zonas táctiles ≥ 48 dp. Acciones frecuentes abajo (zona del pulgar).
-- Solo tema claro por ahora.
+- **Modo noche** de 22:00 a 9:00 en toda la app (solo cambian los colores; `PalomarColors` devuelve la versión de noche según `PalomarColors.noche`). Al pintar texto sobre un fondo de color, usar el par que toca: sobre `Albero` → `SobreAlbero`; cabeceras y superficies grandes de marca → `Marca` con `SobreMarca`/`SobreMarcaSuave`; barras oscuras → `Barra` con `SobreMarca`. Los widgets usan `ColoresDia` (siempre de día).
 
 ## Dominio — reglas que no son obvias
 

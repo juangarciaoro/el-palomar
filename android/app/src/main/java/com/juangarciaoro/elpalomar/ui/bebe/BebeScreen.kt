@@ -132,11 +132,11 @@ fun BebeScreen(
         when (apartado) {
             Apartado.TOMAS -> {
                 if (tomaSinMl != null) ElegirMl(onElegir = vm::ponerMl)
-                BotonGrande("A comer", PalomarColors.Albero, PalomarColors.Tinta) { vm.comer(config.ml) }
+                BotonGrande("A comer", PalomarColors.Albero, PalomarColors.SobreAlbero) { vm.comer(config.ml) }
             }
             Apartado.SUENO -> {
-                if (e.suenoEnCurso != null) BotonGrande("Se ha despertado", PalomarColors.Albero, PalomarColors.Tinta, vm::alternarSueno)
-                else BotonGrande("Se ha dormido", PalomarColors.Tinta, PalomarColors.Cal, vm::alternarSueno)
+                if (e.suenoEnCurso != null) BotonGrande("Se ha despertado", PalomarColors.Albero, PalomarColors.SobreAlbero, vm::alternarSueno)
+                else BotonGrande("Se ha dormido", PalomarColors.Barra, PalomarColors.SobreMarca, vm::alternarSueno)
             }
             Apartado.ALIMENTOS -> Unit
         }

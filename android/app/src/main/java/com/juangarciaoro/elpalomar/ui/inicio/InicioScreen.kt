@@ -75,7 +75,7 @@ fun InicioScreen(
                         .semantics { contentDescription = "Ajustes" }
                         .clickable(onClick = onAbrirAjustes),
                 ) {
-                    Iconos.Engranaje(PalomarColors.Tinta, tam = 30.dp)
+                    Iconos.Engranaje(PalomarColors.SobreAlbero, tam = 30.dp)
                 }
             },
         )
@@ -105,7 +105,7 @@ private fun Dia(
             Text(
                 titulo.uppercase(),
                 style = PalomarType.Etiqueta.copy(fontSize = 16.sp),
-                color = if (destacado) PalomarColors.Tinta else PalomarColors.Cal,
+                color = if (destacado) PalomarColors.SobreAlbero else PalomarColors.Cal,
                 modifier = Modifier.rotate(-2f)
                     .background(if (destacado) PalomarColors.Albero else PalomarColors.Cobalto)
                     .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -147,25 +147,25 @@ private fun Compra(pendientes: List<String>, onIrALaCompra: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                .background(PalomarColors.Cobalto)
+                .background(PalomarColors.Marca)
                 .clickable(role = Role.Button, onClickLabel = "Ir a la compra", onClick = onIrALaCompra)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
             if (pendientes.isNotEmpty()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${pendientes.size}", style = PalomarType.Numero.copy(fontSize = 34.sp, lineHeight = 34.sp), color = PalomarColors.Albero)
-                    Text("POR COGER", style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.Cal)
+                    Text("POR COGER", style = PalomarType.Etiqueta.copy(fontSize = 11.sp), color = PalomarColors.SobreMarca)
                 }
             }
             Text(
                 if (pendientes.isEmpty()) "No falta nada. Apunta lo que se vaya acabando."
                 else pendientes.joinToString(" · "),
                 style = PalomarType.Cuerpo.copy(fontSize = 16.sp, lineHeight = 21.sp),
-                color = PalomarColors.Cal,
+                color = PalomarColors.SobreMarca,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Iconos.Volver(PalomarColors.Cal, Modifier.size(20.dp).rotate(180f))
+            Iconos.Volver(PalomarColors.SobreMarca, Modifier.size(20.dp).rotate(180f))
         }
     }
 }

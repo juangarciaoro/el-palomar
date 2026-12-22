@@ -63,11 +63,11 @@ fun AvisoDeshacer(deshacer: Deshacer, modifier: Modifier = Modifier) {
         deshacer.descartar(a.id)
     }
     Row(
-        modifier.fillMaxWidth().background(PalomarColors.Tinta).padding(start = 16.dp, end = 4.dp),
+        modifier.fillMaxWidth().background(PalomarColors.Barra).padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            a.texto, style = PalomarType.Cuerpo.copy(fontSize = 15.sp), color = PalomarColors.Cal,
+            a.texto, style = PalomarType.Cuerpo.copy(fontSize = 15.sp), color = PalomarColors.SobreMarca,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 10.dp),
         )
         Text(

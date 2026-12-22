@@ -45,7 +45,7 @@ import com.juangarciaoro.elpalomar.data.modelo.Sueno
 import com.juangarciaoro.elpalomar.data.modelo.Toma
 import com.juangarciaoro.elpalomar.data.modelo.formatoDuracion
 import com.juangarciaoro.elpalomar.data.firestore.leer
-import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
+import com.juangarciaoro.elpalomar.ui.theme.ColoresDia
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -168,7 +168,7 @@ class WidgetTomas : WidgetBebeBase() {
                 BotonDeshacer()
             } else {
                 Dato("Última toma", d.ultimaToma?.let { hora(it.hora) } ?: "—", if (d.tomasHoy == 1) "1 toma hoy" else "${d.tomasHoy} tomas hoy")
-                BotonWidget("A comer", PalomarColors.Albero, PalomarColors.Tinta, actionRunCallback<RegistrarToma>())
+                BotonWidget("A comer", ColoresDia.Albero, ColoresDia.Tinta, actionRunCallback<RegistrarToma>())
             }
         }
     }
@@ -197,10 +197,10 @@ class WidgetBebeCombinado : WidgetBebeBase() {
                         BotonDeshacer()
                     } else {
                         Dato("Última toma", d.ultimaToma?.let { hora(it.hora) } ?: "—", "${d.tomasHoy} hoy")
-                        BotonWidget("A comer", PalomarColors.Albero, PalomarColors.Tinta, actionRunCallback<RegistrarToma>())
+                        BotonWidget("A comer", ColoresDia.Albero, ColoresDia.Tinta, actionRunCallback<RegistrarToma>())
                     }
                 }
-                Box(GlanceModifier.width(1.dp).fillMaxHeight().background(PalomarColors.Linea)) {}
+                Box(GlanceModifier.width(1.dp).fillMaxHeight().background(ColoresDia.Linea)) {}
                 Column(GlanceModifier.defaultWeight().fillMaxHeight().padding(start = 6.dp)) {
                     BloqueSueno(d, accionSueno, corto = true)
                 }
@@ -221,11 +221,11 @@ private fun ColumnScope.BloqueSueno(d: DatosBebe.Ok, accion: AccionWidget?, cort
         }
         d.enCurso != null -> {
             Dato("Duerme desde", hora(d.enCurso.inicio), dormido)
-            BotonWidget("Se ha despertado", PalomarColors.Albero, PalomarColors.Tinta, actionRunCallback<AlternarSueno>())
+            BotonWidget("Se ha despertado", ColoresDia.Albero, ColoresDia.Tinta, actionRunCallback<AlternarSueno>())
         }
         else -> {
             Dato("Despierto desde", d.despiertoDesde?.let(::hora) ?: "—", dormido)
-            BotonWidget("Se ha dormido", PalomarColors.Tinta, PalomarColors.Cal, actionRunCallback<AlternarSueno>())
+            BotonWidget("Se ha dormido", ColoresDia.Tinta, ColoresDia.Cal, actionRunCallback<AlternarSueno>())
         }
     }
 }
@@ -237,7 +237,7 @@ private fun bajo(): Boolean = LocalSize.current.height < 170.dp
 /** Fondo blanco con la franja cobalto de título (como la Cabecera de la app). Tocar el título abre la app. */
 @Composable
 private fun Marco(context: Context, titulo: String, destino: String, contenido: @Composable ColumnScope.() -> Unit) {
-    Column(GlanceModifier.fillMaxSize().background(PalomarColors.Cal)) {
+    Column(GlanceModifier.fillMaxSize().background(ColoresDia.Cal)) {
         Box(GlanceModifier.fillMaxWidth().clickable(abrirApp(context, destino))) {
             CabeceraWidget { Text(titulo.uppercase(), style = estiloTitulo(), maxLines = 1) }
         }
@@ -250,8 +250,8 @@ private fun Marco(context: Context, titulo: String, destino: String, contenido: 
 private fun ColumnScope.Dato(etiqueta: String, grande: String, nota: String) {
     Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
         Text(etiqueta.uppercase(), style = estiloEtiqueta(), maxLines = 1)
-        Text(grande, style = estiloTitulo(PalomarColors.Tinta, tam = if (bajo()) 22 else 28), maxLines = 1)
-        Text(nota, style = estiloTexto(PalomarColors.Secundario, tam = 12), maxLines = 1)
+        Text(grande, style = estiloTitulo(ColoresDia.Tinta, tam = if (bajo()) 22 else 28), maxLines = 1)
+        Text(nota, style = estiloTexto(ColoresDia.Secundario, tam = 12), maxLines = 1)
     }
 }
 
@@ -272,9 +272,9 @@ private fun ColumnScope.BotonWidget(texto: String, fondo: Color, color: Color, a
 
 @Composable
 private fun ColumnScope.BotonDeshacer() {
-    Box(GlanceModifier.fillMaxWidth().height(if (bajo()) 36.dp else 44.dp).background(PalomarColors.Tinta).padding(2.dp).clickable(actionRunCallback<DeshacerWidget>())) {
-        Box(GlanceModifier.fillMaxSize().background(PalomarColors.Cal), contentAlignment = Alignment.Center) {
-            Text("DESHACER", style = estiloTitulo(PalomarColors.Tinta, tam = if (bajo()) 15 else 17))
+    Box(GlanceModifier.fillMaxWidth().height(if (bajo()) 36.dp else 44.dp).background(ColoresDia.Tinta).padding(2.dp).clickable(actionRunCallback<DeshacerWidget>())) {
+        Box(GlanceModifier.fillMaxSize().background(ColoresDia.Cal), contentAlignment = Alignment.Center) {
+            Text("DESHACER", style = estiloTitulo(ColoresDia.Tinta, tam = if (bajo()) 15 else 17))
         }
     }
 }
@@ -282,10 +282,10 @@ private fun ColumnScope.BotonDeshacer() {
 @Composable
 private fun Apagada(context: Context) {
     Box(
-        GlanceModifier.fillMaxSize().background(PalomarColors.Cal).padding(12.dp).clickable(abrirApp(context, Destino.BEBE_TOMAS)),
+        GlanceModifier.fillMaxSize().background(ColoresDia.Cal).padding(12.dp).clickable(abrirApp(context, Destino.BEBE_TOMAS)),
         contentAlignment = Alignment.Center,
     ) {
-        Text("La sección Bebé está apagada. Toca para encenderla en Ajustes.", style = estiloTexto(PalomarColors.Secundario, tam = 13))
+        Text("La sección Bebé está apagada. Toca para encenderla en Ajustes.", style = estiloTexto(ColoresDia.Secundario, tam = 13))
     }
 }
 

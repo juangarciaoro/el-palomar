@@ -264,7 +264,7 @@ Juan dice «Alexa, añade leche a la lista de la compra» y la leche aparece en 
 ## Ideas nuevas (elegidas por Juan el 22 dic 2026)
 Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» en la compra, avisos (notificaciones) y alérgenos.
 
-### 15. Modo noche
+### 15. Modo noche ✅ hecho
 - **De 22:00 a 9:00 en toda la app**, solo por la hora (sin interruptor). Al pasar la hora cambia sin reabrir.
 - **Solo cambian los colores**: mismos textos, tamaños y botones. Maqueta privada de Juan: https://claude.ai/artifact/AMdvBgKLPFnRuxhvMvKxys
 - Paleta de noche (fondo azul casi negro, texto crema, ámbar apagado en vez de albero); los widgets se quedan como están.
@@ -298,7 +298,7 @@ Solo cuando se pregunta, nunca avisos solos.
 - Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
 
 **Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
-1. Modo noche (15).
+1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
 2. Modo súper (16).
 3. Recetas desde un enlace (17).
 4. Informe en PDF (18).

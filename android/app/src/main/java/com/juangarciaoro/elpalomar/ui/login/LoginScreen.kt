@@ -44,7 +44,7 @@ fun LoginScreen(onEntrar: suspend (Context) -> Resultado) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(PalomarColors.Cobalto)
+            .background(PalomarColors.Marca)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp, vertical = 32.dp),
     ) {
@@ -52,23 +52,23 @@ fun LoginScreen(onEntrar: suspend (Context) -> Resultado) {
         Text(
             "EL\nPALOMAR",
             style = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.ExtraBold, fontSize = 88.sp, lineHeight = 80.sp),
-            color = PalomarColors.Cal,
+            color = PalomarColors.SobreMarca,
         )
         Spacer(Modifier.height(16.dp))
-        FranjaAzulejo(color = PalomarColors.Cal, fondo = PalomarColors.Cobalto)
+        FranjaAzulejo(color = PalomarColors.SobreMarca, fondo = PalomarColors.Marca)
         Spacer(Modifier.height(16.dp))
-        Text("Compra, menú y recetas de casa.", style = PalomarType.Cuerpo, color = PalomarColors.CobaltoClaro)
+        Text("Compra, menú y recetas de casa.", style = PalomarType.Cuerpo, color = PalomarColors.SobreMarcaSuave)
         Spacer(Modifier.weight(1.4f))
 
         if (error != null) {
-            Text(error!!, style = PalomarType.Nota, color = PalomarColors.Cal)
+            Text(error!!, style = PalomarType.Nota, color = PalomarColors.SobreMarca)
             Spacer(Modifier.height(12.dp))
         }
         BotonPrincipal(
             texto = if (ocupado) "Entrando…" else "Entrar con Google",
             enabled = !ocupado,
             fondo = PalomarColors.Albero,
-            contenido = PalomarColors.Tinta,
+            contenido = PalomarColors.SobreAlbero,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 ocupado = true

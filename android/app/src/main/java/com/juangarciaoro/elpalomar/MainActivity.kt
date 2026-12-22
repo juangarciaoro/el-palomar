@@ -14,10 +14,13 @@ import com.juangarciaoro.elpalomar.data.modelo.EnlaceCompartido
 import com.juangarciaoro.elpalomar.ui.AppViewModel
 import com.juangarciaoro.elpalomar.ui.EstadoApp
 import com.juangarciaoro.elpalomar.ui.PalomarRoot
+import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
 import com.juangarciaoro.elpalomar.ui.theme.PalomarTheme
+import com.juangarciaoro.elpalomar.ui.theme.esHoraDeNoche
 import com.juangarciaoro.elpalomar.widget.Destino
 import com.juangarciaoro.elpalomar.widget.actualizarWidgets
 import kotlinx.coroutines.launch
+import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
 
@@ -39,6 +42,8 @@ class MainActivity : ComponentActivity() {
         actualizaciones = Actualizaciones.iniciar(this)
         if (savedInstanceState == null) actualizaciones.comprobar()
 
+        // Modo noche ya decidido antes de la primera pantalla (sin parpadeo de colores).
+        PalomarColors.noche = esHoraDeNoche(LocalTime.now())
         setContent {
             PalomarTheme {
                 PalomarRoot(appViewModel)
@@ -54,6 +59,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        PalomarColors.noche = esHoraDeNoche(LocalTime.now())
         actualizaciones.alVolver()
     }
 

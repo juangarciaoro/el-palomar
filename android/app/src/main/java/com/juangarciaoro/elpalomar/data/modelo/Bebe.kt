@@ -214,8 +214,8 @@ data class DiaSueno(
 
 object EstadisticasSueno {
     /** La franja de noche va de las 22:00 de la víspera a las 9:00 del día. */
-    private val EMPIEZA_NOCHE: LocalTime = LocalTime.of(22, 0)
-    private val ACABA_NOCHE: LocalTime = LocalTime.of(9, 0)
+    val EMPIEZA_NOCHE: LocalTime = LocalTime.of(22, 0)
+    val ACABA_NOCHE: LocalTime = LocalTime.of(9, 0)
 
     /** Inicio y fin de la franja de noche que acaba la mañana de `fecha`. */
     fun franjaNoche(fecha: LocalDate, zona: ZoneId): Pair<Instant, Instant> =

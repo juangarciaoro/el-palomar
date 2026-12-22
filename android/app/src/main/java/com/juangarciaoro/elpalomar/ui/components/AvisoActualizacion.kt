@@ -20,11 +20,11 @@ import com.juangarciaoro.elpalomar.ui.theme.PalomarType
 fun AvisoActualizacion(onReiniciar: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth().background(PalomarColors.Tinta).heightIn(min = 48.dp),
+        modifier = modifier.fillMaxWidth().background(PalomarColors.Barra).heightIn(min = 48.dp),
     ) {
         Text(
             "Versión nueva descargada",
-            style = PalomarType.Cuerpo, color = PalomarColors.Cal,
+            style = PalomarType.Cuerpo, color = PalomarColors.SobreMarca,
             modifier = Modifier.weight(1f).padding(start = 16.dp),
         )
         Text(

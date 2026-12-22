@@ -42,7 +42,7 @@ fun EtiquetaPrecio(
     texto: String,
     modifier: Modifier = Modifier,
     fondo: Color = PalomarColors.Albero,
-    color: Color = PalomarColors.Tinta,
+    color: Color = PalomarColors.SobreAlbero,
     inclinada: Boolean = false,
 ) {
     Box(

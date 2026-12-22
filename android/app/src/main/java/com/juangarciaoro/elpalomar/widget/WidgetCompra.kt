@@ -33,7 +33,7 @@ import androidx.glance.text.Text
 import com.juangarciaoro.elpalomar.PalomarApp
 import com.juangarciaoro.elpalomar.data.modelo.ItemLista
 import com.juangarciaoro.elpalomar.data.modelo.Seccion
-import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
+import com.juangarciaoro.elpalomar.ui.theme.ColoresDia
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -97,24 +97,24 @@ class WidgetCompra : GlanceAppWidget() {
     @Composable
     private fun Contenido(context: Context, datos: Datos) {
         val filas = datos.filas ?: return AbreLaApp(context)
-        Column(GlanceModifier.fillMaxSize().background(PalomarColors.Cal)) {
+        Column(GlanceModifier.fillMaxSize().background(ColoresDia.Cal)) {
             CabeceraWidget {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(GlanceModifier.defaultWeight().clickable(abrirApp(context, Destino.COMPRA)), verticalAlignment = Alignment.CenterVertically) {
                         Text("COMPRA", style = estiloTitulo())
                         Spacer(GlanceModifier.width(8.dp))
-                        Text(if (datos.pendientes == 1) "1 PENDIENTE" else "${datos.pendientes} PENDIENTES", style = estiloEtiqueta(PalomarColors.CobaltoClaro), maxLines = 1)
+                        Text(if (datos.pendientes == 1) "1 PENDIENTE" else "${datos.pendientes} PENDIENTES", style = estiloEtiqueta(ColoresDia.CobaltoClaro), maxLines = 1)
                     }
                     // «+» en albero: añadir algo (abre la app con la caja de texto lista).
                     Box(
-                        GlanceModifier.size(40.dp).background(PalomarColors.Albero).clickable(abrirApp(context, Destino.COMPRA_ANADIR)),
+                        GlanceModifier.size(40.dp).background(ColoresDia.Albero).clickable(abrirApp(context, Destino.COMPRA_ANADIR)),
                         contentAlignment = Alignment.Center,
-                    ) { Text("+", style = estiloTitulo(PalomarColors.Tinta, tam = 24)) }
+                    ) { Text("+", style = estiloTitulo(ColoresDia.Tinta, tam = 24)) }
                 }
             }
             if (filas.isEmpty()) {
                 Box(GlanceModifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text("No falta nada", style = estiloTexto(PalomarColors.Secundario))
+                    Text("No falta nada", style = estiloTexto(ColoresDia.Secundario))
                 }
             } else {
                 LazyColumn(GlanceModifier.fillMaxSize()) {
@@ -137,7 +137,7 @@ class WidgetCompra : GlanceAppWidget() {
     @Composable
     private fun TituloSeccion(nombre: String) {
         Column(GlanceModifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp)) {
-            Text(nombre.uppercase(), style = estiloEtiqueta(PalomarColors.Cobalto), maxLines = 1)
+            Text(nombre.uppercase(), style = estiloEtiqueta(ColoresDia.Cobalto), maxLines = 1)
         }
     }
 
@@ -150,14 +150,14 @@ class WidgetCompra : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Casilla vacía: tocar la fila marca el producto.
-                Box(GlanceModifier.size(18.dp).background(PalomarColors.Secundario).padding(2.dp)) {
-                    Box(GlanceModifier.fillMaxSize().background(PalomarColors.Cal)) {}
+                Box(GlanceModifier.size(18.dp).background(ColoresDia.Secundario).padding(2.dp)) {
+                    Box(GlanceModifier.fillMaxSize().background(ColoresDia.Cal)) {}
                 }
                 Spacer(GlanceModifier.width(10.dp))
                 Text(item.nombre, style = estiloTexto(), maxLines = 1, modifier = GlanceModifier.defaultWeight())
                 if (item.unidades > 1) {
-                    Box(GlanceModifier.background(PalomarColors.Albero).padding(horizontal = 6.dp, vertical = 1.dp)) {
-                        Text("×${item.unidades}", style = estiloEtiqueta(PalomarColors.Tinta))
+                    Box(GlanceModifier.background(ColoresDia.Albero).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                        Text("×${item.unidades}", style = estiloEtiqueta(ColoresDia.Tinta))
                     }
                 }
             }

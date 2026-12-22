@@ -163,17 +163,17 @@ private fun SelectorSemana(etiqueta: String, onAnterior: () -> Unit, onSiguiente
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(44.dp).semantics { contentDescription = "Semana anterior" }.clickable(role = Role.Button, onClick = onAnterior),
-        ) { Iconos.Volver(PalomarColors.Tinta, Modifier.size(18.dp)) }
+        ) { Iconos.Volver(PalomarColors.SobreAlbero, Modifier.size(18.dp)) }
         Text(
             etiqueta,
             style = PalomarType.Etiqueta.copy(fontSize = 16.sp),
-            color = PalomarColors.Tinta,
+            color = PalomarColors.SobreAlbero,
             modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Ir a esta semana", onClick = onHoy).padding(vertical = 12.dp),
         )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(44.dp).semantics { contentDescription = "Semana siguiente" }.clickable(role = Role.Button, onClick = onSiguiente),
-        ) { Iconos.Volver(PalomarColors.Tinta, Modifier.size(18.dp).rotate(180f)) } // chevron "volver" girado = "siguiente"
+        ) { Iconos.Volver(PalomarColors.SobreAlbero, Modifier.size(18.dp).rotate(180f)) } // chevron "volver" girado = "siguiente"
     }
 }
 
@@ -202,7 +202,7 @@ private fun TarjetaDia(
             Text("$nombre ${dia.fecha.dayOfMonth}", style = PalomarType.Seccion.copy(fontSize = 22.sp), color = PalomarColors.Cobalto)
             if (esHoy) {
                 Text(
-                    "HOY", style = PalomarType.Etiqueta, color = PalomarColors.Tinta,
+                    "HOY", style = PalomarType.Etiqueta, color = PalomarColors.SobreAlbero,
                     modifier = Modifier.rotate(-2f).background(PalomarColors.Albero).padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
@@ -286,7 +286,7 @@ internal fun TarjetaHueco(
             }
             if (etiqueta != null) {
                 Text(
-                    etiqueta, style = PalomarType.Etiqueta.copy(fontSize = 12.sp), color = PalomarColors.Tinta,
+                    etiqueta, style = PalomarType.Etiqueta.copy(fontSize = 12.sp), color = PalomarColors.SobreAlbero,
                     modifier = Modifier.padding(8.dp).background(PalomarColors.Albero).padding(horizontal = 6.dp, vertical = 3.dp),
                 )
             }
@@ -310,11 +310,11 @@ private fun BarraMoviendo(plato: String, onCancelar: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("MOVIENDO «${plato.uppercase()}»", style = PalomarType.Etiqueta, color = PalomarColors.Tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("Toca el hueco donde ponerlo. Si tiene plato, se intercambian.", style = PalomarType.Nota, color = PalomarColors.Tinta)
+            Text("MOVIENDO «${plato.uppercase()}»", style = PalomarType.Etiqueta, color = PalomarColors.SobreAlbero, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Toca el hueco donde ponerlo. Si tiene plato, se intercambian.", style = PalomarType.Nota, color = PalomarColors.SobreAlbero)
         }
         Text(
-            "CANCELAR", style = PalomarType.Boton, color = PalomarColors.Tinta,
+            "CANCELAR", style = PalomarType.Boton, color = PalomarColors.SobreAlbero,
             modifier = Modifier.clickable(role = Role.Button, onClick = onCancelar).padding(horizontal = 12.dp, vertical = 14.dp),
         )
     }

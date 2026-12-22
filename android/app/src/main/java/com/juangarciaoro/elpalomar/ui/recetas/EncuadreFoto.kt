@@ -51,11 +51,11 @@ fun EncuadreFoto(imagen: Bitmap, onUsar: (Recorte) -> Unit, onCancelar: () -> Un
         onDismissRequest = onCancelar,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Column(Modifier.fillMaxSize().background(PalomarColors.Tinta).windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Text("ENCUADRA LA FOTO", style = PalomarType.Seccion, color = PalomarColors.Cal, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+        Column(Modifier.fillMaxSize().background(PalomarColors.Barra).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Text("ENCUADRA LA FOTO", style = PalomarType.Seccion, color = PalomarColors.SobreMarca, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
             Text(
                 "Mueve la foto con el dedo y pellizca para acercarla.",
-                style = PalomarType.Nota, color = PalomarColors.CobaltoClaro,
+                style = PalomarType.Nota, color = PalomarColors.SobreMarcaSuave,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
 
@@ -116,7 +116,7 @@ fun EncuadreFoto(imagen: Bitmap, onUsar: (Recorte) -> Unit, onCancelar: () -> Un
                 BotonSecundario("Cancelar", onClick = onCancelar, color = PalomarColors.Cal, modifier = Modifier.weight(1f))
                 BotonPrincipal(
                     "Usar foto", onClick = { recorte[0]?.let(onUsar) },
-                    fondo = PalomarColors.Albero, contenido = PalomarColors.Tinta, modifier = Modifier.weight(1f),
+                    fondo = PalomarColors.Albero, contenido = PalomarColors.SobreAlbero, modifier = Modifier.weight(1f),
                 )
             }
         }

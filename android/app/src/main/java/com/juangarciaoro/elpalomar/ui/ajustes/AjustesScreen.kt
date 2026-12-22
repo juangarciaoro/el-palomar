@@ -128,7 +128,7 @@ fun AjustesScreen(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).semantics { contentDescription = "Volver" }
                         .clickable(role = Role.Button, onClick = onVolver),
-                ) { Iconos.Volver(PalomarColors.Cal) }
+                ) { Iconos.Volver(PalomarColors.SobreMarca) }
             },
         )
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
@@ -316,7 +316,7 @@ private fun Fila(
 private fun CodigoInvitacion(inv: Invitacion, onCompartir: () -> Unit, onAnular: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.rotate(-2f).background(PalomarColors.Albero).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Text(inv.codigo, style = PalomarType.Numero.copy(fontSize = 30.sp, lineHeight = 32.sp, letterSpacing = 4.sp), color = PalomarColors.Tinta)
+            Text(inv.codigo, style = PalomarType.Numero.copy(fontSize = 30.sp, lineHeight = 32.sp, letterSpacing = 4.sp), color = PalomarColors.SobreAlbero)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text("Caduca el ${inv.caduca.atZone(ZoneId.systemDefault()).format(FORMATO_CADUCA)}", style = PalomarType.Nota, color = PalomarColors.Secundario)

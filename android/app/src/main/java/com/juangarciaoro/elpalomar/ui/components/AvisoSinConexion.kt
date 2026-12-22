@@ -16,7 +16,7 @@ fun AvisoSinConexion(modifier: Modifier = Modifier) {
     Text(
         "Sin conexión · se enviará todo al volver la red",
         style = PalomarType.Subtitulo,
-        color = PalomarColors.Tinta,
+        color = PalomarColors.SobreAlbero,
         modifier = modifier
             .fillMaxWidth()
             .background(PalomarColors.Albero)

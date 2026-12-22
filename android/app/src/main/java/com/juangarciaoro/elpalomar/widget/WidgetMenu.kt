@@ -35,7 +35,7 @@ import com.juangarciaoro.elpalomar.data.modelo.TipoHueco
 import com.juangarciaoro.elpalomar.ui.components.decodificarBase64
 import com.juangarciaoro.elpalomar.ui.menu.textoHueco
 import com.juangarciaoro.elpalomar.ui.navigation.DatosCabecera
-import com.juangarciaoro.elpalomar.ui.theme.PalomarColors
+import com.juangarciaoro.elpalomar.ui.theme.ColoresDia
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
@@ -98,7 +98,7 @@ class WidgetMenu : GlanceAppWidget() {
     @Composable
     private fun Contenido(context: Context, datos: Datos) {
         val platos = datos.platos ?: return AbreLaApp(context)
-        Column(GlanceModifier.fillMaxSize().background(PalomarColors.Cal)) {
+        Column(GlanceModifier.fillMaxSize().background(ColoresDia.Cal)) {
             CabeceraWidget {
                 Row(GlanceModifier.fillMaxWidth().clickable(abrirApp(context, Destino.MENU)), verticalAlignment = Alignment.CenterVertically) {
                     Text(datos.titulo, style = estiloTitulo(), maxLines = 1)
@@ -121,12 +121,12 @@ class WidgetMenu : GlanceAppWidget() {
             if (p.foto != null) {
                 Image(ImageProvider(p.foto), contentDescription = null, contentScale = ContentScale.Crop, modifier = GlanceModifier.size(52.dp))
             } else {
-                Box(GlanceModifier.size(52.dp).background(PalomarColors.Linea)) {}
+                Box(GlanceModifier.size(52.dp).background(ColoresDia.Linea)) {}
             }
             Spacer(GlanceModifier.width(12.dp))
             Column(GlanceModifier.defaultWeight()) {
-                Text(p.franja.etiqueta.uppercase(), style = estiloEtiqueta(PalomarColors.Cobalto))
-                Text(p.texto, style = estiloTexto(if (p.apagado) PalomarColors.Apagado else PalomarColors.Tinta, tam = 16), maxLines = 2)
+                Text(p.franja.etiqueta.uppercase(), style = estiloEtiqueta(ColoresDia.Cobalto))
+                Text(p.texto, style = estiloTexto(if (p.apagado) ColoresDia.Apagado else ColoresDia.Tinta, tam = 16), maxLines = 2)
             }
         }
     }
