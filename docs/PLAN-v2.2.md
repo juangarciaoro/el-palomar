@@ -303,6 +303,13 @@ Solo cuando se pregunta, nunca avisos solos.
 - La integración da `el_palomar.preguntar` (`comida`, `cena` o `toma`), que devuelve la frase; un script la manda al Echo con `notify.send_message`.
 - Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
 
+### 21. Skill propia de Alexa — código hecho; falta desplegarla
+Las rutinas del punto 20 pierden contra las respuestas propias de Alexa («¿qué hay para comer?»), así que Juan pidió una skill propia (22 dic 2026).
+- «Alexa, pregúntale a El Palomar qué hay de cena», «… dile a El Palomar que se ha dormido». Mismas frases y misma lógica que los puntos 19 y 20, pero «dormido» y «despierto» son órdenes distintas y «deshacer» dice qué ha quitado.
+- Habla directamente con Firestore, sin Home Assistant, con su propia cuenta de servicio (`alexa-skill@…`). Lo apuntado lleva como quien **«Alexa»**; la memoria de «deshacer» está en `hogares/{id}/alexa/deshacer`.
+- Alojada en una Lambda en el AWS de Juan (Irlanda): Amazon ya no deja crear skills Alexa-hosted. Solo en modo desarrollo y solo para su cuenta.
+- Código, despliegue y rotación de la clave: `alexa/README.md`.
+
 **Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
 2. ✔ Modo súper (16). Probado en el emulador (encender, cerrar la app y volver, salir); el bloque «Cogido», con pruebas JUnit para no marcar nada de la lista real.

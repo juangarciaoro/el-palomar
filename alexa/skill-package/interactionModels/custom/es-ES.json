@@ -1,0 +1,362 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "el palomar",
+      "intents": [
+        {
+          "name": "PreguntaCena",
+          "slots": [
+            {
+              "name": "dia",
+              "type": "AMAZON.DATE"
+            }
+          ],
+          "samples": [
+            "qué hay de cena",
+            "qué hay de cena {dia}",
+            "qué hay {dia} de cena",
+            "{dia} qué hay de cena",
+            "qué hay para cena",
+            "qué hay para cena {dia}",
+            "qué hay para cenar",
+            "qué hay para cenar {dia}",
+            "qué hay {dia} para cenar",
+            "qué cenamos",
+            "qué cenamos {dia}",
+            "qué vamos a cenar",
+            "qué vamos a cenar {dia}",
+            "qué toca de cena",
+            "qué toca de cena {dia}",
+            "qué tenemos de cena",
+            "qué tenemos de cena {dia}",
+            "qué tenemos para cenar",
+            "cuál es la cena",
+            "cuál es la cena de {dia}",
+            "la cena",
+            "la cena de {dia}",
+            "dime la cena",
+            "dime la cena de {dia}",
+            "me diga la cena",
+            "me diga la cena de {dia}",
+            "me diga qué hay de cena",
+            "me diga qué hay de cena {dia}"
+          ]
+        },
+        {
+          "name": "PreguntaComida",
+          "slots": [
+            {
+              "name": "dia",
+              "type": "AMAZON.DATE"
+            }
+          ],
+          "samples": [
+            "qué hay de comida",
+            "qué hay de comida {dia}",
+            "qué hay {dia} de comida",
+            "{dia} qué hay de comida",
+            "qué hay para comida",
+            "qué hay para comida {dia}",
+            "qué hay para comer",
+            "qué hay para comer {dia}",
+            "qué hay {dia} para comer",
+            "qué comemos",
+            "qué comemos {dia}",
+            "qué vamos a comer",
+            "qué vamos a comer {dia}",
+            "qué toca de comida",
+            "qué toca de comida {dia}",
+            "qué tenemos de comida",
+            "qué tenemos de comida {dia}",
+            "qué tenemos para comer",
+            "cuál es la comida",
+            "cuál es la comida de {dia}",
+            "la comida",
+            "la comida de {dia}",
+            "dime la comida",
+            "dime la comida de {dia}",
+            "me diga la comida",
+            "me diga la comida de {dia}",
+            "me diga qué hay de comida",
+            "me diga qué hay de comida {dia}",
+            "qué hay de comer",
+            "qué hay de comer {dia}"
+          ]
+        },
+        {
+          "name": "PreguntaToma",
+          "slots": [
+            {
+              "name": "bebe",
+              "type": "BEBE"
+            }
+          ],
+          "samples": [
+            "cuándo toca la toma",
+            "cuándo le toca la toma",
+            "cuándo es la toma",
+            "cuándo es la próxima toma",
+            "cuándo toca la próxima toma",
+            "cuándo es la siguiente toma",
+            "cuándo toca la siguiente toma",
+            "cuándo le toca",
+            "cuándo le toca a {bebe}",
+            "cuándo le toca comer",
+            "cuándo le toca comer a {bebe}",
+            "cuándo toca comer a {bebe}",
+            "cuándo come",
+            "cuándo come {bebe}",
+            "cuándo tiene que comer",
+            "cuándo tiene que comer {bebe}",
+            "a qué hora come {bebe}",
+            "a qué hora le toca comer",
+            "a qué hora le toca comer a {bebe}",
+            "a qué hora es la próxima toma",
+            "a qué hora toca la toma",
+            "cuándo ha comido",
+            "cuándo ha comido {bebe}",
+            "cuándo comió {bebe}",
+            "cuándo ha sido la última toma",
+            "cuándo fue la última toma",
+            "a qué hora fue la última toma",
+            "cuánto hace que ha comido {bebe}",
+            "cuánto hace de la última toma",
+            "le toca comer ya",
+            "le toca comer ya a {bebe}",
+            "la próxima toma",
+            "la última toma",
+            "me diga cuándo le toca comer",
+            "me diga cuándo le toca comer a {bebe}",
+            "me diga cuándo toca la toma"
+          ]
+        },
+        {
+          "name": "ApuntarToma",
+          "slots": [
+            {
+              "name": "bebe",
+              "type": "BEBE"
+            }
+          ],
+          "samples": [
+            "ha tomado",
+            "{bebe} ha tomado",
+            "ya ha tomado",
+            "ha comido",
+            "{bebe} ha comido",
+            "ya ha comido",
+            "ha hecho una toma",
+            "{bebe} ha hecho una toma",
+            "ya ha hecho una toma",
+            "está comiendo",
+            "{bebe} está comiendo",
+            "ya está comiendo",
+            "está tomando",
+            "{bebe} está tomando",
+            "ya está tomando",
+            "ha empezado a comer",
+            "{bebe} ha empezado a comer",
+            "ya ha empezado a comer",
+            "se ha tomado el biberón",
+            "{bebe} se ha tomado el biberón",
+            "ya se ha tomado el biberón",
+            "ha tomado el biberón",
+            "{bebe} ha tomado el biberón",
+            "ya ha tomado el biberón",
+            "está tomando el biberón",
+            "{bebe} está tomando el biberón",
+            "ya está tomando el biberón",
+            "apunta una toma",
+            "apunta la toma",
+            "apunta otra toma",
+            "apunte una toma",
+            "apunte la toma",
+            "apunte otra toma",
+            "apuntar una toma",
+            "apuntar toma",
+            "añade una toma",
+            "añada una toma",
+            "anota una toma",
+            "anote una toma",
+            "apunta que ha tomado",
+            "apunta que {bebe} ha tomado",
+            "apunta que ha comido",
+            "apunta que {bebe} ha comido",
+            "apunta una toma de {bebe}",
+            "una toma"
+          ]
+        },
+        {
+          "name": "Dormido",
+          "slots": [
+            {
+              "name": "bebe",
+              "type": "BEBE"
+            }
+          ],
+          "samples": [
+            "se ha dormido",
+            "{bebe} se ha dormido",
+            "ya se ha dormido",
+            "apunta que se ha dormido",
+            "apunta que {bebe} se ha dormido",
+            "apunte que se ha dormido",
+            "está dormido",
+            "{bebe} está dormido",
+            "ya está dormido",
+            "apunta que está dormido",
+            "apunta que {bebe} está dormido",
+            "apunte que está dormido",
+            "está durmiendo",
+            "{bebe} está durmiendo",
+            "ya está durmiendo",
+            "apunta que está durmiendo",
+            "apunta que {bebe} está durmiendo",
+            "apunte que está durmiendo",
+            "se acaba de dormir",
+            "{bebe} se acaba de dormir",
+            "ya se acaba de dormir",
+            "apunta que se acaba de dormir",
+            "apunta que {bebe} se acaba de dormir",
+            "apunte que se acaba de dormir",
+            "se durmió",
+            "{bebe} se durmió",
+            "ya se durmió",
+            "apunta que se durmió",
+            "apunta que {bebe} se durmió",
+            "apunte que se durmió",
+            "{bebe} ya se ha dormido",
+            "se ha quedado dormido",
+            "{bebe} se ha quedado dormido"
+          ]
+        },
+        {
+          "name": "Despierto",
+          "slots": [
+            {
+              "name": "bebe",
+              "type": "BEBE"
+            }
+          ],
+          "samples": [
+            "se ha despertado",
+            "{bebe} se ha despertado",
+            "ya se ha despertado",
+            "apunta que se ha despertado",
+            "apunta que {bebe} se ha despertado",
+            "apunte que se ha despertado",
+            "está despierto",
+            "{bebe} está despierto",
+            "ya está despierto",
+            "apunta que está despierto",
+            "apunta que {bebe} está despierto",
+            "apunte que está despierto",
+            "se acaba de despertar",
+            "{bebe} se acaba de despertar",
+            "ya se acaba de despertar",
+            "apunta que se acaba de despertar",
+            "apunta que {bebe} se acaba de despertar",
+            "apunte que se acaba de despertar",
+            "se despertó",
+            "{bebe} se despertó",
+            "ya se despertó",
+            "apunta que se despertó",
+            "apunta que {bebe} se despertó",
+            "apunte que se despertó",
+            "{bebe} ya se ha despertado",
+            "ya no duerme"
+          ]
+        },
+        {
+          "name": "Deshacer",
+          "slots": [],
+          "samples": [
+            "deshaz lo último",
+            "deshaz lo último que has apuntado",
+            "deshaga lo último",
+            "deshaga lo último que has apuntado",
+            "deshacer lo último",
+            "deshacer lo último que has apuntado",
+            "borra lo último",
+            "borra lo último que has apuntado",
+            "borre lo último",
+            "borre lo último que has apuntado",
+            "quita lo último",
+            "quita lo último que has apuntado",
+            "quite lo último",
+            "quite lo último que has apuntado",
+            "anula lo último",
+            "anula lo último que has apuntado",
+            "anule lo último",
+            "anule lo último que has apuntado",
+            "deshazlo",
+            "lo deshaga",
+            "bórralo",
+            "lo borre",
+            "quítalo",
+            "deshaz eso",
+            "deshaga eso",
+            "borra eso",
+            "me he equivocado",
+            "ha sido un error"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "BEBE",
+          "values": [
+            {
+              "name": {
+                "value": "silve",
+                "synonyms": [
+                  "el silve",
+                  "silver",
+                  "el silver",
+                  "silvestre",
+                  "el silvestre"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "bebé",
+                "synonyms": [
+                  "el bebé",
+                  "nene",
+                  "el nene",
+                  "niño",
+                  "el niño",
+                  "peque",
+                  "el peque",
+                  "pequeño",
+                  "el pequeño"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

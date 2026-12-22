@@ -1,0 +1,3 @@
+ask-sdk-core==1.19.0
+google-cloud-firestore==2.34.3
+tzdata

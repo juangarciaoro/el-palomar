@@ -25,3 +25,10 @@ android/keystore.properties
 # Python (integración de Home Assistant)
 __pycache__/
 *.pyc
+
+# Skill de Alexa: paquete de la Lambda y configuración con la clave de Google — NUNCA subir a Git
+alexa/build/
+alexa/**/clave*.json
+alexa/.env*
+alexa-skill*.json
+el-palomar-abed2-*.json
