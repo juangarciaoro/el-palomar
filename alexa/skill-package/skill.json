@@ -1,0 +1,23 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "es-ES": {
+          "name": "El Palomar",
+          "summary": "El menú de casa y las tomas y sueños del bebé.",
+          "description": "Skill privada, en modo desarrollo. Dice la comida, la cena y la próxima toma, y apunta tomas y sueños en la app El Palomar.",
+          "examplePhrases": [
+            "Alexa, pregúntale a El Palomar qué hay de cena",
+            "Alexa, dile a El Palomar que se ha dormido",
+            "Alexa, abre El Palomar"
+          ]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["ES"],
+      "distributionMode": "PRIVATE"
+    },
+    "apis": {"custom": {}}
+  }
+}

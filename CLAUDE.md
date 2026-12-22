@@ -16,6 +16,7 @@ App Android para gestionar un hogar compartido: **compra, menú semanal y receta
 | `scripts/migracion-v2/normalizacion.js` | Normalización de nombres en JS (+ test); debe coincidir con la de Kotlin. La migración v1 → v2 ya se hizo (16 dic 2026) y su script se retiró (está en el historial de git). |
 | `scripts/pruebas/` | `entrar.js` (usuarios de prueba, que se mantienen) y `reglas.test.js` (reglas en el emulador). |
 | `custom_components/el_palomar/` + `hacs.json` | Integración de Home Assistant (Python) para sincronizar la compra con Alexa (plan v2.2, punto 13). Se instala desde HACS como repositorio personalizado: HACS coge la **última release** de GitHub (etiquetas `ha-vX.Y.Z`), así que cada cambio necesita release nueva; ver su README. |
+| `alexa/` | Skill propia de Alexa (Python, Lambda en el AWS de Juan) para preguntar el menú y apuntar tomas y sueños por voz. Usa `bebe.py` y `palomar.py` de la integración de Home Assistant: **si cambian, volver a empaquetar y subir la Lambda**. Ver su README. |
 | `package.json` | Solo dependencias de los scripts Node (Admin SDK). Usan la service account local, fuera de git. |
 
 ## Compilar
@@ -63,7 +64,7 @@ Convenciones:
 - **Escrituras sin esperar** al servidor: usar `.sinEsperar("qué")` (data/firestore/Firestore.kt), nunca `await()` en escrituras de la UI; offline se bloquearía.
 - **Datos del hogar**: `container.datosDe(hogarId)` → `DatosHogar` con `compra`, `recetas`, `menu`. Colecciones v2: `secciones`, `catalogo`, `lista`, `recetario`, `fotos`, `menu` (nombres distintos de la v1 a propósito: conviven hasta publicar).
 - **Normalización** de nombres en `data/modelo/Normalizacion.kt`: debe dar lo mismo que `scripts/migracion-v2/normalizacion.js` y `custom_components/el_palomar/normalizacion.py` (los tests de los tres tienen los mismos casos).
-- **Pruebas**: `./gradlew testDebugUnitTest` (JUnit, lógica pura en `data/modelo`), `node scripts/migracion-v2/normalizacion.test.js` y, para la integración de Home Assistant, `python -m unittest discover -s scripts/pruebas-ha` (CI: `.github/workflows/home-assistant.yml`).
+- **Pruebas**: `./gradlew testDebugUnitTest` (JUnit, lógica pura en `data/modelo`), `node scripts/migracion-v2/normalizacion.test.js` y, para la integración de Home Assistant, `python -m unittest discover -s scripts/pruebas-ha` (CI: `.github/workflows/home-assistant.yml`); para la skill de Alexa, `python -m unittest discover -s scripts/pruebas-alexa` (CI: `alexa.yml`).
 - **ViewModels** con `Factory` en su `companion object` que toma los repositorios de `PalomarApp.container` (ver `AppViewModel`). Sin Hilt.
 - **Offline**: la caché persistente de Firestore está activa por defecto. Las escrituras no deben esperar a red para actualizar la UI (los listeners reflejan la escritura local al instante).
 - **Nombres** de dominio en español (Receta, Compra, Menú…); código técnico estándar en inglés donde es convención (ViewModel, Repository, Screen).
