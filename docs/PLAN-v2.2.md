@@ -274,10 +274,11 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - «En el súper», junto a «De temporada», lo **enciende**; la tira amarilla «EN EL SÚPER · SALIR», en el mismo sitio, lo **apaga** (no se apaga solo; se recuerda en el móvil aunque se cierre la app).
 - Encendido: letra más grande y casillas mayores, sin la caja de añadir; arriba solo lo que falta, por secciones, y **lo cogido se va al final de toda la lista** en un bloque «Cogido» (lo cogido al final de su sección ya pasaba siempre). La pantalla encendida ya existe (punto 2).
 
-### 17. Recetas desde un enlace con los ingredientes
-- Al compartir un enlace de una web de recetas (o pegarlo en «Nueva receta»), la app lee la página y rellena nombre, ingredientes (cantidad aparte: «200 g» · «garbanzos») y foto, si la página los trae en el formato estándar de recetas (schema.org `Recipe`). Se revisa antes de guardar.
-- TikTok, Instagram y páginas sin ese formato: como ahora, solo el enlace.
-- Sin librerías nuevas.
+### 17. Recetas desde un enlace con los ingredientes ✅ hecho
+- Al compartir un enlace de una web de recetas a la app, «Nueva receta» se rellena sola; con un enlace pegado (o al editar), botón **«Rellenar desde el enlace»**. Lee el formato estándar schema.org `Recipe` de la página.
+- Solo rellena lo vacío: el nombre (sin coletillas: «Bacalao al ajoarriero. Receta tradicional…» → «Bacalao al ajoarriero»), los ingredientes que falten (cantidad aparte: «200 g» · «Garbanzos»; lo que va tras una coma o entre paréntesis se quita; casados con el catálogo como al añadirlos a mano) y la foto si no hay (cuadrado centrado; se cambia con Galería o Cámara). Aviso con lo rellenado: «Revísalo antes de guardar».
+- TikTok, Instagram, YouTube, Facebook y Pinterest no se intentan; páginas sin ese formato: aviso y a mano.
+- Código: `data/modelo/RecetaWeb.kt` (lectura, con pruebas) y `data/DescargaRecetaWeb.kt` (descarga). Sin librerías nuevas en la app (`org.json` viene con Android; se añade solo para las pruebas en el ordenador).
 
 ### 18. Informe del bebé en PDF
 - En Bebé, «Informe»: PDF con gráficas de las últimas 2 semanas (o desde la fecha elegida): tomas al día y media entre tomas; horas de sueño con noche y siestas; franja de cada día; alimentos nuevos y reacciones.
@@ -300,6 +301,6 @@ Solo cuando se pregunta, nunca avisos solos.
 **Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
 2. ✔ Modo súper (16). Probado en el emulador (encender, cerrar la app y volver, salir); el bloque «Cogido», con pruebas JUnit para no marcar nada de la lista real.
-3. Recetas desde un enlace (17).
+3. ✔ Recetas desde un enlace (17). Probado en el emulador compartiendo una receta de Recetas de Rechupete (nombre, 9 ingredientes y foto); descartada sin guardar.
 4. Informe en PDF (18).
 5. Home Assistant: botón (19) y preguntas a Alexa (20), en una misma versión de la integración, con sus órdenes para Claude Desktop.

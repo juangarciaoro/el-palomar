@@ -95,4 +95,5 @@ dependencies {
     implementation(libs.play.app.update)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }

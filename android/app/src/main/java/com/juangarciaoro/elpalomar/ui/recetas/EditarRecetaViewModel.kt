@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.juangarciaoro.elpalomar.PalomarApp
 import com.juangarciaoro.elpalomar.data.CompraRepository
+import com.juangarciaoro.elpalomar.data.DescargaRecetaWeb
 import com.juangarciaoro.elpalomar.data.RecetasRepository
 import com.juangarciaoro.elpalomar.data.modelo.Ingrediente
 import com.juangarciaoro.elpalomar.data.modelo.Momento
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Formulario de alta / edición de una receta.
@@ -87,6 +89,80 @@ class EditarRecetaViewModel(
             }
             cargando = false
         }
+    }
+
+    // ─── rellenar desde el enlace ───
+
+    var leyendoEnlace by mutableStateOf(false)
+        private set
+    /** Resultado de la última lectura del enlace («Rellenado…» o por qué no se pudo). */
+    var avisoEnlace by mutableStateOf<String?>(null)
+        private set
+
+    init {
+        // Receta nueva compartida desde una web: se lee sola (plan v2.2, punto 17).
+        // (Va aquí, tras declarar su estado: los init se ejecutan en orden.)
+        if (recetaId == null && enlaceInicial != null && DescargaRecetaWeb.sePuedeLeer(enlaceInicial)) rellenarDesdeEnlace()
+    }
+
+    fun enlaceLegible(): Boolean = DescargaRecetaWeb.sePuedeLeer(enlace)
+
+    /**
+     * Lee la receta de la página del enlace y rellena lo que esté vacío: el nombre, los ingredientes
+     * que falten (casados con el catálogo, como al añadirlos a mano) y la foto si no hay. Se revisa antes de guardar.
+     */
+    fun rellenarDesdeEnlace() {
+        if (leyendoEnlace) return
+        val url = enlace.trim()
+        leyendoEnlace = true
+        avisoEnlace = null
+        viewModelScope.launch {
+            val web = DescargaRecetaWeb.receta(url)
+            if (web == null) {
+                avisoEnlace = "Esta página no trae la receta en un formato que se pueda leer. Rellénala a mano."
+                leyendoEnlace = false
+                return@launch
+            }
+            val hecho = mutableListOf<String>()
+            if (nombre.isBlank() && web.nombre.isNotBlank()) { nombre = web.nombre.take(100); hecho += "nombre" }
+
+            // El catálogo puede no haber llegado aún (se acaba de abrir el formulario).
+            val cat = withTimeoutOrNull(3_000) { catalogo.first { it.isNotEmpty() } } ?: catalogo.value
+            val yaHay = ingredientes.map { Normalizacion.clave(it.nombre) }.toMutableSet()
+            val nuevos = web.ingredientes.mapNotNull { ing ->
+                val clave = Normalizacion.clave(ing.nombre)
+                if (clave.isEmpty() || !yaHay.add(clave)) return@mapNotNull null
+                val producto = cat.firstOrNull { Normalizacion.clave(it.nombre) == clave }
+                Ingrediente(producto?.nombre ?: ing.nombre, ing.cantidad, producto?.id)
+            }
+            if (nuevos.isNotEmpty()) {
+                ingredientes = ingredientes + nuevos
+                hecho += if (nuevos.size == 1) "1 ingrediente" else "${nuevos.size} ingredientes"
+            }
+
+            if (fotoNueva == null && original?.tieneFoto != true && web.foto != null) {
+                val imagen = DescargaRecetaWeb.foto(web.foto)
+                if (imagen != null) {
+                    // Cuadrado centrado: el mismo formato que deja el encuadre. Se puede cambiar con Galería o Cámara.
+                    val lado = minOf(imagen.width, imagen.height)
+                    val x = (imagen.width - lado) / 2
+                    val y = (imagen.height - lado) / 2
+                    val preparada = withContext(Dispatchers.Default) { Fotos.preparar(imagen, Recorte(x, y, x + lado, y + lado)) }
+                    fotoNueva = preparada
+                    fotoNuevaImagen = withContext(Dispatchers.Default) { decodificarBase64(preparada.foto) }
+                    hecho += "foto"
+                }
+            }
+
+            avisoEnlace = if (hecho.isEmpty()) "La página no trae nada que no tengas ya."
+            else "Rellenado desde la web: " + hecho.joinToString(", ").replaceLast(", ", " y ") + ". Revísalo antes de guardar."
+            leyendoEnlace = false
+        }
+    }
+
+    private fun String.replaceLast(viejo: String, nuevo: String): String {
+        val i = lastIndexOf(viejo)
+        return if (i < 0) this else substring(0, i) + nuevo + substring(i + viejo.length)
     }
 
     // ─── foto ───

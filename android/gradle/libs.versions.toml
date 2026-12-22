@@ -14,6 +14,7 @@ googleid = "1.1.1"
 coroutinesPlayServices = "1.10.2"
 desugarJdkLibs = "2.1.5"
 junit = "4.13.2"
+orgJson = "20250517"
 glance = "1.1.1"
 appUpdate = "2.1.0"
 
@@ -41,6 +42,8 @@ desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }
 junit = { module = "junit:junit", version.ref = "junit" }
+# Solo para pruebas: org.json ya viene en Android, pero no en las pruebas que corren en el ordenador.
+org-json = { module = "org.json:json", version.ref = "orgJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

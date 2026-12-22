@@ -147,6 +147,14 @@ fun EditarRecetaScreen(
             }
             Spacer(Modifier.height(10.dp))
             CampoTexto(vm.enlace, { vm.enlace = it.take(500) }, "Enlace (TikTok, blog…)")
+            // Webs de recetas: leer de la página nombre, ingredientes y foto (plan v2.2, punto 17).
+            if (vm.leyendoEnlace) {
+                Text("Leyendo la receta de la página…", style = PalomarType.Nota, color = PalomarColors.Secundario, modifier = Modifier.padding(top = 8.dp))
+            } else if (vm.enlaceLegible()) {
+                Spacer(Modifier.height(8.dp))
+                BotonSecundario("Rellenar desde el enlace", onClick = vm::rellenarDesdeEnlace, modifier = Modifier.fillMaxWidth())
+            }
+            vm.avisoEnlace?.let { Text(it, style = PalomarType.Nota, color = PalomarColors.Secundario, modifier = Modifier.padding(top = 8.dp)) }
 
             // ─── Ingredientes ───
             TituloSeccion("Ingredientes")
