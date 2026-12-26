@@ -25,6 +25,10 @@ on:
         description: 'Nombre de versión (opcional, p. ej. 2.1)'
         type: string
         required: false
+      reloj:
+        description: 'Subir también la app del reloj (Wear OS) a su canal (wear:internal / wear:alpha)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -71,7 +75,7 @@ jobs:
 
       - name: Pruebas y AAB firmado
         working-directory: android
-        run: ./gradlew :comun:test testDebugUnitTest bundleRelease
+        run: ./gradlew :comun:test testDebugUnitTest :app:bundleRelease :wear:bundleRelease
 
       - name: Notas de la versión
         env:
@@ -90,9 +94,26 @@ jobs:
           status: completed
           whatsNewDirectory: notas
 
-      - name: Guardar el AAB en GitHub
+      # El reloj va en la misma ficha de Play pero en su propio canal («wear:» delante). Su versionCode
+      # es el del móvil + 1.000.000 (android/wear/build.gradle.kts). Necesita Wear OS activado en
+      # Play Console (Configuración avanzada → Formatos). Va después del móvil: si falla, el móvil ya está.
+      - name: Subir el reloj a Google Play
+        if: inputs.reloj
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.juangarciaoro.elpalomar
+          releaseFiles: android/wear/build/outputs/bundle/release/wear-release.aab
+          tracks: wear:${{ inputs.canal }}
+          status: completed
+          whatsNewDirectory: notas
+
+      - name: Guardar los AAB en GitHub
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: el-palomar-${{ env.VERSION_CODE }}
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/wear/build/outputs/bundle/release/wear-release.aab
           retention-days: 30
