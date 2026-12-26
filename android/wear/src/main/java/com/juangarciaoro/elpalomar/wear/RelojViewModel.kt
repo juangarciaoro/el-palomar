@@ -41,7 +41,7 @@ class RelojViewModel(app: Application) : AndroidViewModel(app) {
                 s.copy(productos = s.productos.map { if (it.id == id) it.copy(cogido = cogido) else it })
             }))
         }
-        pedir("", deshacer = antes) { Movil.marcar(getApplication(), id, cogido) }
+        pedir("", deshacer = antes, fallo = "No se ha marcado") { Movil.marcar(getApplication(), id, cogido) }
     }
 
     fun comer() = pedir("Toma apuntada") { Movil.comer(getApplication()) }
@@ -54,7 +54,7 @@ class RelojViewModel(app: Application) : AndroidViewModel(app) {
      * Llama al móvil. `aviso` != null = es una acción: si sale bien se enseña (si no está vacío); si falla,
      * se avisa de que NO se ha apuntado y se vuelve a `deshacer` (lo que se veía antes de tocar).
      */
-    private fun pedir(aviso: String? = null, deshacer: EstadoReloj? = null, llamada: suspend () -> EstadoReloj) {
+    private fun pedir(aviso: String? = null, deshacer: EstadoReloj? = null, fallo: String = "No se ha apuntado", llamada: suspend () -> EstadoReloj) {
         _pantalla.update { it.copy(cargando = true) }
         viewModelScope.launch {
             val nuevo = llamada()
@@ -64,7 +64,7 @@ class RelojViewModel(app: Application) : AndroidViewModel(app) {
                     problema == null -> PantallaReloj(nuevo, cargando = false, problema = null, aviso = aviso?.ifEmpty { null })
                     aviso != null -> p.copy(
                         estado = deshacer ?: p.estado, cargando = false, problema = problema,
-                        aviso = "No se ha apuntado: ${problema.texto.replaceFirstChar { it.lowercase() }}",
+                        aviso = "$fallo: ${problema.texto.replaceFirstChar { it.lowercase() }}",
                     )
                     else -> p.copy(cargando = false, problema = problema)
                 }

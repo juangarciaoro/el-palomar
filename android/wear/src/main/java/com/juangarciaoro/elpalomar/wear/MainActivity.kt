@@ -164,19 +164,25 @@ private fun ScalingLazyListScope.cabecera(texto: String, color: Color = ColoresR
     item { ListHeader { Text(texto.uppercase(), style = Etiqueta.copy(fontSize = 16.sp), color = color, textAlign = TextAlign.Center) } }
 }
 
-/** Si el móvil no contesta: qué pasa, desde cuándo son los datos y un botón para reintentar. */
+/**
+ * Si el móvil no contesta. Sin datos guardados: qué pasa y «Reintentar». Con datos: una línea
+ * («Sin móvil · datos de las 16:11») arriba y «Reintentar» al final (reintentar()).
+ */
 private fun ScalingLazyListScope.estadoConexion(p: PantallaReloj, onReintentar: () -> Unit) {
     if (p.cargando && p.estado == null) item { CircularProgressIndicator(Modifier.padding(12.dp)) }
     val problema = p.problema ?: return
-    item {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(problema.texto, style = Cuerpo, color = ColoresReloj.Almagra, textAlign = TextAlign.Center)
-            p.estado?.hora?.takeIf { it > 0 }?.let {
-                Text("Datos de las ${hora(it)}", style = Cuerpo.copy(fontSize = 12.sp), color = ColoresReloj.Secundario)
-            }
-        }
+    val hora = p.estado?.hora?.takeIf { it > 0 }
+    if (hora != null) {
+        item { Text("Sin móvil · datos de las ${hora(hora)}", style = Cuerpo.copy(fontSize = 12.sp), color = ColoresReloj.Almagra, textAlign = TextAlign.Center) }
+        return
     }
+    item { Text(problema.texto, style = Cuerpo, color = ColoresReloj.Almagra, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
     item { BotonAncho("Reintentar", ColoresReloj.Superficie, ColoresReloj.Texto, onReintentar) }
+}
+
+/** «Reintentar» al final de la lista, si el móvil no contestó pero hay datos guardados. */
+private fun ScalingLazyListScope.reintentar(p: PantallaReloj, onReintentar: () -> Unit) {
+    if (p.problema != null && p.estado != null) item { BotonAncho("Reintentar", ColoresReloj.Superficie, ColoresReloj.Texto, onReintentar) }
 }
 
 @Composable
@@ -196,6 +202,7 @@ private fun BotonAncho(texto: String, fondo: Color, color: Color, onClick: () ->
 @Composable
 private fun Inicio(p: PantallaReloj, onCompra: () -> Unit, onBebe: () -> Unit, onReintentar: () -> Unit) = Lista {
     cabecera(p.estado?.hogar?.ifBlank { null } ?: "El Palomar")
+    estadoConexion(p, onReintentar)
     val e = p.estado
     if (e != null) {
         item {
@@ -205,7 +212,7 @@ private fun Inicio(p: PantallaReloj, onCompra: () -> Unit, onBebe: () -> Unit, o
             item { Entrada(b.nombre, b.ultimaToma?.let { "Última toma ${hora(it)}" } ?: "Sin tomas", onBebe) }
         }
     }
-    estadoConexion(p, onReintentar)
+    reintentar(p, onReintentar)
 }
 
 @Composable
@@ -249,6 +256,7 @@ private fun Compra(p: PantallaReloj, onMarcar: (String, Boolean) -> Unit, onRein
             }
         }
     }
+    reintentar(p, onReintentar)
 }
 
 // ─── Bebé ───
@@ -287,6 +295,7 @@ private fun Bebe(p: PantallaReloj, onComer: () -> Unit, onSueno: (Boolean) -> Un
             if (dormido) BotonAncho("Se ha despertado", ColoresReloj.Albero, ColoresReloj.Tinta) { onSueno(true) }
             else BotonAncho("Se ha dormido", ColoresReloj.Cobalto, ColoresReloj.Tinta) { onSueno(false) }
         }
+        reintentar(p, onReintentar)
     }
 }
 
