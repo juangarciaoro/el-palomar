@@ -25,6 +25,10 @@ on:
         description: 'Nombre de versión (opcional, p. ej. 2.1)'
         type: string
         required: false
+      movil:
+        description: 'Subir la app del móvil (desmarcar para publicar solo el reloj)'
+        type: boolean
+        default: true
       reloj:
         description: 'Subir también la app del reloj (Wear OS) a su canal (wear:internal / wear:alpha)'
         type: boolean
@@ -85,6 +89,7 @@ jobs:
           printf '%s\n' "$NOTAS" > notas/whatsnew-es-ES
 
       - name: Subir a Google Play
+        if: inputs.movil
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
