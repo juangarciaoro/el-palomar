@@ -30,7 +30,7 @@ on:
         type: boolean
         default: true
       reloj:
-        description: 'Subir también la app del reloj (Wear OS) a su canal (wear:internal / wear:alpha)'
+        description: 'Subir también la app del reloj (Wear OS); va siempre a su canal interno'
         type: boolean
         default: true
 
@@ -99,9 +99,11 @@ jobs:
           status: completed
           whatsNewDirectory: notas
 
-      # El reloj va en la misma ficha de Play pero en su propio canal («wear:» delante). Su versionCode
-      # es el del móvil + 1.000.000 (android/wear/build.gradle.kts). Necesita Wear OS activado en
-      # Play Console (Configuración avanzada → Formatos). Va después del móvil: si falla, el móvil ya está.
+      # El reloj va en la misma ficha de Play pero en su propio canal. Wear OS no tiene prueba cerrada
+      # (solo wear:internal, wear:beta = prueba abierta y wear:production), así que va siempre al
+      # interno, que tiene la misma lista de testers que la beta del móvil y no pasa revisión.
+      # Su versionCode es el del móvil + 1.000.000 (android/wear/build.gradle.kts). Va después del
+      # móvil: si falla, el móvil ya está publicado.
       - name: Subir el reloj a Google Play
         if: inputs.reloj
         uses: r0adkll/upload-google-play@v1.1.5
@@ -109,7 +111,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.juangarciaoro.elpalomar
           releaseFiles: android/wear/build/outputs/bundle/release/wear-release.aab
-          tracks: wear:${{ inputs.canal }}
+          tracks: wear:internal
           status: completed
           whatsNewDirectory: notas
 
