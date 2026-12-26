@@ -19,10 +19,11 @@ glance = "1.1.1"
 appUpdate = "2.1.0"
 # Reloj (Wear OS), docs/PLAN-v2.2.md punto 21
 playServicesWearable = "20.0.1"
-wearCompose = "1.7.2"
+wearCompose = "1.6.2"
 wearTiles = "1.6.2"
 wearProtolayout = "1.4.2"
 wearToolingPreview = "1.0.0"
+concurrentFutures = "1.3.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -55,6 +56,8 @@ wear-tiles = { module = "androidx.wear.tiles:tiles", version.ref = "wearTiles" }
 wear-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "wearProtolayout" }
 wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "wearProtolayout" }
 wear-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "wearProtolayout" }
+wear-compose-navigation = { module = "androidx.wear.compose:compose-navigation", version.ref = "wearCompose" }
+concurrent-futures-ktx = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "concurrentFutures" }
 wear-tooling-preview = { module = "androidx.wear:wear-tooling-preview", version.ref = "wearToolingPreview" }
 # org.json ya viene en Android; esto es para las pruebas en el ordenador y para compilar el módulo `comun`.
 org-json = { module = "org.json:json", version.ref = "orgJson" }

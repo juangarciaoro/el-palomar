@@ -30,7 +30,9 @@ object Rutas {
 enum class Problema(val clave: String, val texto: String) {
     SIN_SESION("sin_sesion", "Entra en El Palomar en el móvil"),
     SIN_HOGAR("sin_hogar", "Elige un hogar en el móvil"),
-    ERROR("error", "No se pudo hablar con El Palomar");
+    ERROR("error", "No se pudo hablar con El Palomar"),
+    /** Lo pone el reloj cuando no encuentra el móvil (lejos, sin Bluetooth o sin la app nueva). */
+    SIN_MOVIL("sin_movil", "No encuentro el móvil");
 
     companion object {
         fun de(clave: String?): Problema? = entries.firstOrNull { it.clave == clave }

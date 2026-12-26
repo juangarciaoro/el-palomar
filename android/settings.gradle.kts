@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "ElPalomar"
 include(":app")
 include(":comun")
+include(":wear")
