@@ -303,7 +303,29 @@ Solo cuando se pregunta, nunca avisos solos.
 - La integración da `el_palomar.preguntar` (`comida`, `cena` o `toma`), que devuelve la frase; un script la manda al Echo con `notify.send_message`.
 - Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
 
-**Orden de trabajo** (commit y push tras cada parte; publicar solo cuando lo pida Juan):
+### 21. App para el reloj (Wear OS) — en plan
+Juan y Laura tienen un **Galaxy Watch 4** (Wear OS). Decidido (26 dic 2026):
+- **App del reloj** con dos pantallas:
+  - **Compra**: lo pendiente por secciones, letra grande; tocar = cogido (tachado, como en la app). Sin añadir (escribir en el reloj es incómodo).
+  - **Bebé**: «Última toma hace 2 h 10» y dos botones grandes: «A comer» y «Se ha dormido» / «Se ha despertado». Solo si el hogar tiene la sección Bebé.
+- **Tile del bebé** (deslizando desde la esfera): última toma y si duerme, con los dos botones; apuntar con dos toques sin abrir la app.
+- **Tile de la compra**: cuántas cosas quedan y las primeras; al tocarlo se abre la Compra en el reloj.
+- **A través del móvil**: el reloj no habla con Firebase. Pide los datos al móvil por Bluetooth (Wearable Data Layer: `MessageClient`) y el móvil lee y escribe en Firestore con la sesión de quien lo usa, como la app. No hay que iniciar sesión en el reloj; necesita el móvil cerca (la app no tiene que estar abierta). Lo apuntado firma con el nombre de quien usa el móvil.
+
+Cómo se hace:
+- Módulo nuevo `android/wear` (Compose para Wear OS y Tiles), mismo `applicationId` y misma firma que la app del móvil (Wear OS solo deja hablar a apps con el mismo paquete y la misma firma). minSdk 30 (Wear OS 3).
+- En la app del móvil: un `WearableListenerService` que responde a las peticiones del reloj («dame la compra», «marca esto», «a comer», «dormido/despierto», «estado del bebé») usando los repositorios de siempre. Respuestas en JSON.
+- El reloj pide los datos al abrir cada pantalla, tras cada acción y al pintar un tile (sin escuchar en tiempo real: el móvil no siempre está despierto).
+- Diseño: misma identidad (cobalto, albero, Barlow), adaptada a pantalla redonda y oscura.
+- Dependencias nuevas (motivo: no hay otra forma): `play-services-wearable` (móvil y reloj), Compose para Wear OS, Tiles/ProtoLayout.
+
+Pasos:
+1. Lógica común con pruebas (mensajes reloj ⇄ móvil en JSON) y el servicio en la app del móvil.
+2. App del reloj: Compra y Bebé.
+3. Tiles del bebé y de la compra.
+4. Pruebas en emulador (reloj Wear OS emparejado con el emulador del móvil; hay que descargar la imagen de Wear OS) con un hogar de prueba, nunca El Palomar.
+5. Publicación: activar Wear OS en Play Console (orden para Claude Desktop), y el workflow sube también el reloj. Play revisa aparte las apps de reloj. Para probar en el reloj de Juan antes de que la revise, hace falta la app del móvil nueva en el canal interno (el reloj y el móvil deben tener la misma firma).
+
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.
 2. ✔ Modo súper (16). Probado en el emulador (encender, cerrar la app y volver, salir); el bloque «Cogido», con pruebas JUnit para no marcar nada de la lista real.
 3. ✔ Recetas desde un enlace (17). Probado en el emulador compartiendo una receta de Recetas de Rechupete (nombre, 9 ingredientes y foto); descartada sin guardar.
