@@ -59,8 +59,15 @@ abstract class TilePalomar : TileService() {
     /** Lo que diga el móvil, o lo último guardado si no contesta (con `fallo` = true). */
     protected suspend fun pedir(ruta: String): Pair<EstadoReloj?, Boolean> {
         val e = Movil.paraTile(this, ruta)
+        problema = e.problema
         return if (e.problema == null) e to false else Movil.ultimo(this) to true
     }
+
+    /** Por qué falló la última petición (sin móvil, sin sesión…), para decirlo cuando no hay nada guardado. */
+    protected var problema: com.juangarciaoro.elpalomar.reloj.Problema? = null
+
+    /** Texto cuando no hay datos que enseñar: lo que diga el móvil o, si no contesta, «No encuentro el móvil». */
+    protected fun sinDatos() = (problema ?: com.juangarciaoro.elpalomar.reloj.Problema.SIN_MOVIL).texto
 }
 
 class TileBebe : TilePalomar() {
@@ -86,10 +93,10 @@ class TileBebe : TilePalomar() {
             accion && fallo -> col.addContent(texto("NO SE HA APUNTADO", 12f, ColoresReloj.Almagra, negrita = true))
             accion && pulsado == COMER -> col.addContent(texto("TOMA APUNTADA", 12f, ColoresReloj.Albero, negrita = true))
             accion -> col.addContent(texto("APUNTADO", 12f, ColoresReloj.Albero, negrita = true))
-            fallo -> col.addContent(texto("SIN MÓVIL", 12f, ColoresReloj.Almagra, negrita = true))
+            fallo && estado != null -> col.addContent(texto("SIN MÓVIL", 12f, ColoresReloj.Almagra, negrita = true))
         }
         if (b == null) {
-            col.addContent(texto(if (estado == null) "Abre El Palomar en el móvil" else "Sección Bebé apagada", 14f, ColoresReloj.Texto))
+            col.addContent(texto(if (estado == null) sinDatos() else "Sección Bebé apagada", 14f, ColoresReloj.Texto))
             return col.build()
         }
         col.addContent(texto(b.nombre.uppercase(), 14f, ColoresReloj.Cobalto, negrita = true))
@@ -125,7 +132,7 @@ class TileCompra : TilePalomar() {
         val col = columna(abrir(this, "compra"))
         col.addContent(texto("COMPRA", 14f, ColoresReloj.Cobalto, negrita = true))
         if (estado == null) {
-            col.addContent(texto("Abre El Palomar en el móvil", 14f, ColoresReloj.Texto))
+            col.addContent(texto(sinDatos(), 14f, ColoresReloj.Texto))
             return col.build()
         }
         if (estado.pendientes == 0) {
