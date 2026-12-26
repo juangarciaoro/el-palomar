@@ -71,7 +71,7 @@ jobs:
 
       - name: Pruebas y AAB firmado
         working-directory: android
-        run: ./gradlew testDebugUnitTest bundleRelease
+        run: ./gradlew :comun:test testDebugUnitTest bundleRelease
 
       - name: Notas de la versión
         env:

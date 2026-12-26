@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T15:56:32.999Z" hostname="DESKTOP-PO6UNBV" time="0.069">
+  <properties/>
+  <testcase name="marcar" classname="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" time="0.034"/>
+  <testcase name="textos" classname="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" time="0.022"/>
+  <testcase name="textoRotoEsError" classname="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" time="0.002"/>
+  <testcase name="pendientes" classname="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" time="0.001"/>
+  <testcase name="idaYVuelta" classname="com.juangarciaoro.elpalomar.reloj.ProtocoloTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

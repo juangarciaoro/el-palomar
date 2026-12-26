@@ -88,6 +88,16 @@
                 android:resource="@xml/widget_bebe" />
         </receiver>
 
+        <!-- Contesta a la app del reloj (Wear OS) aunque la app esté cerrada: docs/PLAN-v2.2.md, punto 21. -->
+        <service
+            android:name=".reloj.ServicioReloj"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/palomar" />
+            </intent-filter>
+        </service>
+
         <!-- Permite que la app de cámara guarde la foto de una receta en nuestra caché. -->
         <provider
             android:name="androidx.core.content.FileProvider"

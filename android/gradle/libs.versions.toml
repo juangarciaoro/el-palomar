@@ -17,6 +17,12 @@ junit = "4.13.2"
 orgJson = "20250517"
 glance = "1.1.1"
 appUpdate = "2.1.0"
+# Reloj (Wear OS), docs/PLAN-v2.2.md punto 21
+playServicesWearable = "20.0.1"
+wearCompose = "1.7.2"
+wearTiles = "1.6.2"
+wearProtolayout = "1.4.2"
+wearToolingPreview = "1.0.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -42,11 +48,20 @@ desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }
 junit = { module = "junit:junit", version.ref = "junit" }
-# Solo para pruebas: org.json ya viene en Android, pero no en las pruebas que corren en el ordenador.
+play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "playServicesWearable" }
+wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }
+wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
+wear-tiles = { module = "androidx.wear.tiles:tiles", version.ref = "wearTiles" }
+wear-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "wearProtolayout" }
+wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "wearProtolayout" }
+wear-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "wearProtolayout" }
+wear-tooling-preview = { module = "androidx.wear:wear-tooling-preview", version.ref = "wearToolingPreview" }
+# org.json ya viene en Android; esto es para las pruebas en el ordenador y para compilar el módulo `comun`.
 org-json = { module = "org.json:json", version.ref = "orgJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

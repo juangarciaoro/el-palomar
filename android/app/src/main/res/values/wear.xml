@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capacidad que anuncia el móvil para que la app del reloj lo encuentre (Rutas.CAPACIDAD_MOVIL). -->
+<resources>
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>el_palomar_movil</item>
+    </string-array>
+</resources>

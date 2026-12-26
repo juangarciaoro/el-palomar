@@ -10,6 +10,7 @@ import com.juangarciaoro.elpalomar.data.PerfilRepository
 import com.juangarciaoro.elpalomar.data.SesionRepository
 import com.juangarciaoro.elpalomar.data.TemporadaRepository
 import com.juangarciaoro.elpalomar.data.firestore.leer
+import kotlinx.coroutines.tasks.await
 
 /**
  * Inyección de dependencias manual: un único contenedor creado en PalomarApp.
@@ -37,6 +38,14 @@ class AppContainer {
         val uid = auth.currentUser?.uid ?: return ""
         return db.collection("users").document(uid).leer()?.getString("displayName")
             ?: auth.currentUser?.displayName?.substringBefore(' ').orEmpty()
+    }
+
+    /** uid de quien tiene la sesión, o null. */
+    fun uidActual(): String? = auth.currentUser?.uid
+
+    /** Espera (como mucho `ms`) a que las escrituras pendientes lleguen al servidor. Para el servicio del reloj. */
+    suspend fun esperarEscrituras(ms: Long) {
+        kotlinx.coroutines.withTimeoutOrNull(ms) { runCatching { db.waitForPendingWrites().await() } }
     }
 
     /** Documento de un hogar (los widgets leen de aquí los ajustes del bebé). */

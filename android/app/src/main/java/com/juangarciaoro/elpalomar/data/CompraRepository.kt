@@ -9,6 +9,7 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.juangarciaoro.elpalomar.data.firestore.aInstant
 import com.juangarciaoro.elpalomar.data.firestore.entero
+import com.juangarciaoro.elpalomar.data.firestore.leer
 import com.juangarciaoro.elpalomar.data.firestore.observar
 import com.juangarciaoro.elpalomar.data.firestore.sinEsperar
 import com.juangarciaoro.elpalomar.data.firestore.texto
@@ -31,10 +32,7 @@ class CompraRepository(
 ) {
     // ─── lectura ───
 
-    fun observarSecciones(): Flow<List<Seccion>> =
-        secciones.orderBy("orden").observar { d ->
-            Seccion(d.id, d.texto("nombre"), d.getString("icono") ?: "varios", d.entero("orden", 999))
-        }
+    fun observarSecciones(): Flow<List<Seccion>> = secciones.orderBy("orden").observar(::aSeccion)
 
     fun observarCatalogo(): Flow<List<Producto>> =
         catalogo.orderBy("nombreNorm").observar { d ->
@@ -43,6 +41,12 @@ class CompraRepository(
 
     fun observarLista(): Flow<List<ItemLista>> =
         lista.orderBy("creado", Query.Direction.ASCENDING).observar(::aItem)
+
+    /** Secciones y lista leídas una vez (para el reloj, que no escucha en tiempo real). */
+    suspend fun leerSecciones(): List<Seccion> = secciones.orderBy("orden").leer(::aSeccion)
+    suspend fun leerLista(): List<ItemLista> = lista.orderBy("creado", Query.Direction.ASCENDING).leer(::aItem)
+
+    private fun aSeccion(d: DocumentSnapshot) = Seccion(d.id, d.texto("nombre"), d.getString("icono") ?: "varios", d.entero("orden", 999))
 
     // ─── escritura (sin esperar al servidor: ver sinEsperar) ───
 
