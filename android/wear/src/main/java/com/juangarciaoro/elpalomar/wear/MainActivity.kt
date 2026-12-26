@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
@@ -109,11 +110,15 @@ private fun App(pedida: String?, onAtendida: () -> Unit) {
     val vm: RelojViewModel = viewModel()
     val p by vm.pantalla.collectAsStateWithLifecycle()
     val nav = rememberSwipeDismissableNavController()
+    // Datos frescos del móvil cada vez que se abre o se vuelve a la app (también desde un tile).
+    LifecycleResumeEffect(Unit) {
+        vm.refrescar()
+        onPauseOrDispose { }
+    }
     LaunchedEffect(pedida) {
         if (pedida != null) {
             nav.popBackStack("inicio", inclusive = false)
             nav.navigate(pedida)
-            vm.refrescar()
             onAtendida()
         }
     }

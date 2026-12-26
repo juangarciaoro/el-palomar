@@ -303,7 +303,7 @@ Solo cuando se pregunta, nunca avisos solos.
 - La integración da `el_palomar.preguntar` (`comida`, `cena` o `toma`), que devuelve la frase; un script la manda al Echo con `notify.send_message`.
 - Cómo: una rutina de Alexa enciende un aparato «de mentira» que expone Home Assistant; Home Assistant lo apaga y hace hablar al Echo (Alexa Devices). Primero se prueba **Emulated Hue** (local, sin cuentas); si el Echo no lo encuentra, una skill propia en la capa gratuita de AWS.
 
-### 21. App para el reloj (Wear OS) — en plan
+### 21. App para el reloj (Wear OS) — hecha y probada en emulador; falta publicar
 Juan y Laura tienen un **Galaxy Watch 4** (Wear OS). Decidido (26 dic 2026):
 - **App del reloj** con dos pantallas:
   - **Compra**: lo pendiente por secciones, letra grande; tocar = cogido (tachado, como en la app). Sin añadir (escribir en el reloj es incómodo).
@@ -320,10 +320,10 @@ Cómo se hace:
 - Dependencias nuevas (motivo: no hay otra forma): `play-services-wearable` (móvil y reloj), Compose para Wear OS, Tiles/ProtoLayout.
 
 Pasos:
-1. Lógica común con pruebas (mensajes reloj ⇄ móvil en JSON) y el servicio en la app del móvil.
-2. App del reloj: Compra y Bebé.
-3. Tiles del bebé y de la compra.
-4. Pruebas en emulador (reloj Wear OS emparejado con el emulador del móvil; hay que descargar la imagen de Wear OS) con un hogar de prueba, nunca El Palomar.
+1. ✔ Lógica común con pruebas (mensajes reloj ⇄ móvil en JSON, módulo `android/comun`) y el servicio en la app del móvil (`reloj/ServicioReloj.kt`).
+2. ✔ App del reloj: Compra y Bebé. Sin móvil enseña lo último que supo («Sin móvil · datos de las 16:11») y, si se toca algo, avisa «No se ha apuntado» sin cambiar nada.
+3. ✔ Tiles del bebé y de la compra. Cada pintado da ids nuevos a los botones del tile del bebé, para que un refresco nunca repita una toma.
+4. ✔ Probado de punta a punta (26 dic 2026) con el hogar temporal «Reloj prueba» de «Pruebas 2»: marcar en la compra, «A comer», dormido/despierto desde la app y desde el tile, y que se ve al momento en el móvil. Emuladores: `Palomar_Reloj` (Wear OS 5) emparejado con `Palomar_Movil14` (Android 14 con Play Store; la app Wear OS de Google no funciona en el de Android 17). Para emparejar: app Wear OS en el móvil → ⋮ → «Pair with emulator», con `adb -s <móvil> forward tcp:5601 tcp:5601` y reiniciando el reloj.
 5. Publicación: activar Wear OS en Play Console (orden para Claude Desktop), y el workflow sube también el reloj. Play revisa aparte las apps de reloj. Para probar en el reloj de Juan antes de que la revise, hace falta la app del móvil nueva en el canal interno (el reloj y el móvil deben tener la misma firma).
 
 1. ✔ Modo noche (15). Probado en el emulador (cambiando su zona horaria): todas las pestañas, Ajustes y el paso de noche a día con la app abierta.

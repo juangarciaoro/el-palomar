@@ -27,10 +27,7 @@ class RelojViewModel(app: Application) : AndroidViewModel(app) {
     private val _pantalla = MutableStateFlow(PantallaReloj(estado = Movil.ultimo(app)))
     val pantalla: StateFlow<PantallaReloj> = _pantalla.asStateFlow()
 
-    init {
-        refrescar()
-    }
-
+    /** Se llama cada vez que la app vuelve a primer plano (ver App en MainActivity). */
     fun refrescar() = pedir { Movil.estado(getApplication()) }
 
     /** Tocar un producto: se ve tachado al momento y luego llega lo que diga el móvil. */

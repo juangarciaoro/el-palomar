@@ -65,7 +65,14 @@ abstract class TilePalomar : TileService() {
 
 class TileBebe : TilePalomar() {
     override suspend fun disenar(clic: String): LayoutElement {
-        val ruta = when (clic) {
+        // Cada pintado da a sus botones un id nuevo («comer#<hora>»). Si Wear OS vuelve a mandar uno
+        // que ya se atendió (pasa en algunas versiones al refrescar), no se repite la acción:
+        // si no, cada refresco apuntaría otra toma.
+        val prefs = getSharedPreferences("tile_bebe", MODE_PRIVATE)
+        val nuevo = clic.isNotEmpty() && clic != prefs.getString("ultimo_clic", null)
+        if (nuevo) prefs.edit().putString("ultimo_clic", clic).apply()
+        val pulsado = if (nuevo) clic.substringBefore('#') else ""
+        val ruta = when (pulsado) {
             COMER -> Rutas.COMER
             SUENO -> Rutas.SUENO
             else -> Rutas.ESTADO
@@ -77,7 +84,7 @@ class TileBebe : TilePalomar() {
         val col = columna(abrir(this, "bebe"))
         when {
             accion && fallo -> col.addContent(texto("NO SE HA APUNTADO", 12f, ColoresReloj.Almagra, negrita = true))
-            accion && clic == COMER -> col.addContent(texto("TOMA APUNTADA", 12f, ColoresReloj.Albero, negrita = true))
+            accion && pulsado == COMER -> col.addContent(texto("TOMA APUNTADA", 12f, ColoresReloj.Albero, negrita = true))
             accion -> col.addContent(texto("APUNTADO", 12f, ColoresReloj.Albero, negrita = true))
             fallo -> col.addContent(texto("SIN MÓVIL", 12f, ColoresReloj.Almagra, negrita = true))
         }
@@ -92,13 +99,14 @@ class TileBebe : TilePalomar() {
         val desde = b.dormidoDesde ?: b.despiertoDesde
         col.addContent(texto((if (dormido) "Duerme" else "Despierto") + (desde?.let { " desde ${hora(it)}" } ?: ""), 13f, ColoresReloj.Secundario))
         col.addContent(hueco(8f))
+        val marca = "#" + System.currentTimeMillis()
         col.addContent(
             LayoutElementBuilders.Row.Builder()
-                .addContent(boton("COMER", COMER, ColoresReloj.Albero))
+                .addContent(boton("COMER", COMER + marca, ColoresReloj.Albero))
                 .addContent(LayoutElementBuilders.Spacer.Builder().setWidth(dp(6f)).build())
                 .addContent(
-                    if (dormido) boton("DESPERTAR", SUENO, ColoresReloj.Albero)
-                    else boton("DORMIR", SUENO, ColoresReloj.Cobalto),
+                    if (dormido) boton("DESPERTAR", SUENO + marca, ColoresReloj.Albero)
+                    else boton("DORMIR", SUENO + marca, ColoresReloj.Cobalto),
                 )
                 .build(),
         )
