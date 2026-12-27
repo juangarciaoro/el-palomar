@@ -284,6 +284,7 @@ Descartadas: ventana de sueño en la app, equilibrio del menú, «¿se acaba?» 
 - En Bebé (Tomas o Sueño), **«Informe en PDF»**: se elige desde cuándo (2 semanas, 1 mes, 3 meses u otra fecha en el calendario) y hasta hoy; se crea y se abre «Compartir» (WhatsApp, correo, Drive, imprimir…).
 - Página 1: cifras (tomas al día, media entre tomas, ml al día si se apuntan, sueño al día, la noche, siestas al día) y gráficas de tomas al día, media entre tomas y horas de sueño (noche y siestas apiladas). Después: la franja de 24 h de cada día (dormido y tomas) y los alimentos nuevos y reacciones del periodo.
 - Si al principio del periodo no hay nada apuntado, empieza en el primer día con datos. Las medias solo cuentan los días con algo apuntado.
+- **Despertares nocturnos** (pedido por Juan el 27 dic 2026): veces que se despierta en la noche de 22:00 a 9:00 = huecos entre los sueños de esa noche (el despertar de la mañana no cuenta). Salen en Sueño (cifra del día; en la semana, media por noche y columna «Desp.») y en el informe (cifra «Despertares», media de las noches con algo apuntado, y «N desp.» junto a cada día en «Cada día»).
 - Dibujado por la app con `PdfDocument` (sin librerías), siempre con colores de día. Lee las tomas y sueños del periodo de una vez (pueden ser más que el mes que tiene cargado la pantalla). Código: `data/modelo/InformeBebe.kt` (cálculo, con pruebas) y `ui/bebe/InformePdf.kt` + `DialogoInforme.kt`.
 
 ### 19. Botón Zigbee del bebé (Home Assistant) ✅ hecho

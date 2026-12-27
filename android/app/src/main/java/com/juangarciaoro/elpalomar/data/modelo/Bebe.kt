@@ -193,7 +193,10 @@ object EstadisticasTomas {
  * (la del domingo al lunes es la del lunes). Su duración es la suma de esos sueños enteros,
  * sin los ratos despierto entre medias; el que está en curso cuenta hasta ahora.
  */
-data class Noche(val fecha: LocalDate, val suenos: List<Sueno>, val minutos: Long)
+data class Noche(val fecha: LocalDate, val suenos: List<Sueno>, val minutos: Long) {
+    /** Veces que se despertó: los huecos entre sus sueños (el despertar de la mañana no cuenta). */
+    val despertares: Int get() = (suenos.size - 1).coerceAtLeast(0)
+}
 
 /** Resumen de un día de sueño. Las duraciones en minutos. */
 data class DiaSueno(

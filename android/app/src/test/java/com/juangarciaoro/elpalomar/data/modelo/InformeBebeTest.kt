@@ -34,6 +34,7 @@ class InformeBebeTest {
         assertEquals(180L, dia.mediaEntreTomas)
         assertEquals(270, dia.ml)
         assertEquals(600L, dia.noche)
+        assertEquals(0, dia.despertares)
         assertEquals(135L, dia.siestas)
         assertEquals(2, dia.numeroSiestas)
         assertEquals(listOf(0..420, 780..870, 1020..1065), dia.dormido)
@@ -45,6 +46,20 @@ class InformeBebeTest {
         assertEquals(2.0, inf.tomasAlDia!!, 0.001)
         assertEquals(735L, inf.suenoAlDia)
         assertEquals(270, inf.mlAlDia)
+        // El 21 no tiene noche: no cuenta para la media de despertares.
+        assertNull(inf.dias[1].despertares)
+        assertEquals(0.0, inf.despertaresPorNoche!!, 0.001)
+    }
+
+    @Test
+    fun mediaDeDespertares() {
+        val suenos = listOf(
+            sueno("a", i(d1.minusDays(1), 21), i(d1, 2)), sueno("b", i(d1, 3), i(d1, 5)), sueno("c", i(d1, 5, 30), i(d1, 8)), // 2
+            sueno("d", i(d1, 21), i(d2, 4)), sueno("e", i(d2, 4, 20), i(d2, 7)), // 1
+        )
+        val inf = InformeBebe.calcular(d1, d2, emptyList(), suenos, emptyList(), ahora, zona)
+        assertEquals(listOf(2, 1), inf.dias.map { it.despertares })
+        assertEquals(1.5, inf.despertaresPorNoche!!, 0.001)
     }
 
     @Test

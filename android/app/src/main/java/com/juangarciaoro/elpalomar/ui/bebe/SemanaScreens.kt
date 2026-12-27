@@ -116,6 +116,9 @@ fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit, onVe
     val cerrados = (if (actual) semana.dropLast(1) else semana).filter { it.total > 0 }
     val mediaDia = if (cerrados.isEmpty()) null else cerrados.sumOf { it.total } / cerrados.size
     val siestasDia = if (cerrados.isEmpty()) "—" else "%.1f".format(DatosCabecera.ES, cerrados.sumOf { it.siestas }.toDouble() / cerrados.size)
+    // Media de despertares de las noches con algo apuntado.
+    val noches = semana.mapNotNull { it.noche }
+    val despertaresNoche = if (noches.isEmpty()) "—" else "%.1f".format(DatosCabecera.ES, noches.sumOf { it.despertares }.toDouble() / noches.size)
     val mejorNoche = semana.filter { it.noche != null }.maxByOrNull { it.noche!!.minutos }
     PantallaSemana(
         subtitulo = nombreSemana(atras),
@@ -129,18 +132,19 @@ fun SemanaSuenoScreen(hogarId: String, quien: String, onVolver: () -> Unit, onVe
             (mediaDia?.let(::formatoDuracion) ?: "—") to "Dormido al día",
             siestasDia to "Siestas al día",
             (mejorNoche?.noche?.minutos?.let(::formatoDuracion) ?: "—") to ("Mejor noche" + (mejorNoche?.let { " · ${letra(it.fecha)}" } ?: "")),
+            despertaresNoche to "Despertares por noche",
         ),
         tituloBarras = "Horas dormido por día",
         barras = semana.map { Barra(letra(it.fecha), it.total.toFloat(), "${it.total / 60}h${(it.total % 60).toString().padStart(2, '0')}", it.fecha == e.hoy) },
-        cabeceraTabla = listOf("Dormido", "Siestas", "Noche"),
+        cabeceraTabla = listOf("Dormido", "Siestas", "Noche", "Desp."),
         filas = semana.reversed().map { d ->
             FilaTabla(
                 nombreDia(d.fecha, e.hoy),
-                listOf(formatoDuracion(d.total), d.siestas.toString(), d.noche?.minutos?.let(::formatoDuracion) ?: "—"),
+                listOf(formatoDuracion(d.total), d.siestas.toString(), d.noche?.minutos?.let(::formatoDuracion) ?: "—", d.noche?.despertares?.toString() ?: "—"),
                 d.fecha,
             )
         },
-        nota = "«Dormido» cuenta de medianoche a medianoche. «Noche» suma los sueños que tocan la franja de 22:00 a 9:00 que acaba esa mañana, enteros y sin los ratos despierto; lo demás son siestas." + if (actual) " Hoy va en curso. Toca un día para verlo." else "",
+        nota = "«Dormido» cuenta de medianoche a medianoche. «Noche» suma los sueños que tocan la franja de 22:00 a 9:00 que acaba esa mañana, enteros y sin los ratos despierto; lo demás son siestas. «Desp.» son las veces que se despertó esa noche (el despertar de la mañana no cuenta)." + if (actual) " Hoy va en curso. Toca un día para verlo." else "",
     )
 }
 

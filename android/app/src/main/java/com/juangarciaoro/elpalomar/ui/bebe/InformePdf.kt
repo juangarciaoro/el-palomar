@@ -197,6 +197,7 @@ private class Dibujo(
             inf.mlAlDia?.let { add("$it ml" to "Al día") }
             add((inf.suenoAlDia?.let(::formatoDuracion) ?: "—") to "Sueño al día")
             add((inf.nocheMedia?.let(::formatoDuracion) ?: "—") to "La noche")
+            add((inf.despertaresPorNoche?.let(::decimal) ?: "—") to "Despertares")
             add((inf.siestasAlDia?.let(::decimal) ?: "—") to "Siestas al día")
         }
         val col = (DERECHA - MARGEN) / lista.size
@@ -324,7 +325,8 @@ private class Dibujo(
 
     // ─── franja de cada día ───
 
-    private val franjaIzq = MARGEN + 62f
+    // Hueco a la izquierda para la fecha y los despertares de esa noche.
+    private val franjaIzq = MARGEN + 86f
 
     private fun escalaHoras() {
         listOf(0, 6, 12, 18, 24).forEach { h ->
@@ -337,6 +339,8 @@ private class Dibujo(
 
     private fun franjas() {
         titulo("Cada día", 60f)
+        // Explica «desp.» a la derecha de la leyenda (misma línea).
+        texto("«Desp.»: veces que se despertó la noche que acaba ese día", DERECHA, y, archivo, 8.5f, ColoresDia.Secundario, Paint.Align.RIGHT)
         leyenda(listOf(ColoresDia.Cobalto to "Dormido", ColoresDia.Albero to "Toma"))
         y += 8f
         escalaHoras()
@@ -352,6 +356,7 @@ private class Dibujo(
             val arriba = y
             val abajo = y + 12f
             texto(d.fecha.format(dia).replace(".", ""), MARGEN, abajo - 2f, archivo, 8.5f, ColoresDia.Tinta)
+            d.despertares?.let { texto("$it desp.", franjaIzq - 6f, abajo - 2f, barlow, 8.5f, ColoresDia.Secundario, Paint.Align.RIGHT) }
             rect(franjaIzq, arriba, DERECHA, abajo, ColoresDia.Linea)
             d.dormido.forEach { r -> rect(x(r.first), arriba, x(r.last), abajo, ColoresDia.Cobalto) }
             listOf(6, 12, 18).forEach { h -> linea(x(h * 60), arriba, x(h * 60), abajo, ColoresDia.Cal, 0.5f) }

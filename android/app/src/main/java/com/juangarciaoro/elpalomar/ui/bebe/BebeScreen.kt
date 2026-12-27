@@ -262,6 +262,7 @@ private fun LazyListScope.sueno(
                 formatoDuracion(dia.total) to (if (esHoy) "Dormido hoy" else "Dormido"),
                 dia.siestas.toString() to "Siestas",
                 (dia.noche?.minutos?.let(::formatoDuracion) ?: "—") to "Noche",
+                (dia.noche?.despertares?.toString() ?: "—") to "Despertares",
             ),
         )
         FranjaDia(fecha, dia.suenos, e)

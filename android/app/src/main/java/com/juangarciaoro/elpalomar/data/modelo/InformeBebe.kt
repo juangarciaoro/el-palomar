@@ -19,6 +19,8 @@ data class DiaInforme(
     val ml: Int,
     /** La noche que acaba esa mañana (22:00 de la víspera a 9:00). */
     val noche: Long,
+    /** Veces que se despertó esa noche; null si no se apuntó sueño de noche. */
+    val despertares: Int?,
     /** Siestas: sueños que empiezan ese día y no son de noche. */
     val siestas: Long,
     val numeroSiestas: Int,
@@ -51,6 +53,8 @@ data class InformeBebe(
     val mlAlDia: Int? get() = conTomas.filter { it.ml > 0 }.takeIf { it.isNotEmpty() }?.let { d -> d.sumOf { it.ml } / d.size }
     val suenoAlDia: Long? get() = conSueno.takeIf { it.isNotEmpty() }?.let { d -> d.sumOf { it.sueno } / d.size }
     val nocheMedia: Long? get() = dias.filter { it.noche > 0 }.takeIf { it.isNotEmpty() }?.let { d -> d.sumOf { it.noche } / d.size }
+    /** Media de despertares de las noches con algo apuntado. */
+    val despertaresPorNoche: Double? get() = dias.mapNotNull { it.despertares }.takeIf { it.isNotEmpty() }?.let { it.sum().toDouble() / it.size }
     val siestasAlDia: Double? get() = conSueno.takeIf { it.isNotEmpty() }?.let { d -> d.sumOf { it.numeroSiestas }.toDouble() / d.size }
 
     companion object {
@@ -74,6 +78,7 @@ data class InformeBebe(
                 val fin = fecha.plusDays(1).atStartOfDay(zona).toInstant()
                 fun minuto(i: Instant) = Duration.between(inicio, i).toMinutes().coerceIn(0, 24 * 60).toInt()
                 val delDia = EstadisticasSueno.dia(fecha, suenos, ahora, zona)
+                val noche = delDia.noche
                 val siestas = suenos.filter {
                     !it.inicio.isBefore(inicio) && it.inicio.isBefore(fin) && EstadisticasSueno.nocheDe(it, ahora, zona) == null
                 }
@@ -82,7 +87,8 @@ data class InformeBebe(
                     tomas = t.numero,
                     mediaEntreTomas = t.media,
                     ml = t.mlTotal,
-                    noche = EstadisticasSueno.noche(fecha, suenos, ahora, zona)?.minutos ?: 0,
+                    noche = noche?.minutos ?: 0,
+                    despertares = noche?.despertares,
                     siestas = siestas.sumOf { it.duracion(ahora).toMinutes() },
                     numeroSiestas = siestas.size,
                     dormido = delDia.suenos.map { minuto(it.inicio)..minuto(it.finO(ahora)) }.filter { it.last > it.first },

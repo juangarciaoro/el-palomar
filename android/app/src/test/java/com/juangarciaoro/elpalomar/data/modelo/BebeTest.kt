@@ -142,6 +142,7 @@ class BebeTest {
         val n = EstadisticasSueno.noche(hoy, trozos, ahora, zona)
         assertEquals(listOf("a", "b", "c"), n?.suenos?.map { it.id })
         assertEquals(315L + 210L + 85L, n?.minutos) // sin los ratos despierto
+        assertEquals(2, n?.despertares) // a las 2:00 y a las 6:10; el de las 8:15 es levantarse
         assertEquals(1, EstadisticasSueno.dia(hoy, trozos, ahora, zona).siestas)
     }
 
@@ -150,6 +151,7 @@ class BebeTest {
         val ahoraNoche = a("23:00")
         assertEquals(hoy.plusDays(1), EstadisticasSueno.nocheDe(enCurso[0], ahoraNoche, zona))
         assertEquals(90L, EstadisticasSueno.noche(hoy.plusDays(1), enCurso, ahoraNoche, zona)?.minutos)
+        assertEquals(0, EstadisticasSueno.noche(hoy.plusDays(1), enCurso, ahoraNoche, zona)?.despertares) // un solo sueño: ninguno
         assertEquals(0, EstadisticasSueno.dia(hoy, enCurso, ahoraNoche, zona).siestas)
         // A las 21:45 aún no ha tocado la franja: de momento, siesta.
         assertNull(EstadisticasSueno.nocheDe(enCurso[0], a("21:45"), zona))
