@@ -53,5 +53,11 @@
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/preview_tile_compra" />
         </service>
+
+        <!-- Lleva al móvil las órdenes de los tiles: mientras dura, Android no congela la app. -->
+        <service
+            android:name=".TrabajoReloj"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

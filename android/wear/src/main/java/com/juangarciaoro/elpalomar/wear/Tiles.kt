@@ -19,7 +19,6 @@ import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 import com.juangarciaoro.elpalomar.reloj.EstadoReloj
-import com.juangarciaoro.elpalomar.reloj.Rutas
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -28,73 +27,106 @@ import java.time.format.DateTimeFormatter
  * Tiles del reloj (docs/PLAN-v2.2.md, punto 21), los que salen al deslizar desde la esfera.
  * - Bebé: última toma y sueño, con los botones «Comer» y «Dormir»/«Despertar» (apuntan sin abrir la app).
  * - Compra: cuántas cosas quedan y las primeras; al tocarlo se abre la Compra.
- * Al pulsar un botón, Wear OS vuelve a pedir el tile con el id del botón (lastClickableId): ahí se
- * hace la acción y se pinta lo nuevo. Si el móvil no contesta a tiempo, se pinta lo último guardado.
+ * Los tiles se pintan siempre al momento con lo último guardado (Wear OS no espera al móvil) y se
+ * ponen al día por detrás. Al pulsar un botón, Wear OS vuelve a pedir el tile con el id del botón
+ * (lastClickableId): ahí se lanza la acción y se pinta ya hecha mientras contesta el móvil.
  */
 
 private const val RECURSOS = "1"
 /** Cada cuánto se repinta solo (además de al tocarlo o cuando cambia algo desde la app del reloj). */
 private const val FRESCURA_MS = 15 * 60_000L
+/** Datos más viejos que esto se piden de nuevo al móvil (por detrás) al pintar un tile. */
+private const val VIEJO_MS = 60_000L
+/** Cuánto se enseña «TOMA APUNTADA» o «NO SE HA APUNTADO» tras pulsar (y cuánto se espera al móvil). */
+private const val AVISO_MS = 30_000L
 private val HORA = DateTimeFormatter.ofPattern("H:mm")
 private fun hora(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(HORA)
 private fun Color.c() = argb(toArgb())
 
-/** Base común: pide el tile en una corrutina y lo devuelve como ListenableFuture (lo que pide Wear OS). */
+/** Base común: pinta el tile al momento y lo devuelve como ListenableFuture (lo que pide Wear OS). */
 abstract class TilePalomar : TileService() {
-    abstract suspend fun disenar(clic: String): LayoutElement
+    /** Lo que se enseña: un diseño o, si cambia solo con la hora, varios con su horario. */
+    abstract fun linea(clic: String): TimelineBuilders.Timeline
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
         SuspendToFutureAdapter.launchFuture {
-            val diseno = disenar(requestParams.currentState.lastClickableId)
             TileBuilders.Tile.Builder()
                 .setResourcesVersion(RECURSOS)
                 .setFreshnessIntervalMillis(FRESCURA_MS)
-                .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(diseno))
+                .setTileTimeline(linea(requestParams.currentState.lastClickableId))
                 .build()
         }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         SuspendToFutureAdapter.launchFuture { ResourceBuilders.Resources.Builder().setVersion(RECURSOS).build() }
 
-    /** Lo que diga el móvil, o lo último guardado si no contesta (con `fallo` = true). */
-    protected suspend fun pedir(ruta: String): Pair<EstadoReloj?, Boolean> {
-        val e = Movil.paraTile(this, ruta)
-        problema = e.problema
-        return if (e.problema == null) e to false else Movil.ultimo(this) to true
+    /**
+     * Lo último que contestó el móvil. Si es de hace más de un minuto (y no se ha intentado hace poco),
+     * pide lo nuevo por detrás; al llegar, los tiles se vuelven a pintar. El «hace poco» evita que el
+     * repintado vuelva a pedir y se repita sin fin.
+     */
+    protected fun estadoGuardado(): EstadoReloj? {
+        val e = Movil.ultimo(this)
+        val ahora = System.currentTimeMillis()
+        val viejo = e == null || ahora - e.hora > VIEJO_MS
+        if (viejo && ahora - Movil.ultimoIntento(this) > VIEJO_MS && !TrabajoReloj.enMarcha(this, TrabajoReloj.ESTADO)) {
+            TrabajoReloj.programar(this, TrabajoReloj.ESTADO)
+        }
+        return e
     }
 
-    /** Por qué falló la última petición (sin móvil, sin sesión…), para decirlo cuando no hay nada guardado. */
-    protected var problema: com.juangarciaoro.elpalomar.reloj.Problema? = null
+    /** El móvil no contestó bien la última vez. */
+    protected fun sinMovil() = Movil.ultimoProblema(this) != null
 
-    /** Texto cuando no hay datos que enseñar: lo que diga el móvil o, si no contesta, «No encuentro el móvil». */
-    protected fun sinDatos() = (problema ?: com.juangarciaoro.elpalomar.reloj.Problema.SIN_MOVIL).texto
+    /** Texto cuando no hay datos que enseñar: lo que dijo el móvil, o que aún se está buscando. */
+    protected fun sinDatos() = Movil.ultimoProblema(this)?.texto ?: "Buscando el móvil…"
 }
 
 class TileBebe : TilePalomar() {
-    override suspend fun disenar(clic: String): LayoutElement {
+    /*
+     * Al pulsar «Comer» o «Dormir/Despertar» el tile se pinta al momento con la acción ya hecha
+     * («APUNTANDO…») y la orden va al móvil por detrás: el móvil puede tardar más de lo que Wear OS
+     * espera a un tile (si tarda, Wear OS tira el tile y parece que no ha pasado nada). Cuando el móvil
+     * contesta, se repinta con lo real y «TOMA APUNTADA» / «APUNTADO» o «NO SE HA APUNTADO».
+     */
+    override fun linea(clic: String): TimelineBuilders.Timeline {
         // Cada pintado da a sus botones un id nuevo («comer#<hora>»). Si Wear OS vuelve a mandar uno
         // que ya se atendió (pasa en algunas versiones al refrescar), no se repite la acción:
         // si no, cada refresco apuntaría otra toma.
         val prefs = getSharedPreferences("tile_bebe", MODE_PRIVATE)
-        val nuevo = clic.isNotEmpty() && clic != prefs.getString("ultimo_clic", null)
-        if (nuevo) prefs.edit().putString("ultimo_clic", clic).apply()
-        val pulsado = if (nuevo) clic.substringBefore('#') else ""
-        val ruta = when (pulsado) {
-            COMER -> Rutas.COMER
-            SUENO -> Rutas.SUENO
-            else -> Rutas.ESTADO
+        val ahora = System.currentTimeMillis()
+        val pulsado = clic.substringBefore('#')
+        if ((pulsado == COMER || pulsado == SUENO) && clic != prefs.getString("ultimo_clic", null)) {
+            prefs.edit().putString("ultimo_clic", clic).putString(PENDIENTE, pulsado).putLong(PENDIENTE_MS, ahora).apply()
+            TrabajoReloj.programar(this, if (pulsado == COMER) TrabajoReloj.COMER else TrabajoReloj.SUENO)
         }
-        val (estado, fallo) = pedir(ruta)
-        val accion = ruta != Rutas.ESTADO
-        if (accion && !fallo) Movil.avisarTile(this, TileCompra::class.java)
+
+        val guardado = estadoGuardado()
+        // Lo que se está apuntando ahora mismo (se da por perdido si en 30 s no hay respuesta).
+        val pendiente = prefs.getString(PENDIENTE, null)?.takeIf { ahora - prefs.getLong(PENDIENTE_MS, 0L) < AVISO_MS }
+        val resultado = prefs.getString(RESULTADO, null)?.takeIf { pendiente == null && ahora - prefs.getLong(RESULTADO_MS, 0L) < AVISO_MS }
+        val estado = if (pendiente != null) guardado?.let { conAccion(it, pendiente, ahora) } else guardado
+        val normal = if (sinMovil() && estado != null) "SIN MÓVIL" to ColoresReloj.Almagra else null
+        val aviso = when {
+            pendiente != null -> "APUNTANDO…" to ColoresReloj.Albero
+            resultado == FALLO -> "NO SE HA APUNTADO" to ColoresReloj.Almagra
+            resultado == COMER -> "TOMA APUNTADA" to ColoresReloj.Albero
+            resultado == SUENO -> "APUNTADO" to ColoresReloj.Albero
+            else -> normal
+        }
+        if (resultado == null) return TimelineBuilders.Timeline.fromLayoutElement(pintar(estado, aviso, ahora))
+        // El aviso del resultado dura 30 s; después, el mismo tile sin él (Wear OS cambia solo de uno a otro).
+        val hasta = prefs.getLong(RESULTADO_MS, 0L) + AVISO_MS
+        return TimelineBuilders.Timeline.Builder()
+            .addTimelineEntry(entrada(pintar(estado, aviso, ahora), hasta = hasta))
+            .addTimelineEntry(entrada(pintar(estado, normal, ahora), desde = hasta))
+            .build()
+    }
+
+    private fun pintar(estado: EstadoReloj?, aviso: Pair<String, Color>?, ahora: Long): LayoutElement {
         val b = estado?.bebe
         val col = columna(abrir(this, "bebe"))
-        when {
-            accion && fallo -> col.addContent(texto("NO SE HA APUNTADO", 12f, ColoresReloj.Almagra, negrita = true))
-            accion && pulsado == COMER -> col.addContent(texto("TOMA APUNTADA", 12f, ColoresReloj.Albero, negrita = true))
-            accion -> col.addContent(texto("APUNTADO", 12f, ColoresReloj.Albero, negrita = true))
-            fallo && estado != null -> col.addContent(texto("SIN MÓVIL", 12f, ColoresReloj.Almagra, negrita = true))
-        }
+        aviso?.let { (t, color) -> col.addContent(texto(t, 12f, color, negrita = true)) }
         if (b == null) {
             col.addContent(texto(if (estado == null) sinDatos() else "Sección Bebé apagada", 14f, ColoresReloj.Texto))
             return col.build()
@@ -106,7 +138,7 @@ class TileBebe : TilePalomar() {
         val desde = b.dormidoDesde ?: b.despiertoDesde
         col.addContent(texto((if (dormido) "Duerme" else "Despierto") + (desde?.let { " desde ${hora(it)}" } ?: ""), 13f, ColoresReloj.Secundario))
         col.addContent(hueco(8f))
-        val marca = "#" + System.currentTimeMillis()
+        val marca = "#$ahora"
         col.addContent(
             LayoutElementBuilders.Row.Builder()
                 .addContent(boton("COMER", COMER + marca, ColoresReloj.Albero))
@@ -120,15 +152,44 @@ class TileBebe : TilePalomar() {
         return col.build()
     }
 
-    private companion object {
+    /** El estado guardado con la acción ya hecha, para enseñarla mientras contesta el móvil. */
+    private fun conAccion(e: EstadoReloj, que: String, ahora: Long): EstadoReloj {
+        val b = e.bebe ?: return e
+        return e.copy(
+            bebe = when {
+                que == COMER -> b.copy(ultimaToma = ahora)
+                b.dormidoDesde != null -> b.copy(dormidoDesde = null, despiertoDesde = ahora)
+                else -> b.copy(dormidoDesde = ahora, despiertoDesde = null)
+            },
+        )
+    }
+
+    companion object {
         const val COMER = "comer"
         const val SUENO = "sueno"
+        private const val FALLO = "fallo"
+        private const val PENDIENTE = "pendiente"
+        private const val PENDIENTE_MS = "pendiente_ms"
+        private const val RESULTADO = "resultado"
+        private const val RESULTADO_MS = "resultado_ms"
+
+        /** Lo hace TrabajoReloj: manda la orden al móvil y apunta cómo fue, para pintarlo. */
+        suspend fun apuntar(app: Context, que: String) {
+            val e = if (que == COMER) Movil.comer(app, avisarTiles = false) else Movil.sueno(app, avisarTiles = false)
+            app.getSharedPreferences("tile_bebe", Context.MODE_PRIVATE).edit()
+                .remove(PENDIENTE)
+                .putString(RESULTADO, if (e.problema == null) que else FALLO)
+                .putLong(RESULTADO_MS, System.currentTimeMillis())
+                .apply()
+        }
     }
 }
 
 class TileCompra : TilePalomar() {
-    override suspend fun disenar(clic: String): LayoutElement {
-        val (estado, fallo) = pedir(Rutas.ESTADO)
+    override fun linea(clic: String): TimelineBuilders.Timeline = TimelineBuilders.Timeline.fromLayoutElement(disenar())
+
+    private fun disenar(): LayoutElement {
+        val estado = estadoGuardado()
         val col = columna(abrir(this, "compra"))
         col.addContent(texto("COMPRA", 14f, ColoresReloj.Cobalto, negrita = true))
         if (estado == null) {
@@ -143,12 +204,18 @@ class TileCompra : TilePalomar() {
             col.addContent(hueco(4f))
             col.addContent(texto(estado.nombresPendientes.take(4).joinToString(" · "), 13f, ColoresReloj.Texto, lineas = 3))
         }
-        if (fallo) col.addContent(texto("Sin móvil · datos de las ${hora(estado.hora)}", 10f, ColoresReloj.Almagra))
+        if (sinMovil()) col.addContent(texto("Sin móvil · datos de las ${hora(estado.hora)}", 10f, ColoresReloj.Almagra))
         return col.build()
     }
 }
 
 // ─── piezas ───
+
+/** Una entrada del tile con su horario: vale de `desde` a `hasta` (los dos siempre puestos). */
+private fun entrada(diseno: LayoutElement, desde: Long = 0L, hasta: Long = Long.MAX_VALUE) = TimelineBuilders.TimelineEntry.Builder()
+    .setLayout(LayoutElementBuilders.Layout.fromLayoutElement(diseno))
+    .setValidity(TimelineBuilders.TimeInterval.Builder().setStartMillis(desde).setEndMillis(hasta).build())
+    .build()
 
 /** Acción que abre la app del reloj en una pantalla. */
 private fun abrir(context: Context, pantalla: String) = ActionBuilders.LaunchAction.Builder()

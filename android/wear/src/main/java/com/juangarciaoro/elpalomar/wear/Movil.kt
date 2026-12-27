@@ -20,18 +20,18 @@ import kotlinx.coroutines.withTimeoutOrNull
  * enseñarlo al momento (y si el móvil no está a mano) mientras llega el nuevo.
  */
 object Movil {
-    private const val ESPERA_MS = 20_000L
-    private const val ESPERA_TILE_MS = 8_000L
+    /** Lo que se espera al móvil (él se da 18 s; recién arrancado puede tardar). */
+    private const val ESPERA_MS = 25_000L
     private const val PREFS = "movil"
     private const val ULTIMO = "ultimo"
+    private const val INTENTO = "intento"
+    private const val PROBLEMA = "problema"
 
     /*
      * `avisarTiles`: tras una respuesta buena se repintan los tiles. Un tile que pide datos para pintarse
      * pasa false (si no, se pediría repintarse a sí mismo sin fin) y avisa solo al otro.
      */
     suspend fun estado(context: Context, avisarTiles: Boolean = true) = pedir(context, Rutas.ESTADO, avisarTiles = avisarTiles)
-    /** Para los tiles: Wear OS no espera mucho a que un tile se pinte; si el móvil tarda, se usa lo guardado. */
-    suspend fun paraTile(context: Context, ruta: String) = pedir(context, ruta, avisarTiles = false, esperaMs = ESPERA_TILE_MS)
     suspend fun marcar(context: Context, id: String, cogido: Boolean) = pedir(context, Rutas.MARCAR, Protocolo.aJson(Marcar(id, cogido)))
     suspend fun comer(context: Context, avisarTiles: Boolean = true) = pedir(context, Rutas.COMER, avisarTiles = avisarTiles)
     suspend fun sueno(context: Context, avisarTiles: Boolean = true) = pedir(context, Rutas.SUENO, avisarTiles = avisarTiles)
@@ -42,6 +42,15 @@ object Movil {
     fun ultimo(context: Context): EstadoReloj? =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ULTIMO, null)
             ?.let(Protocolo::deJson)?.takeIf { it.problema == null }
+
+    /** Cuándo (hora del reloj, ms) se pidió algo al móvil por última vez, haya contestado o no. */
+    fun ultimoIntento(context: Context): Long =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(INTENTO, 0L)
+
+    /** Qué falló en la última petición (sin móvil, sin sesión…), o null si fue bien. */
+    fun ultimoProblema(context: Context): Problema? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PROBLEMA, null)
+            .let(Problema::de)
 
     private suspend fun pedir(context: Context, ruta: String, cuerpo: String = "", avisarTiles: Boolean = true, esperaMs: Long = ESPERA_MS): EstadoReloj {
         val app = context.applicationContext
@@ -56,6 +65,10 @@ object Movil {
             }.onFailure { Log.w("Movil", "Falló $ruta", it) }.getOrDefault(EstadoReloj(problema = Problema.SIN_MOVIL))
         } ?: EstadoReloj(problema = Problema.SIN_MOVIL)
 
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putLong(INTENTO, System.currentTimeMillis())
+            putString(PROBLEMA, estado.problema?.clave)
+        }
         if (estado.problema == null) {
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(ULTIMO, Protocolo.aJson(estado)) }
             if (avisarTiles) {
